@@ -49,7 +49,7 @@ export function FormStep() {
                 aria-checked={false}
                 aria-label={label}
                 onClick={() => choose(option)}
-                className="min-touch rounded-sheet px-4 text-sm font-semibold text-stamp hover:bg-stamp/10"
+                className="min-touch rounded-sheet px-4 text-sm font-semibold text-stamp hover:bg-stamp/8"
               >
                 {t("action.continue")}
               </button>

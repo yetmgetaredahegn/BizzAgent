@@ -59,7 +59,7 @@ function TopUpSheet({ open, onClose, birrPerCredit }: { open: boolean; onClose: 
                 <label key={tier} className={cn("min-touch rounded-stamp flex cursor-pointer flex-col items-center justify-center px-2 py-2 text-center ring-1", credits === tier ? "bg-stamp text-on-stamp ring-stamp" : "ring-line-strong")}>
                   <input type="radio" name="amount" value={tier} checked={credits === tier} onChange={() => setCredits(tier)} className="sr-only" />
                   <span className="num font-semibold">{tier}</span>
-                  <span className="num text-xs opacity-80">Br {tier * birrPerCredit}</span>
+                  <span className="num text-xs">Br {tier * birrPerCredit}</span>
                 </label>
               ))}
             </div>

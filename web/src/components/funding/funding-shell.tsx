@@ -104,7 +104,7 @@ function StepNav({ step }: { step: string }) {
             >
               <Icon className="size-4 shrink-0" aria-hidden />
               <span>{t(key)}</span>
-              {meta[id] && <span className="num ml-auto text-xs opacity-80">{meta[id]}</span>}
+              {meta[id] && <span className="num ml-auto text-xs">{meta[id]}</span>}
             </Link>
           );
         })}

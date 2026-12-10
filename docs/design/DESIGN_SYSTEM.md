@@ -10,7 +10,8 @@
   shadow and motion. Components never use raw hex values.
 - **Themes.** Light and dark come from the same token names. Light is the default; dark is a
   choice in Settings › Appearance (light, dark, or the same as this device). A script in the
-  root layout applies the saved choice before the first paint. Public pages stay light.
+  root layout applies the saved choice before the first paint. Public pages are always light
+  (`.always-light` on the `(marketing)` layout).
 - **Type.** Display: Familjen Grotesk. Body: Atkinson Hyperlegible Next. Figures: Atkinson
   Hyperlegible Mono. Ge'ez: Noto Sans/Serif Ethiopic. Use `font-variant-numeric: tabular-nums`
   for all money.

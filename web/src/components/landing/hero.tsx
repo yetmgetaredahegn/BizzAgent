@@ -37,7 +37,7 @@ function HeroReceipt() {
       </div>
       <div
         className="edge-torn-bottom-lg animate-print relative bg-surface px-4 pt-4 pb-14 tablet:px-5"
-        style={{ filter: "drop-shadow(0 10px 18px rgb(22 23 34 / 0.12))" }}
+        style={{ filter: "drop-shadow(0 10px 18px color-mix(in srgb, var(--ink) 12%, transparent))" }}
       >
         <div className="num flex flex-wrap justify-between gap-x-3 gap-y-0.5 border-b border-dashed border-line-strong pr-20 pb-2.5 text-xs text-muted">
           <span>{t("landing.rcpt.head")}</span>

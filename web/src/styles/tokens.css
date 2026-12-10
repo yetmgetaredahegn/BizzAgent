@@ -8,23 +8,24 @@
 }
 
 :root {
-  --paper: #F3F4F8;
+  --paper: #F5F9FC;
   --surface: #FFFFFF;
-  --ink: #161722;
-  --muted: #555A6E;
-  --line: #D9DBE6;
-  --line-strong: #82879B;
-  --stamp: #4A2FBF;
-  --stamp-strong: #36209A;
+  --ink: #15263A;
+  --muted: #55697C;
+  --line: #E4EDF4;
+  --line-strong: #768CA0;
+  --stamp: #0A6FA8;
+  --stamp-strong: #0C5F8F;
   --on-stamp: #FFFFFF;
   --meskel: #F2C230;
   --copy-pink: #FBE9EE;
   --copy-yellow: #FFF6D6;
   --established: #1C6E47;
   --unverified: #8A5300;
-  --missing: #5B6274;
+  --missing: #5B6878;
   --contradictory: #B42A22;
-  --on-meskel: #161722;
+  --on-meskel: #15263A;
+  --sky: #16A8D9;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -36,7 +37,7 @@
   --radius-stamp: 2px;
   --radius-sheet: 8px;
   --radius-pill: 9999px;
-  --shadow-active-sheet: 0px 8px 24px -12px #16172240;
+  --shadow-active-sheet: 0px 8px 24px -12px #15263A40;
   --motion-stamp-press: 140ms;
   --motion-standard: 180ms;
   --motion-landing-print: 2400ms;
@@ -59,27 +60,33 @@
 
 /* Dark is a choice (lib/theme.ts sets data-theme), never forced by the device. */
 :root[data-theme="dark"] {
-  --paper: #111219;
-  --surface: #1A1B25;
-  --ink: #ECEDF5;
-  --muted: #A6A9BD;
-  --line: #2E3040;
-  --line-strong: #6C7088;
-  --stamp: #A99BFF;
-  --stamp-strong: #C4BAFF;
-  --on-stamp: #111219;
+  --paper: #0E1A2A;
+  --surface: #15263A;
+  --ink: #EAF1F8;
+  --muted: #A5B7C9;
+  --line: #24384F;
+  --line-strong: #5A7590;
+  --stamp: #4FB0EA;
+  --stamp-strong: #8FCDF3;
+  --on-stamp: #0E1A2A;
   --meskel: #F2C230;
-  --copy-pink: #2A1F27;
-  --copy-yellow: #29261A;
+  --copy-pink: #38252C;
+  --copy-yellow: #342A19;
   --established: #5CC98F;
   --unverified: #F0B44C;
-  --missing: #9AA1B5;
+  --missing: #9DB0C3;
   --contradictory: #FF7A6E;
-  --on-meskel: #111219;
+  --on-meskel: #0E1A2A;
+  --sky: #16A8D9;
   color-scheme: dark;
 }
 
-.brand-blue {
+/*
+ * Public pages are always light (BRAND.md §4). The class covers its own subtree; the :has()
+ * rule also turns the page behind it and the browser bar light. They are separate rules
+ * because a browser without :has() drops a whole selector list.
+ */
+.always-light {
   --paper: #F5F9FC;
   --surface: #FFFFFF;
   --ink: #15263A;
@@ -94,9 +101,31 @@
   --copy-yellow: #FFF6D6;
   --established: #1C6E47;
   --unverified: #8A5300;
-  --missing: #5B6274;
+  --missing: #5B6878;
   --contradictory: #B42A22;
-  --on-meskel: #161722;
+  --on-meskel: #15263A;
+  --sky: #16A8D9;
+  color-scheme: light;
+}
+
+:root:has(.always-light) {
+  --paper: #F5F9FC;
+  --surface: #FFFFFF;
+  --ink: #15263A;
+  --muted: #55697C;
+  --line: #E4EDF4;
+  --line-strong: #768CA0;
+  --stamp: #0A6FA8;
+  --stamp-strong: #0C5F8F;
+  --on-stamp: #FFFFFF;
+  --meskel: #F2C230;
+  --copy-pink: #FBE9EE;
+  --copy-yellow: #FFF6D6;
+  --established: #1C6E47;
+  --unverified: #8A5300;
+  --missing: #5B6878;
+  --contradictory: #B42A22;
+  --on-meskel: #15263A;
   --sky: #16A8D9;
   color-scheme: light;
 }

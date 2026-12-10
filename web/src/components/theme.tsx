@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
 import { themeStore, useStore } from "@/lib/store";
@@ -17,9 +18,12 @@ export function setTheme(theme: ThemeChoice) {
  * Keeps <html data-theme> and the browser bar colour in step with the chosen
  * theme. The pre-paint script in the root layout sets the first value; this
  * follows later choices, and the device setting while "system" is chosen.
+ * The bar colour is read again on each route, because public pages are always
+ * light (.always-light) whatever the theme.
  */
 export function ThemeSync() {
   const theme = useTheme();
+  const pathname = usePathname();
   useEffect(() => {
     const root = document.documentElement;
     const media = window.matchMedia(DARK_QUERY);
@@ -32,6 +36,6 @@ export function ThemeSync() {
     if (theme !== "system") return;
     media.addEventListener("change", apply);
     return () => media.removeEventListener("change", apply);
-  }, [theme]);
+  }, [theme, pathname]);
   return null;
 }

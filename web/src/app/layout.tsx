@@ -61,7 +61,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   // The light paper colour. ThemeSync updates it when someone chooses dark.
-  themeColor: "#F3F4F8",
+  themeColor: "#F5F9FC",
   width: "device-width",
   initialScale: 1,
 };
