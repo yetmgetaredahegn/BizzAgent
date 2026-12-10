@@ -57,29 +57,7 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-  --paper: #111219;
-  --surface: #1A1B25;
-  --ink: #ECEDF5;
-  --muted: #A6A9BD;
-  --line: #2E3040;
-  --line-strong: #6C7088;
-  --stamp: #A99BFF;
-  --stamp-strong: #C4BAFF;
-  --on-stamp: #111219;
-  --meskel: #F2C230;
-  --copy-pink: #2A1F27;
-  --copy-yellow: #29261A;
-  --established: #5CC98F;
-  --unverified: #F0B44C;
-  --missing: #9AA1B5;
-  --contradictory: #FF7A6E;
-  --on-meskel: #111219;
-    color-scheme: dark;
-  }
-}
-
+/* Dark is a choice (lib/theme.ts sets data-theme), never forced by the device. */
 :root[data-theme="dark"] {
   --paper: #111219;
   --surface: #1A1B25;

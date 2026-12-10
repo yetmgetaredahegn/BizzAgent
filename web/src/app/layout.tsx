@@ -10,6 +10,7 @@ import {
 import { LogoDefs } from "@/components/ds/logo";
 import { LanguageSync } from "@/components/language";
 import { ThemeSync } from "@/components/theme";
+import { THEME_SCRIPT } from "@/lib/theme";
 
 import "./globals.css";
 
@@ -59,10 +60,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F3F4F8" },
-    { media: "(prefers-color-scheme: dark)", color: "#111219" },
-  ],
+  // The light paper colour. ThemeSync updates it when someone chooses dark.
+  themeColor: "#F3F4F8",
   width: "device-width",
   initialScale: 1,
 };
@@ -76,7 +75,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     ethiopicSerif.variable,
   ].join(" ");
   return (
-    <html lang="en" className={`${fonts} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" data-theme="light" className={`${fonts} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        {/* Applies a saved theme before the first paint (lib/theme.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <LogoDefs />
         <LanguageSync />

@@ -2,7 +2,7 @@
 
 > **What this is:** the information architecture, navigation, routes, and every screen with a wireframe description and its states. PR F implements exactly this.
 > **Who reads it:** designers, front-end engineers, QA (walkthroughs).
-> **Last reviewed:** 2026-10-02
+> **Last reviewed:** 2026-12-10
 
 Components are named as in [DESIGN_SYSTEM](DESIGN_SYSTEM.md). API calls are named as in
 [api.md](../engineering/api.md).
@@ -53,7 +53,7 @@ Every screen is verified at 320, 360, 390, 768, 1024, 1440 and 1920 px, and at 8
 | More → Documents | `/w/[ws]/documents` | Exports with source artifact and version |
 | More → Wallet | `/me/wallet` | Balance, top-up, usage, price list, cap, receipts |
 | More → Activity | `/w/[ws]/activity` | Activity log |
-| More → Settings | `/me/settings/*` | Language, memory, autonomy, standing instructions, connectors, notifications, consent |
+| More → Settings | `/me/settings/*` | Language, appearance, memory, autonomy, standing instructions, connectors, notifications, consent |
 
 **Artifact routes:** `/w/[ws]/file/[kind]/[id]`, where `kind` is one of `profile`, `legal`,
 `launch`, `idea`, `validation`, `market`, `entry`, `finance`, `proposal`, `accelerator`,
@@ -259,6 +259,7 @@ Reach markets). Each row shows the artifact name, version, a completeness bar an
 | Page | Content |
 |---|---|
 | **Language** | Choice with samples; voice auto-play; dual-date order |
+| **Appearance** | Light (the default), dark, or the same as this device. Applied before the first paint, so it never flashes. Public pages stay light |
 | **Memory: "What BizzAgent knows"** | List by topic and source with stamps; edit, forget, export; pause learning; import |
 | **Autonomy** | Per skill, an L0–L3 segmented control with a plain explanation of each level; L3 shows its hard limits |
 | **Standing instructions** | Plain-language editor → "Here is how I understood it" (structured policy shown) → Confirm |

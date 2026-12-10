@@ -6,6 +6,7 @@
 
 import { useSyncExternalStore } from "react";
 
+import { DEFAULT_THEME, THEME_KEY, type ThemeChoice } from "./theme";
 import type {
   ApplicationPack,
   DeclarationId,
@@ -121,8 +122,8 @@ export const importedBatchStore = createStore<ApplicationPack[] | null>(
   null,
 );
 
-export type ThemeChoice = "system" | "light" | "dark";
-export const themeStore = createStore<ThemeChoice>("bizzagent.theme", "local", "system");
+export type { ThemeChoice };
+export const themeStore = createStore<ThemeChoice>(THEME_KEY, "local", DEFAULT_THEME);
 
 export const dateOrderStore = createStore<"ec-first" | "gc-first">("bizzagent.dateOrder", "local", "ec-first");
 

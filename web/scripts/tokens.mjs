@@ -65,13 +65,7 @@ ${scalar("layout", "layout")}
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-${colors("dark")}
-    color-scheme: dark;
-  }
-}
-
+/* Dark is a choice (lib/theme.ts sets data-theme), never forced by the device. */
 :root[data-theme="dark"] {
 ${colors("dark")}
   color-scheme: dark;

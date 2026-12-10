@@ -9,11 +9,13 @@ import { EvidenceStamp } from "@/components/ds/evidence-stamp";
 import { Panel } from "@/components/ds/page";
 import { Tag } from "@/components/ds/tag";
 import { setLang, useLang } from "@/components/language";
+import { setTheme, useTheme } from "@/components/theme";
 import { Button } from "@/components/ui/button";
 import { useI18n, useMsg, type MessageId } from "@/i18n";
 import { cn } from "@/lib/format";
 import { speak } from "@/lib/speech";
 import { dateOrderStore, useStore, voiceAutoplayStore } from "@/lib/store";
+import type { ThemeChoice } from "@/lib/theme";
 import type { Lang } from "@/lib/types";
 
 const input = "h-11 rounded-stamp bg-surface px-3 ring-1 ring-line-strong focus-visible:ring-2 focus-visible:ring-stamp";
@@ -74,6 +76,34 @@ export function LanguageSection() {
         </fieldset>
       </Panel>
     </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Appearance
+// ---------------------------------------------------------------------------
+
+const THEMES: { id: ThemeChoice; label: MessageId }[] = [
+  { id: "light", label: "st.look.light" },
+  { id: "dark", label: "st.look.dark" },
+  { id: "system", label: "st.look.system" },
+];
+
+export function AppearanceSection() {
+  const { t } = useI18n();
+  const theme = useTheme();
+  return (
+    <Panel title={t("st.look.title")}>
+      <fieldset className="flex flex-col gap-1">
+        <legend className="sr-only">{t("st.look.title")}</legend>
+        {THEMES.map((option) => (
+          <label key={option.id} className="flex min-h-11 items-center gap-3">
+            <input type="radio" name="theme" checked={theme === option.id} onChange={() => setTheme(option.id)} className="size-4 accent-stamp" />
+            {t(option.label)}
+          </label>
+        ))}
+      </fieldset>
+    </Panel>
   );
 }
 
