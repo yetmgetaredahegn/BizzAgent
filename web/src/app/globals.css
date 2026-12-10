@@ -27,6 +27,7 @@
   --color-on-meskel: var(--on-meskel);
   /* Decoration fill only (2.75:1 on white): never text, an icon on its own or a focus ring. */
   --color-sky: var(--sky);
+  --color-scrim: var(--scrim);
   --color-copy-pink: var(--copy-pink);
   --color-copy-yellow: var(--copy-yellow);
   --color-established: var(--established);

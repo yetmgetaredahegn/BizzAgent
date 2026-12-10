@@ -26,6 +26,7 @@
   --contradictory: #B42A22;
   --on-meskel: #15263A;
   --sky: #16A8D9;
+  --scrim: #15263A66;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -78,6 +79,7 @@
   --contradictory: #FF7A6E;
   --on-meskel: #0E1A2A;
   --sky: #16A8D9;
+  --scrim: #050B14B3;
   color-scheme: dark;
 }
 
@@ -105,6 +107,7 @@
   --contradictory: #B42A22;
   --on-meskel: #15263A;
   --sky: #16A8D9;
+  --scrim: #15263A66;
   color-scheme: light;
 }
 
@@ -127,5 +130,6 @@
   --contradictory: #B42A22;
   --on-meskel: #15263A;
   --sky: #16A8D9;
+  --scrim: #15263A66;
   color-scheme: light;
 }

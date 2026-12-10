@@ -116,8 +116,9 @@ next to the verification QR code. The final choice is recorded here after the ow
 - **Semantic colours** are separate from the brand hues and **always paired with a stamp shape
   and a label**. Colour is never the only signal.
 - **Carbon-copy tints** mark document roles.
-- **Stamp tints.** A stamp tint behind stamp text (hover, selected) is at most 8 %
-  (`bg-stamp/8`, 4.6:1 on paper). At 10 % it falls below 4.5:1.
+- **Tints.** A tint behind text of the same colour (hover, selected, a status box) is at
+  most 8 % (`bg-stamp/8`, 4.6:1 on paper; the status colours do better). At 10 % stamp falls
+  below 4.5:1.
 
 **Themes.** Light is the default. Dark is a navy set that a person chooses in Settings ›
 Appearance; the device setting never forces it unless they pick "same as this device". Public
@@ -140,6 +141,7 @@ a little lower: the lowest is 6.0 (`contradictory`), and `line-strong` is 3.1.
 | `stamp` | `#0A6FA8` | `#4FB0EA` | primary actions, links, logo | 5.1 / 7.2; white on stamp 5.4; dark paper on dark stamp 7.2 |
 | `stamp-strong` | `#0C5F8F` | `#8FCDF3` | pressed / hover | 6.5 / 10.1; white on it 6.8 / dark paper on it 10.1 |
 | `sky` | `#16A8D9` | `#16A8D9` | decoration fill only | 2.5 / — (**never** text) |
+| `scrim` | `#15263A` at 40 % | `#050B14` at 70 % | dialog backdrop: dims the page in both themes | — |
 | `meskel` | `#F2C230` | `#F2C230` | highlight fill only; text on it is `on-meskel` (light ink / dark paper) | 9.1 / 10.4 |
 | `copy-pink` | `#FBE9EE` | `#38252C` | drafts awaiting approval | ink on it 13.1 / 12.5 |
 | `copy-yellow` | `#FFF6D6` | `#342A19` | file copies / exports | ink on it 14.1 / 12.3 |
@@ -151,8 +153,8 @@ a little lower: the lowest is 6.0 (`contradictory`), and `line-strong` is 3.1.
 Every text colour above also passes on the carbon-copy tints (the lowest is `stamp` on light
 `copy-pink`, 4.6). `web/src/styles/contrast.test.ts` checks both palettes in
 [tokens.json](tokens.json) and runs with `npm test`. It fails below 4.5:1 for text on `paper`,
-`surface` and both copy tints, below 3:1 for control borders, and below 4.5:1 for stamp text on
-an 8 % stamp tint.
+`surface` and both copy tints, below 3:1 for control borders, and below 4.5:1 for stamp and the
+four status colours on an 8 % tint of themselves.
 
 ## 5. Typography
 

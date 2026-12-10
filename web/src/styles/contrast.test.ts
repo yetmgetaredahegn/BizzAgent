@@ -32,6 +32,7 @@ const { light, dark } = readTokens().color as Record<string, ColorSet>;
 
 const TEXT = ["ink", "muted", "stamp", "stamp-strong", "established", "unverified", "missing", "contradictory"];
 const GROUNDS = ["paper", "surface", "copy-pink", "copy-yellow"];
+const TINTED = ["stamp", "established", "unverified", "missing", "contradictory"];
 const TEXT_ON_FILL: [string, string][] = [
   ["on-stamp", "stamp"],
   ["on-stamp", "stamp-strong"],
@@ -53,8 +54,12 @@ describe.each(Object.entries({ light, dark }))("%s palette contrast", (_, set) =
     expect(contrast(rgb("line-strong"), rgb(bg))).toBeGreaterThanOrEqual(3);
   });
 
-  // Hover and selected states put stamp text on a stamp tint; 8% is the most that passes.
-  it.each(["paper", "surface"])("stamp text on an 8%% stamp tint over %s is at least 4.5:1", (bg) => {
-    expect(contrast(rgb("stamp"), over(rgb("stamp"), 0.08, rgb(bg)))).toBeGreaterThanOrEqual(4.5);
-  });
+  // Hover, selected and status boxes put text on a tint of its own colour; 8% is the most
+  // that passes for stamp, so it is the cap for all of them.
+  it.each(TINTED.flatMap((tone) => ["paper", "surface"].map((bg) => [tone, bg])))(
+    "%s text on an 8%% tint of itself over %s is at least 4.5:1",
+    (tone, bg) => {
+      expect(contrast(rgb(tone), over(rgb(tone), 0.08, rgb(bg)))).toBeGreaterThanOrEqual(4.5);
+    },
+  );
 });
