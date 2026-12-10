@@ -25,6 +25,8 @@
   --color-on-stamp: var(--on-stamp);
   --color-meskel: var(--meskel);
   --color-on-meskel: var(--on-meskel);
+  /* Decoration fill only (2.75:1 on white): never text, icons alone or focus rings. Set under .brand-blue. */
+  --color-sky: var(--sky);
   --color-copy-pink: var(--copy-pink);
   --color-copy-yellow: var(--copy-yellow);
   --color-established: var(--established);

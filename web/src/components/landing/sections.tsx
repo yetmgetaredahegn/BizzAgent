@@ -28,7 +28,7 @@ function Section({
 }) {
   return (
     <section id={id} className="scroll-mt-20 border-t border-line">
-      <div className={cn(PAGE_WIDTH, "flex flex-col gap-6 py-10 tablet:py-14 laptop:py-16", className)}>
+      <div className={cn(PAGE_WIDTH, "flex flex-col gap-8 py-12 tablet:py-16 laptop:py-20", className)}>
         {title && <h2 className="font-display text-[clamp(1.6rem,5vw,2.25rem)] leading-tight font-bold">{title}</h2>}
         {children}
       </div>
@@ -65,26 +65,28 @@ export function Compare() {
   const key = (n: number, c: "k" | "a" | "b") => t(`landing.cmp.${n}.${c}` as MessageId);
   return (
     <Section title={t("landing.cmp.title")}>
-      <table className="hidden w-full border-collapse text-left tablet:table">
-        <thead>
-          <tr className="num text-xs tracking-wide text-muted uppercase">
-            <th className="w-1/4 py-2 pr-4" />
-            <th className="w-[37.5%] py-2 pr-4 font-semibold">{t("landing.cmp.col.chat")}</th>
-            <th className="w-[37.5%] py-2 font-semibold text-stamp">{t("landing.cmp.col.biz")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((n) => (
-            <tr key={n} className="border-t border-line align-top">
-              <th scope="row" className="py-3.5 pr-4 font-semibold">
-                {key(n, "k")}
-              </th>
-              <td className="py-3.5 pr-4 text-muted">{key(n, "a")}</td>
-              <td className="py-3.5 font-semibold">{key(n, "b")}</td>
+      <div className="rounded-sheet hidden bg-surface px-5 py-2 ring-1 ring-line tablet:block laptop:px-8">
+        <table className="w-full border-collapse text-left">
+          <thead>
+            <tr className="num text-xs tracking-wide text-muted uppercase">
+              <th className="w-1/4 py-2 pr-4" />
+              <th className="w-[37.5%] py-2 pr-4 font-semibold">{t("landing.cmp.col.chat")}</th>
+              <th className="w-[37.5%] bg-sky/8 px-4 py-2 font-semibold text-stamp">{t("landing.cmp.col.biz")}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((n) => (
+              <tr key={n} className="border-t border-line align-top">
+                <th scope="row" className="py-3.5 pr-4 font-semibold">
+                  {key(n, "k")}
+                </th>
+                <td className="py-3.5 pr-4 text-muted">{key(n, "a")}</td>
+                <td className="bg-sky/8 px-4 py-3.5 font-semibold">{key(n, "b")}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <div className="ledger-rule tablet:hidden">
         {rows.map((n) => (
           <div key={n} className="py-3.5">

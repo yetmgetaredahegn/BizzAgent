@@ -2,7 +2,7 @@
 
 > **What this is:** the visual identity: concept, logo, colour (with measured contrast), typography, signature components, layout, imagery, voice and the review process.
 > **Who reads it:** designers and front-end engineers. Tokens are in [tokens.json](tokens.json); components are in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md).
-> **Last reviewed:** 2026-10-02 · **Status:** brand board v2 awaiting the owner's logo pick
+> **Last reviewed:** 2026-12-10 · **Status:** brand board v2 awaiting the owner's logo pick; stamp-ink blue on trial on public pages (§4.1)
 
 ## 1. Brief
 
@@ -92,7 +92,7 @@ next to the verification QR code. The final choice is recorded here after the ow
 
 **Theory:**
 
-- **Primary hue: stamp-ink violet.** The ink of official office stamps. It is distinct from
+- **Primary hue: stamp-ink violet** (blue on trial on public pages, §4.1). The ink of official office stamps. It is distinct from
   fintech blue and green and from the teal it replaces.
 - **Complement: Meskel yellow.** From the adey abeba flower and the yellow carbon copy. It is
   used **only as a highlight fill behind dark text**: "needs your attention" and the active
@@ -124,8 +124,47 @@ next to the verification QR code. The final choice is recorded here after the ow
 | `missing` | `#5B6274` | `#9AA1B5` | empty ring | 5.6 / 7.2 |
 | `contradictory` | `#B42A22` | `#FF7A6E` | double-struck stamp | 5.8 / 7.4 |
 
-Re-run `scripts/contrast.py` (added in PR F) whenever a token changes. CI fails below the
-targets: 4.5:1 for text and 3:1 for controls.
+`web/src/styles/contrast.test.ts` checks every palette in [tokens.json](tokens.json) and fails
+below 4.5:1 for text and 3:1 for control borders. It runs with `npm test`.
+
+### 4.1 Trial: stamp-ink blue (public pages)
+
+**Status (2026-12-10):** live on the public pages (`app/(marketing)`: landing, passport,
+verify) under the `.brand-blue` class. The app screens keep violet until the owner approves the
+whole-brand switch. That switch promotes `blue-light` in tokens.json to `light`,
+adds a new dark set and removes the class.
+
+**Why blue.** The concept does not change: the primary colour is still the ink of an office
+stamp. The owner reports that blue and violet are the two inks Ethiopian offices, banks and
+businesses use for seals (ማኅተም). Public sources agree that both are everyday stamp-pad inks
+in Addis Ababa ([Jiji, Addis Ababa](https://jiji.com.et/addis-ababa/285-ink-stamp-pads);
+[Jiji, Ethiopia](https://jiji.com.et/285-ink-stamp-pads)), and violet official handstamps
+were already used on Ethiopian Government stationery in the 1940s
+([Doig](https://www.doigsden.com/ALHandstamps.htm)). Which colour is most common:
+`TODO(source needed)`. Blue reads lighter and more open than `#4A2FBF`.
+
+**Theory.** Blue ink with **Meskel yellow** as its near-complement is the one contrast pair.
+**Sky** is analogous to the ink and adds no contrast, so it is decoration only: a low-opacity
+wash or tint, **never text, an icon on its own, or a focus ring** (2.75:1 on white). The page
+stays 85–90 % neutral. At most one gradient (the hero wash). No glows, glass or colour blobs.
+
+**Light only.** Public pages stay light even on a dark-mode device (owner's feedback,
+2026-12-10: the dark version looked wrong). A dark set is redesigned at the whole-brand switch.
+
+| Token | Value | Measured |
+|---|---|---|
+| `paper` | `#F5F9FC` | — |
+| `surface` | `#FFFFFF` | — |
+| `ink` | `#15263A` | 14.5 on paper |
+| `muted` | `#55697C` | 5.4 on paper |
+| `line` | `#E4EDF4` | decorative only |
+| `line-strong` | `#768CA0` | 3.3 on paper |
+| `stamp` | `#0A6FA8` | 5.2 on paper; white on stamp 5.5 |
+| `stamp-strong` | `#0C5F8F` | 6.5 on paper |
+| `sky` | `#16A8D9` | decoration fill only |
+
+Meskel, the carbon-copy tints and the four provenance colours are unchanged, and all of them
+pass on the blue grounds.
 
 ## 5. Typography
 

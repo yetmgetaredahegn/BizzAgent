@@ -27,6 +27,19 @@ export function buildCss(tokens) {
   const motion = tokens.motion;
   const easing = motion.easing.$value.join(", ");
 
+  // The stamp-ink blue trial: public pages are always light (BRAND.md §4.1). The whole light
+  // set is repeated so a dark-mode device cannot leak dark provenance or tint colours in.
+  const trial = tokens.color["blue-light"]
+    ? `
+.brand-blue {
+${Object.entries({ ...tokens.color.light, ...tokens.color["blue-light"] })
+  .map(([name, token]) => `  --${name}: ${token.$value};`)
+  .join("\n")}
+  color-scheme: light;
+}
+`
+    : "";
+
   const bp = tokens.breakpoint;
   const breakpoints = ["phone", "tablet", "laptop", "desktop", "wide"]
     .map((name) => `  --breakpoint-${name}: ${bp[name].$value};`)
@@ -63,7 +76,7 @@ ${colors("dark")}
 ${colors("dark")}
   color-scheme: dark;
 }
-`.replace(/\n\n\n+/g, "\n\n");
+${trial}`.replace(/\n\n\n+/g, "\n\n");
 }
 
 export function readTokens() {

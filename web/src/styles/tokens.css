@@ -100,3 +100,25 @@
   --on-meskel: #111219;
   color-scheme: dark;
 }
+
+.brand-blue {
+  --paper: #F5F9FC;
+  --surface: #FFFFFF;
+  --ink: #15263A;
+  --muted: #55697C;
+  --line: #E4EDF4;
+  --line-strong: #768CA0;
+  --stamp: #0A6FA8;
+  --stamp-strong: #0C5F8F;
+  --on-stamp: #FFFFFF;
+  --meskel: #F2C230;
+  --copy-pink: #FBE9EE;
+  --copy-yellow: #FFF6D6;
+  --established: #1C6E47;
+  --unverified: #8A5300;
+  --missing: #5B6274;
+  --contradictory: #B42A22;
+  --on-meskel: #161722;
+  --sky: #16A8D9;
+  color-scheme: light;
+}
