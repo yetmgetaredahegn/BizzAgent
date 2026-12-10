@@ -1,42 +1,40 @@
 "use client";
 
-import { CircleDashed, MessageCircle, ShieldCheck, TriangleAlert } from "lucide-react";
-
+import { StampRing } from "@/components/ds/evidence-stamp";
 import { useLang } from "@/components/language";
 import { cn } from "@/lib/format";
 import { statusKey, translate } from "@/lib/i18n";
 import type { FieldStatus } from "@/lib/types";
 
-export const STATUS_STYLE: Record<
-  FieldStatus,
-  { className: string; dot: string; Icon: typeof ShieldCheck; hint: string }
-> = {
+/** Provenance colours (BRAND.md §4). `dot` marks one field in a compact row of statuses. */
+export const STATUS_STYLE: Record<FieldStatus, { text: string; dot: string; hint: string }> = {
   established: {
-    className: "bg-emerald-50 text-emerald-800 ring-emerald-200",
-    dot: "bg-emerald-500",
-    Icon: ShieldCheck,
+    text: "text-established",
+    dot: "bg-established",
     hint: "Backed by a document or photo.",
   },
   unverified: {
-    className: "bg-amber-50 text-amber-800 ring-amber-200",
-    dot: "bg-amber-400",
-    Icon: MessageCircle,
+    text: "text-unverified",
+    dot: "bg-unverified",
     hint: "Said by the applicant, not yet backed by a document.",
   },
   missing: {
-    className: "bg-slate-50 text-slate-600",
-    dot: "bg-slate-300",
-    Icon: CircleDashed,
+    text: "text-missing",
+    dot: "bg-missing",
     hint: "Not established. Left empty rather than guessed.",
   },
   contradictory: {
-    className: "bg-rose-50 text-rose-700 ring-rose-200",
-    dot: "bg-rose-500",
-    Icon: TriangleAlert,
+    text: "text-contradictory",
+    dot: "bg-contradictory",
     hint: "Two pieces of evidence disagree.",
   },
 };
 
+/**
+ * A field's provenance on the funding and review screens. It looks like the
+ * EvidenceStamp (the same ring and colour); the label is English unless
+ * `localized` asks for the applicant's language.
+ */
 export function StatusBadge({
   status,
   localized = false,
@@ -50,20 +48,19 @@ export function StatusBadge({
   className?: string;
 }) {
   const lang = useLang();
-  const { className: tone, Icon, hint } = STATUS_STYLE[status];
+  const { text, hint } = STATUS_STYLE[status];
   const label = translate(localized ? lang : "en", statusKey(status));
   return (
     <span
       title={hint}
       className={cn(
-        "inline-flex items-center gap-1 rounded-full font-semibold whitespace-nowrap ring-1 ring-inset",
-        size === "xs" ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-0.5 text-xs",
-        status === "missing" && "border border-dashed border-slate-300 ring-0",
-        tone,
+        "inline-flex items-center gap-1 rounded-full py-0.5 pr-2.5 pl-0.5 font-semibold whitespace-nowrap ring-1 ring-current/40",
+        size === "xs" ? "text-[11px]" : "text-xs",
+        text,
         className,
       )}
     >
-      <Icon className={size === "xs" ? "size-3" : "size-3.5"} aria-hidden />
+      <StampRing status={status} className={size === "xs" ? "size-4" : "size-[18px]"} />
       {label}
     </span>
   );

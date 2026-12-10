@@ -43,7 +43,7 @@ function DeclarationCard({
         <h3 className="mt-2 text-xl font-bold text-ink">{declaration.title[lang]}</h3>
         <p className="mt-3 text-[15px] leading-relaxed text-muted">{declaration.plain[lang]}</p>
 
-        <details className="group mt-4 rounded-xl bg-paper px-4 py-3 ring-1 ring-line">
+        <details className="group rounded-sheet mt-4 bg-paper px-4 py-3 ring-1 ring-line">
           <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
             {t("decl.official")}
             <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />
@@ -71,16 +71,16 @@ function DeclarationCard({
         </div>
 
         {understood && (
-          <p className="mt-4 flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-800 ring-1 ring-emerald-200">
+          <p className="rounded-sheet mt-4 flex items-center gap-2 bg-established/8 px-4 py-2.5 text-sm font-semibold text-established ring-1 ring-established/30">
             <Check className="size-4 shrink-0" aria-hidden />
             {t("decl.recordedUnderstood")}
-            <span className="ml-auto text-xs font-normal text-emerald-700/80">
+            <span className="ml-auto text-xs font-normal text-muted">
               {recordedIn} · {formatDateTime(understood.at)}
             </span>
           </p>
         )}
         {question && (
-          <p className="mt-2 flex items-center gap-2 rounded-xl bg-ink-50 px-4 py-2.5 text-sm font-semibold text-ink-800 ring-1 ring-ink-200">
+          <p className="rounded-sheet mt-2 flex items-center gap-2 bg-ink/5 px-4 py-2.5 text-sm font-semibold text-ink ring-1 ring-ink/15">
             <MessageCircleQuestionMark className="size-4 shrink-0" aria-hidden />
             {t("decl.recordedQuestion")}
           </p>
@@ -90,14 +90,14 @@ function DeclarationCard({
       <div
         className={cn(
           "flex items-start gap-3 border-t border-dashed px-6 py-4 sm:px-7",
-          ticked ? "border-emerald-200 bg-emerald-50/60" : "border-line-strong bg-paper/70",
+          ticked ? "border-established/30 bg-established/8" : "border-line-strong bg-paper/70",
         )}
         lang={lang}
       >
         <input
           id={checkboxId}
           type="checkbox"
-          className="mt-0.5 size-5 shrink-0 accent-ink-600 disabled:cursor-not-allowed"
+          className="mt-0.5 size-5 shrink-0 accent-stamp disabled:cursor-not-allowed"
           checked={ticked}
           disabled={!understood}
           onChange={(event) =>
@@ -111,7 +111,7 @@ function DeclarationCard({
             {understood ? t("decl.onlyYou") : t("decl.tickLocked")}
           </span>
           {ticked && (
-            <span className="mt-1 block text-xs text-emerald-700" lang="en">
+            <span className="mt-1 block text-xs text-established" lang="en">
               Ticked by {applicantName} · {formatDateTime(record?.applicantTickedAt)}
             </span>
           )}
@@ -144,7 +144,7 @@ export function DeclarationsView() {
               onClick={() => setLang(option.id)}
               className={cn(
                 "rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors",
-                option.id === lang ? "bg-ink-600 text-white" : "text-muted hover:text-ink",
+                option.id === lang ? "bg-stamp text-on-stamp" : "text-muted hover:text-ink",
               )}
             >
               {option.native}

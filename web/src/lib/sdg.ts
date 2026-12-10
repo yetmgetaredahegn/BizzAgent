@@ -40,3 +40,17 @@ export function sdgLabel(number: number): string {
   const sdg = SDGS.find((s) => s.number === number);
   return sdg ? `SDG ${sdg.number}: ${sdg.name}` : `SDG ${number}`;
 }
+
+/**
+ * Text on an official SDG colour: white or black, whichever contrasts more (WCAG 2.x).
+ * One of the two always reaches 4.58:1, so the goal number is readable on every colour.
+ */
+export function sdgInk(color: string): "white" | "black" {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(color.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  // Black wins when (L + 0.05) / 0.05 > 1.05 / (L + 0.05).
+  return (luminance + 0.05) ** 2 > 0.0525 ? "black" : "white";
+}

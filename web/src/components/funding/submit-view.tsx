@@ -20,7 +20,7 @@ type ItemState = "done" | "open" | "warn";
 
 function Item({ state, title, detail, href }: { state: ItemState; title: string; detail: string; href?: string }) {
   const Icon = state === "done" ? CircleCheck : state === "warn" ? TriangleAlert : CircleDashed;
-  const color = state === "done" ? "text-emerald-600" : state === "warn" ? "text-rose-600" : "text-amber-600";
+  const color = state === "done" ? "text-established" : state === "warn" ? "text-contradictory" : "text-unverified";
   return (
     <li className="flex gap-3 px-5 py-4 sm:px-6">
       <Icon className={`mt-0.5 size-5 shrink-0 ${color}`} aria-hidden />
@@ -29,7 +29,7 @@ function Item({ state, title, detail, href }: { state: ItemState; title: string;
         <p className="mt-0.5 text-sm text-muted">{detail}</p>
       </div>
       {href && state !== "done" && (
-        <Link href={href} className="self-center text-sm font-semibold whitespace-nowrap text-brand-700 hover:text-brand-800">
+        <Link href={href} className="self-center text-sm font-semibold whitespace-nowrap text-stamp hover:text-stamp-strong">
           Fix <ArrowRight className="inline size-3.5" aria-hidden />
         </Link>
       )}

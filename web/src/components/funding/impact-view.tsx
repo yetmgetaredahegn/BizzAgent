@@ -3,9 +3,11 @@
 import { Info, MapPin, Target, Users } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { CarbonSheet } from "@/components/ds/carbon";
 import { useCase } from "@/components/funding/case-context";
 import { PageTitle } from "@/components/ui/page-title";
 import { Card } from "@/components/ui/primitives";
+import { SdgSwatch } from "@/components/ui/sdg-swatch";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { formatETB } from "@/lib/format";
 import type { ResolvedField } from "@/lib/resolve";
@@ -45,32 +47,30 @@ export function ImpactView() {
         lead="A project page drafted from the applicant's own words. Every line stays a draft until the applicant has heard it and approved it."
       />
 
-      <div className="relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-ink-700 via-ink-800 to-brand-800 p-6 text-white shadow-lift sm:p-8">
-        <div className="grid-texture absolute inset-0 opacity-15" aria-hidden />
-        <div className="relative">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold ring-1 ring-white/20">ImpactProtocol · draft</span>
-            {impact.sector ? (
-              <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold ring-1 ring-white/20">{impact.sector}</span>
-            ) : (
-              <span className="rounded-full bg-saffron-400/20 px-3 py-1 text-xs font-semibold text-saffron-100 ring-1 ring-saffron-300/40">
-                Sector not in the list: flagged
-              </span>
-            )}
-          </div>
-          <h3 className="mt-4 max-w-2xl text-2xl leading-snug font-bold text-balance sm:text-3xl">
-            {impact.title ?? <span className="text-white/50 italic">Title not drafted yet</span>}
-          </h3>
-          <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/80">
-            <span className="flex items-center gap-1.5">
-              <MapPin className="size-4" aria-hidden /> {impact.location ?? "Location not established"}
+      {/* A draft awaiting the applicant's approval, so it is the pink carbon copy (BRAND.md §2). */}
+      <CarbonSheet role="draft" className="mb-6 p-6 pr-10 sm:p-8 sm:pr-12">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full bg-surface px-3 py-1 text-xs font-semibold ring-1 ring-line">ImpactProtocol · draft</span>
+          {impact.sector ? (
+            <span className="rounded-full bg-surface px-3 py-1 text-xs font-semibold ring-1 ring-line">{impact.sector}</span>
+          ) : (
+            <span className="rounded-full bg-meskel px-3 py-1 text-xs font-semibold text-on-meskel">
+              Sector not in the list: flagged
             </span>
-            <span className="flex items-center gap-1.5">
-              <Target className="size-4" aria-hidden /> Target {formatETB(impact.funding_target_etb)}
-            </span>
-          </div>
+          )}
         </div>
-      </div>
+        <h3 className="mt-4 max-w-2xl text-2xl leading-snug font-bold text-balance sm:text-3xl">
+          {impact.title ?? <span className="text-muted italic">Title not drafted yet</span>}
+        </h3>
+        <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+          <span className="flex items-center gap-1.5">
+            <MapPin className="size-4" aria-hidden /> {impact.location ?? "Location not established"}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Target className="size-4" aria-hidden /> Target {formatETB(impact.funding_target_etb)}
+          </span>
+        </div>
+      </CarbonSheet>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Block entry={f("title")} title="Title">
@@ -96,10 +96,12 @@ export function ImpactView() {
             {impact.sdgs.map((label) => {
               const sdg = parseSdg(label);
               return (
-                <li key={label} className="rounded-xl p-4 text-white" style={{ background: sdg?.color ?? "#64748b" }}>
-                  <p className="text-3xl font-extrabold">{sdg?.number}</p>
-                  <p className="mt-1 text-sm leading-tight font-bold">{sdg?.name ?? label}</p>
-                  <p className="mt-2 text-sm leading-snug text-white/90">{sdg?.plain}</p>
+                <li key={label} className="rounded-stamp flex gap-3 bg-paper p-3 ring-1 ring-line">
+                  <SdgSwatch sdg={sdg} className="size-11 text-xl" />
+                  <div className="min-w-0">
+                    <p className="text-sm leading-tight font-bold text-ink">{sdg?.name ?? label}</p>
+                    {sdg?.plain && <p className="mt-1 text-sm leading-snug text-muted">{sdg.plain}</p>}
+                  </div>
                 </li>
               );
             })}
@@ -111,7 +113,7 @@ export function ImpactView() {
             <ul className="space-y-2">
               {impact.beneficiaries.map((b) => (
                 <li key={b} className="flex gap-2 text-sm">
-                  <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-brand-500" aria-hidden />
+                  <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-stamp" aria-hidden />
                   {b}
                 </li>
               ))}
@@ -121,7 +123,7 @@ export function ImpactView() {
             <ol className="relative space-y-4 border-l-2 border-brand-200 pl-5">
               {impact.milestones.map((m) => (
                 <li key={m.description} className="relative">
-                  <span className="absolute top-1 -left-[27px] size-3 rounded-full bg-brand-500 ring-4 ring-surface" aria-hidden />
+                  <span className="absolute top-1 -left-[27px] size-3 rounded-full bg-stamp ring-4 ring-surface" aria-hidden />
                   <p className="text-xs font-bold text-ink-600">{m.target}</p>
                   <p className="text-sm font-medium text-ink">{m.description}</p>
                 </li>

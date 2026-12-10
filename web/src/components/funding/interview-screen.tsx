@@ -23,7 +23,7 @@ function Bubble({ from, children }: { from: "bizzagent" | "you"; children: React
     return (
       <div className="flex gap-3">
         <LogoMark className="size-8 shrink-0" />
-        <div className="max-w-[85%] rounded-2xl rounded-tl-sm bg-surface px-4 py-3 text-[15px] shadow-card ring-1 ring-line">
+        <div className="rounded-sheet max-w-[85%] bg-surface px-4 py-3 text-[15px] ring-1 ring-line">
           {children}
         </div>
       </div>
@@ -31,10 +31,10 @@ function Bubble({ from, children }: { from: "bizzagent" | "you"; children: React
   }
   return (
     <div className="flex flex-row-reverse gap-3">
-      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-ink-600 text-[11px] font-bold text-white">
+      <span className="grid size-8 shrink-0 place-items-center rounded-full bg-ink text-[11px] font-bold text-paper">
         {t("interview.you")}
       </span>
-      <div className="max-w-[85%] rounded-2xl rounded-tr-sm bg-ink-600 px-4 py-3 text-[15px] text-white">{children}</div>
+      <div className="rounded-sheet max-w-[85%] px-4 py-3 text-[15px] text-ink ring-1 ring-line-strong">{children}</div>
     </div>
   );
 }
@@ -133,7 +133,7 @@ export function InterviewScreen() {
 
             {done && (
               <Card className="p-6 text-center">
-                <CircleCheck className="mx-auto size-8 text-emerald-600" aria-hidden />
+                <CircleCheck className="mx-auto size-8 text-established" aria-hidden />
                 <p className="mt-3 text-lg font-bold">{t("interview.done")}</p>
                 <ButtonLink href={`${root}/live/pack`} className="mt-5">
                   {t("interview.build")} <ArrowRight className="size-4" aria-hidden />

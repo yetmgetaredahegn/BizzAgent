@@ -54,6 +54,8 @@ Shows a field's provenance status.
 - **A11y:** `role="img"` with an `aria-label` such as "Established: from licence photo".
 - **Do:** place it next to the value.
 - **Don't:** use colour alone, or use it decoratively.
+- **StatusBadge** (funding, pack and review screens) shows the same ring and colour. Its label
+  is English for reviewers, or the applicant's language with `localized`.
 
 ### ReceiptTape
 
@@ -130,6 +132,9 @@ Push-to-talk.
   has a draft and a file copy. At most 2 layers. Text remains on the top sheet.
 - **LedgerRule.** Faint 1 px horizontal rules between rows (`line` token), no vertical rules and
   no boxed cells. Use for any list of label/value facts.
+- **SdgSwatch.** A goal number on its official SDG colour, in white or black, whichever
+  contrasts more (at least 4.58:1 on every colour). The goal's name sits beside it in `ink`, so
+  the page stays neutral.
 
 Delight budget and rules: [ux-principles §4](ux-principles.md#4-balanced-creativity).
 

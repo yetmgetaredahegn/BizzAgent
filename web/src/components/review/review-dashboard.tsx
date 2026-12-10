@@ -109,7 +109,7 @@ export function ReviewDashboard() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2 lg:shrink-0 lg:flex-nowrap">
-          <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full bg-ink-600 px-4 text-sm font-semibold text-white hover:bg-ink-700">
+          <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full bg-stamp px-4 text-sm font-semibold text-on-stamp hover:bg-stamp-strong">
             <FileUp className="size-4" aria-hidden /> Import batch
             <input
               type="file"
@@ -159,10 +159,10 @@ export function ReviewDashboard() {
       <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-5">
         {[
           { label: "Applications", value: ranked.length, tone: "text-ink" },
-          { label: `Shortlist (capacity ${SHORTLIST_SIZE})`, value: count("shortlist"), tone: "text-brand-700" },
-          { label: "Eligibility pending", value: pending, tone: "text-amber-600" },
-          { label: "Excluded, reason named", value: count("excluded"), tone: "text-rose-600" },
-          { label: "Contradictions caught", value: contradictions, tone: "text-rose-600" },
+          { label: `Shortlist (capacity ${SHORTLIST_SIZE})`, value: count("shortlist"), tone: "text-stamp" },
+          { label: "Eligibility pending", value: pending, tone: "text-unverified" },
+          { label: "Excluded, reason named", value: count("excluded"), tone: "text-contradictory" },
+          { label: "Contradictions caught", value: contradictions, tone: "text-contradictory" },
         ].map((tile) => (
           <Card key={tile.label} className="p-4">
             <p className={cn("text-3xl font-bold tabular-nums", tile.tone)}>{tile.value}</p>
@@ -181,11 +181,11 @@ export function ReviewDashboard() {
             onClick={() => setFilter(id)}
             className={cn(
               "rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap ring-1 transition-colors",
-              filter === id ? "bg-ink-600 text-white ring-ink-600" : "bg-surface text-muted ring-line hover:text-ink",
+              filter === id ? "bg-stamp text-on-stamp ring-stamp" : "bg-surface text-muted ring-line-strong hover:text-ink",
             )}
           >
             {id === "all" ? "All" : STATUS_BADGE[id].label}{" "}
-            <span className="opacity-70">{id === "all" ? ranked.length : count(id)}</span>
+            <span className="font-normal">{id === "all" ? ranked.length : count(id)}</span>
           </button>
         ))}
       </div>
@@ -220,7 +220,7 @@ export function ReviewDashboard() {
                   </td>
                   <td className="py-4 pr-4 text-muted">
                     {GRID_VARIANTS[e.variant].name.replace(" grid", "")}
-                    {!e.variantConfirmed && <span className="block text-xs text-amber-700">unconfirmed</span>}
+                    {!e.variantConfirmed && <span className="block text-xs text-unverified">unconfirmed</span>}
                   </td>
                   <td className="py-4 pr-6">
                     <div className="flex items-center gap-3">
@@ -235,7 +235,7 @@ export function ReviewDashboard() {
                     <div className="flex flex-col items-start gap-1">
                       <Badge tone={status.tone}>{status.label}</Badge>
                       {e.eligibility !== "eligible" && (
-                        <span className={cn("text-xs", eligibility.tone === "rose" ? "text-rose-600" : "text-amber-700")}>
+                        <span className={cn("text-xs", eligibility.tone === "rose" ? "text-contradictory" : "text-unverified")}>
                           {e.eligibility === "excluded" ? failedFactor(item) : eligibility.label}
                         </span>
                       )}

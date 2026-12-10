@@ -22,8 +22,7 @@ export function ScoreRing({
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
   const share = Math.max(0, Math.min(1, value / max));
-  const color =
-    tone === "brand" ? "var(--color-brand-500)" : tone === "navy" ? "var(--color-ink-600)" : "#94a3b8";
+  const color = tone === "brand" ? "var(--color-stamp)" : tone === "navy" ? "var(--color-ink)" : "var(--color-missing)";
 
   return (
     <div
@@ -71,12 +70,13 @@ export function ScoreBar({
   className?: string;
 }) {
   const share = value == null ? 0 : Math.max(0, Math.min(1, value / max));
+  // The status colours (BRAND.md §4); "slate" is a lighter missing for a bar that does not count.
   const colors = {
-    brand: "bg-brand-500",
-    amber: "bg-amber-400",
-    navy: "bg-ink-600",
-    rose: "bg-rose-400",
-    slate: "bg-slate-300",
+    brand: "bg-stamp",
+    amber: "bg-unverified",
+    navy: "bg-ink",
+    rose: "bg-contradictory",
+    slate: "bg-missing/40",
   };
   return (
     <div className={cn("h-2 w-full overflow-hidden rounded-full bg-line/70", className)} aria-hidden>
@@ -85,7 +85,7 @@ export function ScoreBar({
         style={{
           width: `${share * 100}%`,
           backgroundImage: hatched
-            ? "repeating-linear-gradient(135deg, rgb(255 255 255 / 0.45) 0 4px, transparent 4px 8px)"
+            ? "repeating-linear-gradient(135deg, color-mix(in srgb, var(--surface) 45%, transparent) 0 4px, transparent 4px 8px)"
             : undefined,
         }}
       />

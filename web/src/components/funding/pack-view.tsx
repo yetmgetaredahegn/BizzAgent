@@ -31,7 +31,7 @@ export function PackView() {
           onClick={() => setOnlyAttention((v) => !v)}
           className={cn(
             "inline-flex items-center gap-2 self-start rounded-full px-4 py-2 text-sm font-semibold ring-1 transition-colors sm:self-auto",
-            onlyAttention ? "bg-ink-600 text-white ring-ink-600" : "bg-surface text-ink ring-line-strong hover:bg-ink-50/60",
+            onlyAttention ? "bg-stamp text-on-stamp ring-stamp" : "bg-surface text-ink ring-line-strong hover:bg-ink/5",
           )}
         >
           <ListFilter className="size-4" aria-hidden />

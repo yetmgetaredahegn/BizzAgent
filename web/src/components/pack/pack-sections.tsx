@@ -45,7 +45,7 @@ export function FieldRow({ entry, localized }: { entry: ResolvedField; localized
       )}
 
       {contradiction ? (
-        <p className="mt-3 flex gap-2 rounded-lg bg-rose-50 px-3 py-2 text-[13px] text-rose-800 ring-1 ring-rose-200">
+        <p className="rounded-stamp mt-3 flex gap-2 bg-contradictory/8 px-3 py-2 text-[13px] text-contradictory ring-1 ring-contradictory/30">
           <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />
           <span>
             <span className="font-semibold">{contradiction.title}.</span> {contradiction.detail}
@@ -92,7 +92,7 @@ function SectionCard({
     <Card id={`section-${section.id}`} className="scroll-mt-28 overflow-hidden">
       <div className="flex items-start justify-between gap-4 border-b border-line bg-paper/60 px-5 py-4 sm:px-6">
         <div className="flex min-w-0 items-start gap-3">
-          <span className="mt-0.5 grid h-7 min-w-9 place-items-center rounded-lg bg-ink-600 px-2 text-xs font-bold text-white">
+          <span className="rounded-stamp mt-0.5 grid h-7 min-w-9 place-items-center bg-ink px-2 text-xs font-bold text-paper">
             {section.id === "licence" ? "ID" : section.id === "impact" ? "IP" : section.id}
           </span>
           <div className="min-w-0">

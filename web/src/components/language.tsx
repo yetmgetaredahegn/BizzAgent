@@ -30,28 +30,15 @@ export function LanguageSync() {
   return null;
 }
 
-export function LanguageSwitch({
-  className,
-  tone = "light",
-}: {
-  className?: string;
-  tone?: "light" | "dark";
-}) {
+export function LanguageSwitch({ className }: { className?: string }) {
   const lang = useLang();
   return (
     <div
       role="radiogroup"
       aria-label="Language"
-      className={cn(
-        "inline-flex items-center gap-0.5 rounded-full p-1 text-xs font-semibold ring-1",
-        tone === "light" ? "bg-surface ring-line" : "bg-white/10 ring-white/20",
-        className,
-      )}
+      className={cn("inline-flex items-center gap-0.5 rounded-full bg-surface p-1 text-xs font-semibold ring-1 ring-line", className)}
     >
-      <Languages
-        className={cn("mx-1.5 size-3.5", tone === "light" ? "text-subtle" : "text-white/60")}
-        aria-hidden
-      />
+      <Languages className="mx-1.5 size-3.5 text-subtle" aria-hidden />
       {LANGUAGES.map((option) => {
         const active = option.id === lang;
         return (
@@ -65,13 +52,7 @@ export function LanguageSwitch({
             onClick={() => setLang(option.id)}
             className={cn(
               "rounded-full px-2.5 py-1 transition-colors",
-              active
-                ? tone === "light"
-                  ? "bg-stamp text-on-stamp"
-                  : "bg-surface text-stamp"
-                : tone === "light"
-                  ? "text-muted hover:text-ink"
-                  : "text-white/70 hover:text-white",
+              active ? "bg-stamp text-on-stamp" : "text-muted hover:text-ink",
             )}
           >
             {option.id === "en" ? "EN" : option.id === "am" ? "አማ" : "OM"}

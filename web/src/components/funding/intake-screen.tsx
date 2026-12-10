@@ -114,12 +114,12 @@ export function IntakeScreen() {
                     aria-checked={active}
                     onClick={() => setLang(option.id)}
                     className={cn(
-                      "rounded-2xl px-5 py-4 text-left ring-2 transition-colors",
-                      active ? "bg-ink-600 text-white ring-ink-600" : "bg-surface text-ink ring-line hover:ring-ink-200",
+                      "rounded-sheet px-5 py-4 text-left ring-2 transition-colors",
+                      active ? "bg-stamp text-on-stamp ring-stamp" : "bg-surface text-ink ring-line-strong hover:ring-stamp",
                     )}
                   >
                     <span lang={option.id} className="block text-lg font-bold">{option.native}</span>
-                    <span className={cn("text-xs", active ? "text-white/70" : "text-subtle")} lang="en">{option.english}</span>
+                    <span className={cn("text-xs", active ? "text-on-stamp" : "text-subtle")} lang="en">{option.english}</span>
                   </button>
                 );
               })}
