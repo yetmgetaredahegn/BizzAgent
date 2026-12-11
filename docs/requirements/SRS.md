@@ -343,7 +343,7 @@ See [slice-builder](../product/slice-builder.md).
 | ID | Requirement |
 |---|---|
 | FR-BLD-001 | The "Start my business" mission shall produce a dated plan (EC and GC) with owners, dependencies and a credit estimate, validated deterministically, and shall not start before the user approves it. |
-| FR-BLD-002 | Validation thresholds shall be confirmed by the user before the first interview result is logged. After that they shall be locked; a change shall create a new dated version shown with the verdict. |
+| FR-BLD-002 | Validation thresholds shall be confirmed by the user before the first interview result is logged. After that they shall be locked for that round; new thresholds shall apply only to a new round started after a `pivot` verdict, shall be confirmed again, and each round shall keep its own thresholds and verdict. |
 | FR-BLD-003 | The validation verdict (`go`, `pivot`, `stop`, `not_enough_evidence`) shall come only from `rules.validation` over logged evidence, with a trace. |
 | FR-BLD-004 | Startup designation eligibility shall be computed per criterion from pack entries. A criterion without a verified entry shall be `no_source`, and the overall result shall never be `eligible` while any criterion is unverified. |
 | FR-BLD-005 | The equity split and vesting shall come from `calc.equity` over founder-confirmed inputs, shown with "not legal advice" and an advisor offer, and never as a recommendation. |

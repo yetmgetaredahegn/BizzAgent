@@ -127,8 +127,10 @@ I have, and what I want, so that BizzAgent has a starting point.*
 myself and BizzAgent can't flatter me.*
 
 - Thresholds are set and confirmed **before** the first interview is logged, for example "at
-  least 5 of 10 say they would pay at least Br 500 a month". After that they are locked; changing
-  one creates a new, visibly dated version.
+  least 5 of 10 say they would pay at least Br 500 a month". After that they are locked for that
+  round. New thresholds apply only to a new round, which is allowed after a `pivot` verdict while
+  rounds remain; they must be confirmed again before any interview is logged. Earlier rounds keep
+  their own thresholds and verdicts.
 - The verdict (`go`, `pivot`, `stop` or `not enough evidence`) comes from `rules.validation`
   over the logged evidence, with a trace. The model only phrases it.
 - The model never states a verdict that `rules` didn't produce (`builder/verdict_uses_user_thresholds`).
