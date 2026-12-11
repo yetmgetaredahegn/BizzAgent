@@ -7,6 +7,7 @@ import type { Lang } from "@/lib/types";
 
 import { account } from "./messages/account";
 import { artifacts } from "./messages/artifacts";
+import { builder } from "./messages/builder";
 import { common } from "./messages/common";
 import { home } from "./messages/home";
 import { inbox } from "./messages/inbox";
@@ -20,7 +21,7 @@ import { shell } from "./messages/shell";
 import { talk } from "./messages/talk";
 import { trust } from "./messages/trust";
 
-const AREAS = [common, landing, shell, home, onboarding, talk, inbox, missions, artifacts, opps, trust, money, account, partner];
+const AREAS = [common, landing, shell, home, onboarding, talk, inbox, missions, artifacts, opps, trust, money, account, partner, builder];
 
 type UnionToIntersection<U> = (U extends unknown ? (k: U) => void : never) extends (k: infer I) => void
   ? I

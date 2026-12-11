@@ -27,7 +27,8 @@ describe("messages", () => {
 
   it("uses Ge'ez script for Amharic text (a wrong-script string is a bug)", () => {
     const latinOnly = /^[\x20-\x7E…·–—−÷×«»“”‘’]+$/;
-    const allowedLatin = new Set(["landing.rcpt.head", "ec"]);
+    // Brand names and a sample address stay in Latin script in every language.
+    const allowedLatin = new Set(["landing.rcpt.head", "ec", "ai.provider.anthropic", "ai.provider.openai", "ai.provider.gemini", "ai.provider.openrouter", "ai.key.url.ph"]);
     for (const area of ALL_AREAS) {
       for (const [key, text] of Object.entries(area.am as Record<string, string>)) {
         if (allowedLatin.has(key)) continue;
