@@ -148,10 +148,10 @@ function ideaBody(ws: WsSeed, version: number): Body<"idea"> {
   return { versions: all.map((fields, i) => ({ n: i + 1, approved: i + 1 < version || (kuri && i + 1 === version), fields })) };
 }
 
-function legalBody(): Body<"legal"> {
+function legalBody(ws: WsSeed): Body<"legal"> {
   return {
     form: "plc",
-    reasons: [m("lg.reason.owners", { n: 3 }), m("lg.reason.investor"), m("lg.reason.risk")],
+    reasons: [m("lg.reason.owners", { n: ws.profile.staff ?? 3 }), m("lg.reason.investor"), m("lg.reason.risk")],
     steps: [
       item("l1", "lg.step.memorandum", "unverified", DEMO("Registration overview (draft entry)", "knowledge · et.registration.overview"), true),
       item("l2", "lg.step.name"),
@@ -385,7 +385,7 @@ export function buildDetail(ws: WsSeed, summary: ArtifactSummary): ArtifactDetai
     case "idea":
       return { ...base, kind: "idea", ...ideaBody(ws, summary.version) };
     case "legal":
-      return { ...base, kind: "legal", ...legalBody() };
+      return { ...base, kind: "legal", ...legalBody(ws) };
     case "launch":
       return { ...base, kind: "launch", ...launchBody() };
     case "validation":

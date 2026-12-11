@@ -3,6 +3,9 @@ import type {
   ArtifactDetail,
   BizzAgentApi,
   HomeData,
+  JourneyStep,
+  Role,
+  SetupView,
   InboxItem,
   Me,
   Mission,
@@ -16,14 +19,18 @@ import type {
   PassportShare,
   UsageRow,
 } from "../contract";
+import { canManageAi } from "@/lib/ai-mode";
 import { breakEven, grossMargin, markup } from "@/lib/calc";
 import { languageStore } from "@/lib/store";
 
 import { daysFromToday } from "./clock";
 import {
   accountStore,
+  aiOf,
   buildNewAccount,
+  builderOf,
   currentPersonaSeed,
+  devicesOf,
   getDb,
   mutate,
   nextId,
@@ -37,15 +44,17 @@ import {
 } from "./db";
 import { buildDetail } from "./artifacts";
 import { BIRR_PER_CREDIT, PRICE_LIST, candidatesFrom } from "./account";
-import { moneyViewOf, personalMoneyOf, previewImport } from "./money";
+import { moneyViewOf, personalMoneyOf, previewImport, runwayOf } from "./money";
+import { checkForState, credentialFrom, demoDevice, newPairingCode, toSettings } from "./ai";
+import { builderFlagsOf, designationViewOf, equityError, equityViewOf, latestVerdict, thresholdsError, validationViewOf } from "./builder";
 import { CRITERIA, VENTURES_SEED, validatePublish } from "./partner";
 import { parseInstruction } from "./policy";
 import { documentDraftsFor, documentText, publicView, sha256Hex, type DocumentDraft } from "./documents";
 import { CATALOGUE, evaluateOpportunity, rankOpportunities } from "./opportunities";
 import { allShares, newToken, saveShare, sharesFor, shareState, type StoredShare } from "./passport";
 import { commonApplicationOf, readinessOf } from "./trust";
-import { nextBestActions } from "./journey";
-import { advance, estimateFor, summaryOf, tasksFor, templateForGoal } from "./missions";
+import { nextBestActions, type WsFlags } from "./journey";
+import { advance, assignSteps, estimateFor, summaryOf, tasksFor, templateForGoal } from "./missions";
 import { handleEvent, newConversation, type TalkEnv } from "./talk";
 
 const delay = <T>(value: T, ms = 120): Promise<T> => new Promise((resolve) => setTimeout(() => resolve(value), ms));
@@ -272,6 +281,102 @@ function approvalItemFor(ws: string, mission: Mission): InboxItem | null {
   return { ...base, type: "question", kind: "ask", title: { id: "inbox.q.step", vars: { step: `@mstep.${task.step}` } }, why: { id: "inbox.q.step.why" }, unblocks: mission.tasks.filter((t) => t.status === "pending").length, sample: "Done" };
 }
 
+const IDEA_STAGE_TYPES = new Set(["explorer", "team"]);
+
+/** The journey planner's inputs for one workspace: the seed flags plus what is derived from live state. */
+function flagsFor(ws: string): WsFlags {
+  const state = getDb();
+  const seed = state.workspaces[ws];
+  const builder = IDEA_STAGE_TYPES.has(seed.type) ? builderFlagsOf(builderOf(state, ws)) : {};
+  return {
+    ...seed.flags,
+    ...builder,
+    interviewsDone: seed.flags.interviewsDone || builder.interviewsDone === true,
+    legalFormChosen: seed.flags.legalFormChosen || builder.legalFormChosen === true,
+    readiness: readinessOf(seed).score,
+    pendingApprovals: (state.inbox[ws] ?? []).filter((i) => i.status === "pending" && i.type === "approval").length,
+  };
+}
+
+/** The caller's role in a workspace, or `not_found` when they are not a member of it. */
+function roleIn(ws: string): Role {
+  const membership = currentPersonaSeed().memberships.find((m) => m.ws === ws);
+  if (!membership || !getDb().workspaces[ws]) throw new Error("not_found");
+  return membership.role;
+}
+
+/** The people who answer for the workspace may set pass marks, start rounds and change the AI. */
+const canManage = (role: Role) => canManageAi(role);
+/** Anyone who can edit may log an interview. */
+const canLog = (role: Role) => role === "owner" || role === "co_founder" || role === "manager" || role === "member";
+
+function requireManage(ws: string): Role {
+  const role = roleIn(ws);
+  if (!canManage(role)) throw new Error("forbidden_action");
+  return role;
+}
+
+function journeySteps(ws: string): JourneyStep[] {
+  const state = getDb();
+  const builder = builderOf(state, ws);
+  const flags = flagsFor(ws);
+  const lv = latestVerdict(builder);
+  const has = (kind: string) => builder.milestones.some((m) => m.kind === kind);
+  const idea = state.workspaces[ws].artifacts.find((a) => a.kind === "idea");
+  const done = {
+    idea: flags.ideaClarified,
+    validate: lv.verdict === "go",
+    setup: has("registered"),
+    designate: has("designation_decided"),
+    programme: false,
+  };
+  const detail: Record<JourneyStep["id"], Msg> = {
+    idea: flags.ideaClarified ? { id: "bld.j.idea.done", vars: { n: idea?.version ?? 1 } } : { id: "bld.j.idea.todo" },
+    validate:
+      lv.verdict === "go"
+        ? { id: "bld.j.val.go", vars: { n: lv.round } }
+        : lv.verdict === "pivot"
+          ? { id: "bld.j.val.pivot", vars: { n: lv.round } }
+          : lv.verdict === "stop"
+            ? { id: "bld.j.val.stop", vars: { n: lv.round } }
+            : lv.confirmed
+              ? { id: "bld.j.val.open", vars: { n: lv.logged, round: lv.round } }
+              : { id: "bld.j.val.set" },
+    setup: done.setup ? { id: "bld.j.setup.done" } : { id: "bld.j.setup.todo" },
+    designate: done.designate ? { id: "bld.j.dz.done" } : has("designation_applied") ? { id: "bld.j.dz.wait" } : { id: "bld.j.dz.todo" },
+    programme: { id: "bld.j.prog.todo" },
+  };
+  const href: Record<JourneyStep["id"], string> = {
+    idea: `/w/${ws}/talk?topic=idea`,
+    validate: `/w/${ws}/validate`,
+    setup: `/w/${ws}/setup`,
+    designate: `/w/${ws}/setup#designation`,
+    programme: `/w/${ws}/opportunities`,
+  };
+  const order: JourneyStep["id"][] = ["idea", "validate", "setup", "designate", "programme"];
+  const now = order.find((id) => !done[id]);
+  return order.map((id) => ({ id, state: done[id] ? "done" : id === now ? "now" : "later", detail: detail[id], href: href[id] }));
+}
+
+function setupViewOf(ws: string): SetupView {
+  const state = getDb();
+  const seed = state.workspaces[ws];
+  const role = roleIn(ws);
+  const builder = builderOf(state, ws);
+  return {
+    legal: seed.artifacts.find((a) => a.kind === "legal") ?? null,
+    launch: seed.artifacts.find((a) => a.kind === "launch") ?? null,
+    equity: equityViewOf(builder.equity),
+    designation: designationViewOf(),
+    milestones: builder.milestones,
+    pack: (state.exports[ws] ?? []).find((d) => d.id === builder.packId) ?? null,
+    canManage: canManage(role),
+  };
+}
+
+/** Pairing codes handed out in this session: code to person. The real service keeps them for ten minutes. */
+const pairingCodes = new Map<string, string>();
+
 export const mockClient: BizzAgentApi = {
   // ---- accounts ---------------------------------------------------------------
   async listPersonas() {
@@ -325,7 +430,7 @@ export const mockClient: BizzAgentApi = {
     if (!membership || !ws) throw new Error("not_found");
     const workspace = summariesFor(persona).find((w) => w.id === workspaceId)!;
     const recent = [...ws.artifacts].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 3);
-    const flags = { ...ws.flags, readiness: readinessOf(ws).score, pendingApprovals: (getDb().inbox[workspaceId] ?? []).filter((i) => i.status === "pending" && i.type === "approval").length };
+    const flags = flagsFor(workspaceId);
     return delay(
       clone({
         workspace,
@@ -457,6 +562,8 @@ export const mockClient: BizzAgentApi = {
       estimate: estimateFor(template, balance),
       spent: 0,
     };
+    const names = (getDb().team[workspaceId]?.members ?? []).filter((m) => m.status === "active" && (m.role === "owner" || m.role === "co_founder")).map((m) => m.name);
+    assignSteps(mission.tasks, names);
     mutate((state) => {
       (state.missions[workspaceId] ??= []).push(mission);
     });
@@ -935,6 +1042,280 @@ export const mockClient: BizzAgentApi = {
     mutate((state) => {
       const settings = settingsOf(state, walletId());
       settings.notifications = { ...settings.notifications, ...patch };
+    });
+  },
+
+  // ---- builder: journey, validation, setup ---------------------------------------------
+  async getJourney(workspaceId) {
+    const role = roleIn(workspaceId);
+    void role;
+    const state = getDb();
+    const seed = state.workspaces[workspaceId];
+    const builder = builderOf(state, workspaceId);
+    const mission = (state.missions[workspaceId] ?? []).find((m) => m.template === "start" && m.status !== "cancelled") ?? null;
+    return delay(
+      clone({
+        steps: journeySteps(workspaceId),
+        nextActions: nextBestActions(seed, flagsFor(workspaceId)),
+        mission,
+        milestones: builder.milestones,
+        runway: runwayOf(currentPersonaSeed().id),
+      }),
+      60,
+    );
+  },
+
+  async getValidation(workspaceId) {
+    const role = roleIn(workspaceId);
+    return delay(clone(validationViewOf(builderOf(getDb(), workspaceId), { manage: canManage(role), log: canLog(role) })), 40);
+  },
+
+  async setThresholds(workspaceId, input) {
+    requireManage(workspaceId);
+    const builder = builderOf(getDb(), workspaceId);
+    const round = builder.rounds[builder.rounds.length - 1];
+    if (round.evidence.length > 0) throw new Error("thresholds_locked");
+    const maxRounds = builder.rounds.length === 1 && input.maxRounds !== undefined ? input.maxRounds : builder.maxRounds;
+    if (maxRounds < builder.rounds.length || thresholdsError(input.criteria, maxRounds)) throw new Error("invalid_thresholds");
+    mutate((state) => {
+      const b = builderOf(state, workspaceId);
+      const r = b.rounds[b.rounds.length - 1];
+      b.maxRounds = maxRounds;
+      r.criteria = input.criteria.map((c, i) => ({ id: `c${i + 1}`, signal: c.signal, minCount: c.minCount, of: c.of, ...(c.signal === "pay" ? { minBirr: c.minBirr } : {}) }));
+      r.confirmedAt = null;
+    });
+    return mockClient.getValidation(workspaceId);
+  },
+
+  async confirmThresholds(workspaceId) {
+    requireManage(workspaceId);
+    const builder = builderOf(getDb(), workspaceId);
+    const round = builder.rounds[builder.rounds.length - 1];
+    if (!round.confirmedAt) {
+      if (thresholdsError(round.criteria, builder.maxRounds)) throw new Error("invalid_thresholds");
+      mutate((state) => {
+        const b = builderOf(state, workspaceId);
+        b.rounds[b.rounds.length - 1].confirmedAt = nowIso();
+      });
+      logActivity(workspaceId, { agent: "you", action: { id: "ev.thresholdsConfirmed", vars: { n: round.n } }, sources: ["Validate"], credits: 0 });
+    }
+    return mockClient.getValidation(workspaceId);
+  },
+
+  async logEvidence(workspaceId, input) {
+    const role = roleIn(workspaceId);
+    if (!canLog(role)) throw new Error("forbidden_action");
+    const builder = builderOf(getDb(), workspaceId);
+    const round = builder.rounds[builder.rounds.length - 1];
+    if (!round.confirmedAt) throw new Error("thresholds_not_confirmed");
+    const view = validationViewOf(builder, { manage: true, log: true }).rounds[builder.rounds.length - 1];
+    const counted = Math.max(...round.criteria.map((c) => c.of));
+    if (view.verdict !== "not_enough_evidence" || round.evidence.length >= counted) throw new Error("round_full");
+    const who = input.who.trim();
+    const note = input.note.trim();
+    if (!who || who.length > 80 || note.length > 400) throw new Error("invalid_evidence");
+    if (input.payBirr !== null && (!Number.isFinite(input.payBirr) || input.payBirr < 0)) throw new Error("invalid_evidence");
+    const by = currentPersonaSeed().name;
+    mutate((state) => {
+      const b = builderOf(state, workspaceId);
+      b.rounds[b.rounds.length - 1].evidence.push({ id: nextId("e"), at: nowIso(), who, problem: input.problem, payBirr: input.payBirr, note, loggedBy: by });
+    });
+    logActivity(workspaceId, { agent: "you", action: { id: "ev.interviewLogged", vars: { n: round.evidence.length + 1 } }, sources: ["Validate"], credits: 0 });
+    return mockClient.getValidation(workspaceId);
+  },
+
+  async startRound(workspaceId, input) {
+    requireManage(workspaceId);
+    const role = roleIn(workspaceId);
+    const view = validationViewOf(builderOf(getDb(), workspaceId), { manage: canManage(role), log: canLog(role) });
+    if (!view.canStartRound) throw new Error("round_not_pivot");
+    const segment = input.segment.trim();
+    if (!segment || segment.length > 120) throw new Error("invalid_segment");
+    mutate((state) => {
+      const b = builderOf(state, workspaceId);
+      const previous = b.rounds[b.rounds.length - 1];
+      // The new round starts from the old pass marks, unconfirmed: the builder edits or re-confirms them before any interview.
+      b.rounds.push({ n: previous.n + 1, segment, criteria: structuredClone(previous.criteria), confirmedAt: null, evidence: [] });
+    });
+    logActivity(workspaceId, { agent: "you", action: { id: "ev.roundStarted", vars: { n: view.rounds.length + 1 } }, sources: ["Validate"], credits: 0 });
+    return mockClient.getValidation(workspaceId);
+  },
+
+  async getSetup(workspaceId) {
+    return delay(clone(setupViewOf(workspaceId)), 50);
+  },
+
+  async setEquity(workspaceId, input) {
+    requireManage(workspaceId);
+    if (equityError(input)) throw new Error("invalid_equity");
+    mutate((state) => {
+      builderOf(state, workspaceId).equity = structuredClone(input);
+    });
+    logActivity(workspaceId, { agent: "you", action: { id: "ev.equitySaved" }, sources: ["Setup"], credits: 0 });
+    return mockClient.getSetup(workspaceId);
+  },
+
+  async recordMilestone(workspaceId, input) {
+    requireManage(workspaceId);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || input.date > daysFromToday(0)) throw new Error("invalid_date");
+    const builder = builderOf(getDb(), workspaceId);
+    const has = (kind: string) => builder.milestones.some((m) => m.kind === kind);
+    if (input.kind === "designation_decided" && !has("designation_applied")) throw new Error("milestone_order");
+    const by = currentPersonaSeed().name;
+    mutate((state) => {
+      const b = builderOf(state, workspaceId);
+      b.milestones = [...b.milestones.filter((m) => m.kind !== input.kind), { kind: input.kind, date: input.date, by }].sort((a, c) => a.date.localeCompare(c.date));
+    });
+    logActivity(workspaceId, { agent: "you", action: { id: "ev.milestone", vars: { what: `@bld.ms.${input.kind}` } }, sources: ["Setup"], credits: 0 });
+    return mockClient.getSetup(workspaceId);
+  },
+
+  async buildDesignationPack(workspaceId) {
+    requireManage(workspaceId);
+    const state = getDb();
+    const seed = state.workspaces[workspaceId];
+    const builder = builderOf(state, workspaceId);
+    const existing = (state.exports[workspaceId] ?? []).find((d) => d.id === builder.packId);
+    if (existing) return clone(existing);
+    const summary = seed.artifacts.find((a) => a.kind === "profile");
+    if (!summary) throw new Error("not_found");
+    const cost = EXPORT_CREDITS.pdf;
+    if ((state.credits[walletId()] ?? 0) < cost) throw new Error("insufficient_credits");
+    const draft = {
+      id: `d-${workspaceId}-designation-pack`,
+      title: "Designation pack",
+      format: "pdf" as const,
+      language: currentPersonaSeed().language,
+      artifactId: summary.id,
+      artifactTitle: summary.title,
+      artifactKind: summary.kind,
+      version: summary.version,
+      createdAt: daysFromToday(0),
+      provenance: summary.stamps,
+    };
+    const record = { ...draft, hash: await sha256Hex(documentText(draft, seed.name)) };
+    mutate((s) => {
+      s.credits[walletId()] -= cost;
+      s.exports[workspaceId] = [record, ...(s.exports[workspaceId] ?? []).filter((r) => r.id !== record.id)];
+      builderOf(s, workspaceId).packId = record.id;
+    });
+    logActivity(workspaceId, { agent: "setup", action: { id: "ev.designationPack" }, sources: [summary.title], credits: cost });
+    return clone(record);
+  },
+
+  // ---- choose your AI --------------------------------------------------------------------
+  async getAiSettings(workspaceId) {
+    const role = roleIn(workspaceId);
+    return delay(clone(toSettings(aiOf(getDb(), workspaceId), canManage(role))), 30);
+  },
+
+  async setAiMode(workspaceId, mode, deviceId) {
+    requireManage(workspaceId);
+    const state = getDb();
+    const current = aiOf(state, workspaceId);
+    if (mode === "own_key" && current.credential?.status !== "active") throw new Error("credential_required");
+    if (mode === "device") {
+      const device = devicesOf(state, currentPersonaSeed().id).find((d) => d.id === deviceId && !d.revoked);
+      if (!device) throw new Error("device_required");
+    }
+    mutate((s) => {
+      const ai = aiOf(s, workspaceId);
+      ai.mode = mode;
+      ai.deviceId = mode === "device" ? (deviceId ?? null) : null;
+      ai.modelCheck = checkForState(ai, nowIso());
+    });
+    logActivity(workspaceId, { agent: "you", action: { id: "ev.aiMode", vars: { mode: `@ai.mode.${mode}` } }, sources: ["Settings"], credits: 0 });
+    return mockClient.getAiSettings(workspaceId);
+  },
+
+  async saveCredential(workspaceId, input) {
+    requireManage(workspaceId);
+    // The key is read here and reduced to its last four characters. It is not stored, logged or returned.
+    const credential = credentialFrom(input, daysFromToday(0));
+    mutate((s) => {
+      const ai = aiOf(s, workspaceId);
+      ai.credential = credential;
+      ai.mode = "own_key";
+      ai.deviceId = null;
+      ai.modelCheck = checkForState(ai, nowIso());
+    });
+    logActivity(workspaceId, { agent: "you", action: { id: "ev.aiKeySaved", vars: { provider: `@ai.provider.${input.provider}` } }, sources: ["Settings"], credits: 0 });
+    return mockClient.getAiSettings(workspaceId);
+  },
+
+  async removeCredential(workspaceId) {
+    requireManage(workspaceId);
+    mutate((s) => {
+      const ai = aiOf(s, workspaceId);
+      ai.credential = null;
+      if (ai.mode === "own_key") {
+        ai.mode = "managed";
+        ai.modelCheck = checkForState(ai, nowIso());
+      }
+    });
+    logActivity(workspaceId, { agent: "you", action: { id: "ev.aiKeyRemoved" }, sources: ["Settings"], credits: 0 });
+    return mockClient.getAiSettings(workspaceId);
+  },
+
+  async runModelCheck(workspaceId) {
+    requireManage(workspaceId);
+    mutate((s) => {
+      const ai = aiOf(s, workspaceId);
+      ai.modelCheck = checkForState(ai, nowIso());
+    });
+    return mockClient.getAiSettings(workspaceId);
+  },
+
+  async createPairingCode() {
+    const pairing = newPairingCode(getDb().counter + pairingCodes.size + 1);
+    pairingCodes.set(pairing.code, currentPersonaSeed().id);
+    return delay(pairing, 40);
+  },
+
+  async listDevices() {
+    return delay(
+      clone(devicesOf(getDb(), currentPersonaSeed().id).filter((d) => !d.revoked).map((d) => ({ id: d.id, name: d.name, endpoint: d.endpoint, models: d.models, online: d.online, lastSeenAt: d.lastSeenAt }))),
+      30,
+    );
+  },
+
+  async revokeDevice(deviceId) {
+    mutate((s) => {
+      const personaId = currentPersonaSeed().id;
+      const device = devicesOf(s, personaId).find((d) => d.id === deviceId);
+      if (!device) return;
+      device.revoked = true;
+      // A workspace that used this computer keeps the "your computer" mode with nothing paired: its work waits, it never falls back to a paid model.
+      for (const membership of s.personas[personaId]?.memberships ?? []) {
+        const ai = aiOf(s, membership.ws);
+        if (ai.mode === "device" && ai.deviceId === deviceId) {
+          ai.deviceId = null;
+          ai.modelCheck = null;
+        }
+      }
+    });
+  },
+
+  async simulatePairing(code) {
+    const personaId = currentPersonaSeed().id;
+    if (pairingCodes.get(code) !== personaId) throw new Error("code_invalid");
+    pairingCodes.delete(code);
+    const device = demoDevice(nextId("dev"), nowIso());
+    mutate((s) => {
+      devicesOf(s, personaId).push(device);
+    });
+    const { revoked, ...shown } = device;
+    void revoked;
+    return delay(clone(shown), 80);
+  },
+
+  async simulateDeviceOnline(deviceId, online) {
+    mutate((s) => {
+      const device = devicesOf(s, currentPersonaSeed().id).find((d) => d.id === deviceId);
+      if (device) {
+        device.online = online;
+        if (online) device.lastSeenAt = nowIso();
+      }
     });
   },
 

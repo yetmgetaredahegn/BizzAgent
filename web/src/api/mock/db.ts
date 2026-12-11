@@ -14,11 +14,13 @@ import type { Stage } from "@/components/ds/fidel-journey";
 import { daysFromToday } from "./clock";
 import { ACTIVITY_SEED } from "./seed/activity";
 import { INBOX_SEED } from "./seed/inbox";
-import { missionFromSummary } from "./missions";
+import { assignSteps, missionFromSummary } from "./missions";
 import { PIPELINE_SEED } from "./opportunities";
 import { AUTONOMY_SEED, MEMORY_SEED, NOTIFICATIONS_DEFAULT, TEAM_SEED, WALLET_SEED, type WalletState } from "./account";
 import { LEDGER_SEED } from "./money";
 import { CALLS_SEED, PARTNER_MEMBERS_SEED, type CallState } from "./partner";
+import { BUILDER_SEED, newBuilderState, type BuilderState } from "./builder";
+import { newAiState, type AiState, type DeviceState } from "./ai";
 
 export const personaStore = createStore<string>("bizzagent.persona", "local", DEFAULT_PERSONA);
 export const accountStore = createStore<CreateAccountInput | null>("bizzagent.account", "local", null);
@@ -65,6 +67,12 @@ interface Db {
   /** Partner portal: calls and members per organisation. */
   calls: Record<string, CallState[]>;
   partnerMembers: Record<string, PartnerMember[]>;
+  /** Builder slice per workspace: validation rounds, equity, milestones. */
+  builder: Record<string, BuilderState>;
+  /** How each workspace's AI runs. Never holds a key, only its last four characters. */
+  ai: Record<string, AiState>;
+  /** A person's paired computers. */
+  devices: Record<string, DeviceState[]>;
   counter: number;
   version: number;
 }
@@ -159,9 +167,16 @@ function init(): Db {
     settings: {},
     calls: clone(CALLS_SEED),
     partnerMembers: clone(PARTNER_MEMBERS_SEED),
+    builder: clone(BUILDER_SEED),
+    ai: {},
+    devices: {},
     counter: 0,
     version: 0,
   };
+  for (const [wsId, list] of Object.entries(state.missions)) {
+    const names = (state.team[wsId]?.members ?? []).filter((m) => m.status === "active" && (m.role === "owner" || m.role === "co_founder")).map((m) => m.name);
+    for (const mission of list) assignSteps(mission.tasks, names);
+  }
   const saved = accountStore.get();
   if (saved) {
     const { persona, workspace } = buildNewAccount(saved);
@@ -186,6 +201,19 @@ export function settingsOf(state: Db, personaId: string): PersonSettings {
     notifications: clone(NOTIFICATIONS_DEFAULT),
     personalChecks: {},
   });
+}
+
+/** A workspace's builder state, created empty the first time it is read. */
+export function builderOf(state: Db, workspaceId: string): BuilderState {
+  return (state.builder[workspaceId] ??= newBuilderState());
+}
+
+export function aiOf(state: Db, workspaceId: string): AiState {
+  return (state.ai[workspaceId] ??= newAiState());
+}
+
+export function devicesOf(state: Db, personaId: string): DeviceState[] {
+  return (state.devices[personaId] ??= []);
 }
 
 export function walletOf(state: Db, personaId: string): WalletState {

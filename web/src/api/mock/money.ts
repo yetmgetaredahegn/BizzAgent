@@ -5,7 +5,7 @@
  * until the user confirms them; duplicates are skipped, never double counted.
  */
 
-import { budgetLeft, netWorth, profitMargin, savingsMonths, sumCosts } from "@/lib/calc";
+import { budgetLeft, netWorth, profitMargin, runway, savingsMonths, sumCosts } from "@/lib/calc";
 
 import type { CalcResultDto, ImportInput, ImportPreview, ImportRow, LedgerCategory, LedgerEntry, MoneyView, PersonalMoney } from "../contract";
 import { daysFromToday } from "./clock";
@@ -237,6 +237,24 @@ const PERSONAL_SEED: Record<string, PersonalSeed> = {
     pay: 28_000,
     checks: [{ id: "pay", done: true }, { id: "account", done: false }, { id: "receipts", done: false }, { id: "loan", done: true }],
   },
+  kidus: {
+    income: 24_000,
+    lines: [{ label: "Rent", amount: 6_000 }, { label: "Food", amount: 3_500 }, { label: "Transport", amount: 1_200 }, { label: "Data and tools", amount: 500 }],
+    goals: [{ id: "g1", title: "A year of runway", target: 134_400, saved: 68_000, monthly: 3_000 }],
+    assets: [{ label: "Savings", amount: 68_000 }, { label: "Laptop", amount: 40_000 }],
+    liabilities: [],
+    pay: 0,
+    checks: [],
+  },
+  mahlet: {
+    income: 20_000,
+    lines: [{ label: "Rent", amount: 4_500 }, { label: "Food", amount: 3_000 }, { label: "Transport", amount: 900 }, { label: "Data and tools", amount: 600 }],
+    goals: [{ id: "g1", title: "Six months of runway", target: 54_000, saved: 38_000, monthly: 2_000 }],
+    assets: [{ label: "Savings", amount: 38_000 }],
+    liabilities: [],
+    pay: 0,
+    checks: [],
+  },
   selam: {
     income: 3_000,
     lines: [{ label: "Transport", amount: 900 }, { label: "Food", amount: 1_200 }, { label: "Data", amount: 400 }],
@@ -247,6 +265,20 @@ const PERSONAL_SEED: Record<string, PersonalSeed> = {
     checks: [],
   },
 };
+
+/**
+ * How many months a person's own savings last at their own spending, with the
+ * calculation trace. Private to that person: it is built from their personal
+ * space only and is never part of a workspace view. Null when they have no
+ * figures to calculate from.
+ */
+export function runwayOf(personaId: string): CalcResultDto | null {
+  const seed = PERSONAL_SEED[personaId];
+  const savings = seed?.assets.find((a) => a.label === "Savings")?.amount;
+  const spend = seed?.lines.reduce((total, l) => total + l.amount, 0) ?? 0;
+  if (savings === undefined || spend <= 0) return null;
+  return dto(runway(savings, spend));
+}
 
 export function personalMoneyOf(personaId: string, businessProfit: number | null, done: Record<string, boolean>): PersonalMoney {
   const seed = PERSONAL_SEED[personaId] ?? PERSONAL_SEED.selam;

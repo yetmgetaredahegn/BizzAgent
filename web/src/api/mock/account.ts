@@ -93,7 +93,7 @@ export const TEAM_SEED: Record<string, { members: Member[]; consents: ConsentGra
   },
   "selam-idea": { members: [member("u1", "Selam Mekonnen", "owner", true)], consents: [] },
   "kuri-team": {
-    members: [member("u1", "Biruk Lemma", "owner", true), member("u2", "Lensa Tolera", "co_founder", true), member("u3", "Nardos Abebe", "co_founder", false)],
+    members: [member("u1", "Kidus Mengistu", "owner", true), member("u2", "Mahlet Assefa", "co_founder", true)],
     consents: [],
   },
 };

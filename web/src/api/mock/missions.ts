@@ -5,6 +5,7 @@
  */
 
 import type { CostEstimateDto, Mission, MissionStatus, MissionSummary, MissionTask, MissionTemplate } from "../contract";
+import { daysFromToday } from "./clock";
 
 interface StepDef {
   step: string;
@@ -13,6 +14,28 @@ interface StepDef {
 }
 
 export const TEMPLATE_STEPS: Record<MissionTemplate, StepDef[]> = {
+  // "Start my business" (docs/product/slice-builder.md): the builder sets the pass marks and
+  // holds the interviews; the registration and the designation are submitted by them, never by BizzAgent.
+  start: [
+    { step: "clarify", agent: "idea" },
+    { step: "thresholds", agent: "you" },
+    { step: "interviews", agent: "you" },
+    { step: "verdict", agent: "idea" },
+    { step: "price", agent: "numbers" },
+    { step: "prereg", agent: "launch" },
+    { step: "legalform", agent: "setup" },
+    { step: "registered", agent: "you" },
+    { step: "designation", agent: "setup" },
+    { step: "applied", agent: "you" },
+    { step: "programme", agent: "accelerator" },
+  ],
+  designate: [
+    { step: "dzcheck", agent: "setup" },
+    { step: "dzpack", agent: "setup" },
+    { step: "approve", agent: "you", approval: true },
+    { step: "applied", agent: "you" },
+    { step: "track", agent: "setup" },
+  ],
   funded: [
     { step: "readiness", agent: "funding" },
     { step: "gaps", agent: "funding" },
@@ -71,6 +94,8 @@ export const TEMPLATE_STEPS: Record<MissionTemplate, StepDef[]> = {
 };
 
 export const TEMPLATE_ESTIMATE: Record<MissionTemplate, [number, number]> = {
+  start: [20, 30],
+  designate: [8, 14],
   funded: [30, 45],
   register: [10, 16],
   launch: [8, 12],
@@ -82,6 +107,8 @@ export const TEMPLATE_ESTIMATE: Record<MissionTemplate, [number, number]> = {
 };
 
 const GOAL_HINTS: [RegExp, MissionTemplate][] = [
+  [/designat|startup (act|proclamation|label)|ስታርትአፕ/i, "designate"],
+  [/start (my|a|the) (biz|business|company|startup)|begin|where to start|ጀምር|jalqab/i, "start"],
   [/fund|grant|loan|money|ገንዘብ|ፈንድ|maallaq|deeggars/i, "funded"],
   [/regist|licen|plc|ፈቃድ|ምዝገባ|galmee/i, "register"],
   [/launch|mvp|app|ማስጀመር/i, "launch"],
@@ -108,6 +135,12 @@ export function estimateFor(template: MissionTemplate, balance: number): CostEst
   };
 }
 
+/** Days from today each step should be done by, for templates whose plan is dated. */
+const DUE_DAYS: Partial<Record<MissionTemplate, number[]>> = {
+  start: [-10, -9, 14, 16, 21, 28, 35, 49, 56, 70, 90],
+  designate: [7, 10, 12, 20, 50],
+};
+
 function verifiersFor(index: number): MissionTask["verifiers"] {
   const base: NonNullable<MissionTask["verifiers"]> = [
     { name: "grounding", result: "pass" },
@@ -131,8 +164,23 @@ export function tasksFor(missionId: string, template: MissionTemplate, done: num
       status,
       approval: def.approval,
       verifiers: status === "done" && def.agent !== "you" ? verifiersFor(i) : undefined,
+      due: DUE_DAYS[template]?.[i] === undefined ? undefined : daysFromToday(DUE_DAYS[template]![i]),
     };
   });
+}
+
+/**
+ * Hands the steps that wait for a person to the team members in turn, so a
+ * two-person team sees who owes what. A single-person workspace gets none.
+ */
+export function assignSteps(tasks: MissionTask[], names: string[]): void {
+  if (names.length < 2) return;
+  let next = 0;
+  for (const task of tasks) {
+    if (task.owner !== "you") continue;
+    task.assignee = names[next % names.length];
+    next += 1;
+  }
 }
 
 export function missionFromSummary(workspaceId: string, summary: MissionSummary): Mission {
