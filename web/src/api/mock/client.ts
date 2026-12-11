@@ -1206,7 +1206,7 @@ export const mockClient: BizzAgentApi = {
   // ---- choose your AI --------------------------------------------------------------------
   async getAiSettings(workspaceId) {
     const role = roleIn(workspaceId);
-    return delay(clone(toSettings(aiOf(getDb(), workspaceId), canManage(role))), 30);
+    return delay(clone(toSettings(aiOf(getDb(), workspaceId), canManage(role), nowIso())), 30);
   },
 
   async setAiMode(workspaceId, mode, deviceId) {

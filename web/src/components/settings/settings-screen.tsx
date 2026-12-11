@@ -7,6 +7,7 @@ import { Page } from "@/components/ds/page";
 import { useI18n, type MessageId } from "@/i18n";
 import { cn } from "@/lib/format";
 
+import { AiSection } from "./ai-section";
 import { SECTIONS, type Section } from "./sections-list";
 import { AppearanceSection, AutonomySection, ConnectorsSection, InstructionsSection, LanguageSection, MemorySection, NotificationsSection } from "./sections";
 
@@ -15,6 +16,7 @@ const VIEW: Record<Section, () => React.ReactNode> = {
   appearance: () => <AppearanceSection />,
   memory: () => <MemorySection />,
   autonomy: () => <AutonomySection />,
+  ai: () => <AiSection />,
   instructions: () => <InstructionsSection />,
   connectors: () => <ConnectorsSection />,
   notifications: () => <NotificationsSection />,

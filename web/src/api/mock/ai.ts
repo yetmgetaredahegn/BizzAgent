@@ -62,8 +62,10 @@ export function checkForState(state: AiState, at: string): ModelCheck | null {
   return null;
 }
 
-export function toSettings(state: AiState, canManage: boolean): AiSettings {
-  return { mode: state.mode, credential: state.credential, deviceId: state.deviceId, modelCheck: state.modelCheck, canManage };
+export function toSettings(state: AiState, canManage: boolean, at: string): AiSettings {
+  // The managed set is checked from the start; other modes are checked when they are saved.
+  const modelCheck = state.modelCheck ?? (state.mode === "managed" ? checkForState(state, at) : null);
+  return { mode: state.mode, credential: state.credential, deviceId: state.deviceId, modelCheck, canManage };
 }
 
 /**
