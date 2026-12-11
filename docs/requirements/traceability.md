@@ -2,7 +2,7 @@
 
 > **What this is:** every SRS requirement ID mapped to the PR that delivers it and the test that proves it.
 > **Who reads it:** reviewers, QA. Update the status column in the PR that adds the test.
-> **Last reviewed:** 2026-10-02
+> **Last reviewed:** 2026-12-11
 
 Status values:
 
@@ -160,6 +160,28 @@ Honesty invariants also have named tests; see [testing §3](../engineering/testi
 | FR-KNW-002 | C1 | `backend/tests/knowledge/test_packs.py` | planned |
 | FR-KNW-003 | C1 | `backend/tests/knowledge/test_packs.py` | planned |
 | FR-KNW-004 | C1 | `backend/tests/knowledge/test_packs.py` | planned |
+| FR-BLD-001 | V2 | `backend/tests/agents/test_missions.py` | planned |
+| FR-BLD-002 | V3 | `backend/tests/skills/test_validation.py` | planned |
+| FR-BLD-003 | V2 | `backend/tests/rules/test_validation_verdict.py` | planned |
+| FR-BLD-004 | V2 | `backend/tests/rules/test_designation.py` | planned |
+| FR-BLD-005 | V2 | `backend/tests/calc/test_equity.py` | planned |
+| FR-BLD-006 | V3 | `backend/tests/skills/test_designation.py` | planned |
+| FR-BLD-007 | V3 | `backend/tests/invariants/test_safety.py` | planned |
+| FR-BLD-008 | V2 | `backend/tests/tenancy/test_personal_space.py` | planned |
+| FR-AI-001 | V5 | `backend/tests/llm/test_ai_mode.py` | planned |
+| FR-AI-002 | V2 | `backend/tests/llm/test_key_never_in_checkpoint.py` | planned |
+| FR-AI-003 | V5 | `backend/tests/security/test_key_vault.py` | planned |
+| FR-AI-004 | V5 | `backend/tests/llm/test_model_check.py` | planned |
+| FR-AI-005 | V5 | `backend/tests/llm/test_model_check.py` | planned |
+| FR-AI-006 | V5 | `backend/tests/llm/test_key_failure_pauses.py` | planned |
+| FR-AI-007 | V5 | `backend/tests/billing/test_byo_no_token_charge.py` | planned |
+| FR-AI-008 | V5 | `backend/tests/security/test_ssrf.py` | planned |
+| FR-AI-009 | V5 | `backend/evals/test_model_sets.py` | planned |
+| FR-DEV-001 | V6 | `backend/tests/devices/test_pairing.py` | planned |
+| FR-DEV-002 | V6 | `apps/desktop/src-tauri/tests/runner.rs` | planned |
+| FR-DEV-003 | V6 | `backend/tests/devices/test_offline_resume.py` | planned |
+| FR-DEV-004 | V6 | `apps/desktop/e2e/request-log.spec.ts` | planned |
+| FR-DEV-005 | V1 | `web/src/components/settings/ai-copy.test.ts` | planned |
 | FR-EXP2-001 | later | — | designed |
 | FR-BEN-001 | later | — | designed |
 | NFR-HON-001 | C2–C5 | `backend/tests/invariants/test_honesty.py` | planned |

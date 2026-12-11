@@ -2,7 +2,7 @@
 
 > **What this is:** the persistent entities, their relationships and the tenancy rules.
 > **Who reads it:** backend engineers.
-> **Last reviewed:** 2026-10-02
+> **Last reviewed:** 2026-12-11
 
 The schema is managed with SQLAlchemy 2 (C1) and lives in `bizzagent/tenancy/models.py` and the
 packages that own each entity. LangGraph checkpoints and the Store are separate (see the
@@ -32,6 +32,10 @@ erDiagram
   ORGANIZATION ||--o{ DOCUMENT_RECORD : exports
   USER ||--|| WALLET : has
   WALLET ||--o{ CREDIT_ENTRY : moves
+  ORGANIZATION ||--|| AI_SETTINGS : configures
+  ORGANIZATION ||--o{ MODEL_CREDENTIAL : stores
+  USER ||--o{ DEVICE : pairs
+  AI_SETTINGS }o--o| DEVICE : uses
 ```
 
 | Entity | Key fields | Notes |
@@ -58,6 +62,13 @@ erDiagram
 | `LedgerEntry` | id, org_id, date, amount, currency, direction, category, counterparty, provenance JSON, import_id? | — |
 | `PersonalBudget` / `Goal` / `PersonalAsset` | personal_space_id, … | — |
 | `JobOpening` / `Candidate` | org_id, …; candidate: no protected-attribute columns | — |
+| `AiSettings` | org_id, mode (`managed`\|`own_key`\|`device`\|`own_agent`), preset, role_overrides JSON, device_id?, model_check JSON, updated_by, updated_at | [ADR-0035](../architecture/adr/0035-choose-your-ai.md); changes write an `AuditEvent` |
+| `ModelCredential` | id, org_id, provider, base_url?, ciphertext, wrapped_dek, last4, created_by, status (`active`\|`failing`\|`revoked`), last_used_at | Never returned or logged; deleted on removal |
+| `Device` | id, user_id, name, token_hash, workspace_ids, endpoint (localhost URL), model_allowlist, paired_at, last_seen_at, revoked_at | [ADR-0036](../architecture/adr/0036-device-model-runner.md) |
+
+Builder-slice artifacts (`IdeaCanvas`, `ValidationPlan` with versioned thresholds,
+`EvidenceBoard`, `DesignationCheck`, `DesignationPack`) are `Artifact` kinds, so they get
+versions and provenance like every other artifact.
 | `DocumentRecord` | id, org_id, artifact_id, version, format, language, sha256, provenance_summary JSON | Public verify returns a safe subset |
 | `PassportShare` | id, org_id, token_hash, scope, expires_at, revoked_at | — |
 | `Wallet` | id, owner (user \| org), cap, threshold | Balance = sum of `CreditEntry` |

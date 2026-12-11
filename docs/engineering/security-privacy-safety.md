@@ -2,7 +2,7 @@
 
 > **What this is:** the PII inventory, consent, retention, tenant isolation, the threat model and the safety boundaries for guidance.
 > **Who reads it:** all engineers, product, anyone handling data.
-> **Last reviewed:** 2026-10-02
+> **Last reviewed:** 2026-12-11
 
 ## 1. PII inventory
 
@@ -15,6 +15,8 @@
 | Personal finance | `PersonalSpace` tables | Owner-only (`NFR-PRIV-001`) |
 | Candidate CVs and voice applications | `MediaFile` + `Candidate` | Org-scoped; protected attributes not extracted |
 | Imported AI history | Transient | Deleted after extraction |
+| Model provider keys (`own_key` mode) | `ModelCredential` | Envelope-encrypted (AES-256-GCM, per-workspace data key); only `last4` is shown; never logged or checkpointed |
+| Device tokens (desktop runner) | `Device` | Stored hashed; revocable; scoped to one user and chosen workspaces |
 
 ## 2. Consent and retention
 
@@ -27,13 +29,31 @@
   - The user can delete their account and all personal-space data at any time.
 - **Export** of all the user's data is free (`/me/export`).
 
-## 3. Hosted model providers
+## 3. Model providers and AI modes
+
+Each workspace picks an AI mode ([ADR-0035](../architecture/adr/0035-choose-your-ai.md)).
 
 - **Redaction.** Phone numbers, ID numbers and emails are stripped from prompts where they are
-  not needed (`llm/redaction.py`).
-- **Provider terms.** Data-processing and no-training settings are reviewed per provider before
-  enabling it, and recorded in the RUNBOOK.
-- **Disclosure.** Consent at sign-up names that hosted AI services process content.
+  not needed (`llm/redaction.py`), in every mode.
+- **Managed providers.** Data-processing and no-training settings are reviewed per provider
+  before enabling it, and recorded in the RUNBOOK.
+- **The user's own provider (`own_key`).** The user's account terms with that provider apply.
+  The consent screen names the provider ("Your content is processed by {provider} under your
+  account's terms") before the key is saved.
+- **The user's computer (`device`).** Prompts go to the user's local model through the desktop
+  runner ([ADR-0036](../architecture/adr/0036-device-model-runner.md)), but they still pass
+  through BizzAgent's servers, which store the Business File. Copy must not say "your data never
+  leaves your computer". Full data residency means self-hosting the whole stack.
+- **The user's own agent (`own_agent`).** Connector tools return only what the token's scopes
+  allow ([FR-MCP-002](../requirements/SRS.md)). What the user's agent does with it is governed
+  by that agent's terms.
+- **Cross-border transfer.** Ethiopia's personal data protection proclamation (No. 1321/2024)
+  restricts transfers abroad ([DLA Piper summary](https://www.dlapiperdataprotection.com/?c=ET&t=law)).
+  The conditions are `TODO(source needed)` until a pack entry quotes the official text. Product
+  copy makes no claim of compliance. Self-hosting is the documented route for organisations that
+  must keep data in the country.
+- **Disclosure.** Consent at sign-up names that hosted AI services process content, and names the
+  current mode.
 
 ## 4. Tenant isolation
 
@@ -53,6 +73,11 @@ PostgreSQL RLS before external organisations
 | Denial of service | Large uploads; runaway missions | Size and type limits, rate limits, budget caps, bounded attempts |
 | Elevation of privilege | A helper submits | The capability matrix; L3 hard limits |
 | Fraud | Scam opportunities | Scam guard, source required, report button |
+| Information disclosure | A provider key leaks through logs, traces or a checkpoint | Keys only in runtime context, never in state; redaction filter; envelope encryption; `test_key_never_in_checkpoint` |
+| Spoofing / SSRF | A custom endpoint points at our internal network | HTTPS only; resolved IPs checked against private, loopback and link-local ranges on every call (not only at save) |
+| Elevation of privilege | A stolen device token is used to receive prompts | Per-device token, hashed at rest, scoped to chosen workspaces, revocable, `last_seen_at` shown; pairing codes expire in minutes |
+| Tampering | The device runner is used to reach the user's network | The runner forwards only to the local endpoint chosen at pairing and refuses any other host |
+| Repudiation / cost | A silent switch to paid models after the user's key fails | No fallback across modes without an approval card (`FR-AI-006`) |
 | Payments | Forged webhooks | Signature verification, idempotency, double-entry ledger |
 
 ## 6. Safety boundaries for guidance
@@ -69,3 +94,10 @@ PostgreSQL RLS before external organisations
 
 Secrets come from the environment or a secret manager only. `backend/.env` is gitignored and
 `.env.example` holds no values. Secret scanning runs on push.
+
+- **The key vault's master key** (`BIZZAGENT_VAULT_MASTER_KEY`, later a KMS key) comes from the
+  secret manager. Rotating it re-wraps the per-workspace data keys; the stored ciphertext of the
+  provider keys is not re-encrypted.
+- **Users' provider keys are customer secrets, not ours.** They are never exported by
+  `/me/export`, never shown to support staff, and deleted immediately when the user removes them
+  or deletes the workspace.

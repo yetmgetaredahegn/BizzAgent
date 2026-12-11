@@ -2,7 +2,7 @@
 
 > **What this is:** the information architecture, navigation, routes, and every screen with a wireframe description and its states. PR F implements exactly this.
 > **Who reads it:** designers, front-end engineers, QA (walkthroughs).
-> **Last reviewed:** 2026-12-10
+> **Last reviewed:** 2026-12-11
 
 Components are named as in [DESIGN_SYSTEM](DESIGN_SYSTEM.md). API calls are named as in
 [api.md](../engineering/api.md).
@@ -53,7 +53,7 @@ Every screen is verified at 320, 360, 390, 768, 1024, 1440 and 1920 px, and at 8
 | More → Documents | `/w/[ws]/documents` | Exports with source artifact and version |
 | More → Wallet | `/me/wallet` | Balance, top-up, usage, price list, cap, receipts |
 | More → Activity | `/w/[ws]/activity` | Activity log |
-| More → Settings | `/me/settings/*` | Language, appearance, memory, autonomy, standing instructions, connectors, notifications, consent |
+| More → Settings | `/me/settings/*` | Language, appearance, **AI**, memory, autonomy, standing instructions, connectors, notifications, consent |
 
 **Artifact routes:** `/w/[ws]/file/[kind]/[id]`, where `kind` is one of `profile`, `legal`,
 `launch`, `idea`, `validation`, `market`, `entry`, `finance`, `proposal`, `accelerator`,
@@ -61,6 +61,12 @@ Every screen is verified at 320, 360, 390, 768, 1024, 1440 and 1920 px, and at 8
 
 **Funding:** `/w/[ws]/funding/[proposal]/{pack,gaps,declarations,score,impact,submit}`. The old
 `/apply/*` screens move here.
+
+**Builder routes** ([slice-builder](../product/slice-builder.md), §19 below):
+
+- Journey plan: `/w/[ws]/journey`
+- Validation: `/w/[ws]/validate`
+- Setup (launch, legal form, registration, designation): `/w/[ws]/setup`
 
 **Other venture routes:**
 
@@ -263,6 +269,7 @@ Reach markets). Each row shows the artifact name, version, a completeness bar an
 | **Memory: "What BizzAgent knows"** | List by topic and source with stamps; edit, forget, export; pause learning; import |
 | **Autonomy** | Per skill, an L0–L3 segmented control with a plain explanation of each level; L3 shows its hard limits |
 | **Standing instructions** | Plain-language editor → "Here is how I understood it" (structured policy shown) → Confirm |
+| **AI** | The workspace's AI mode, as 4 tiles: BizzAgent AI · Your API key · Your computer's model · Your own agent. Each says who runs the model, whether missions keep running when your device is off, and the token cost. Below it: the model check card (JSON, tools, en/am/om, vision), the key (last 4, status, remove) and the device list (name, last seen, revoke). See §19.4 |
 | **Connectors** | MCP setup instructions for Claude, ChatGPT and generic clients; tokens per workspace with scope; revoke |
 | **Notifications** | Channels, quiet hours |
 
@@ -311,6 +318,73 @@ header.
 
 ## 18. Prototype personas
 
-A dev toolbar switches the demo persona and language. The personas are Selam (explorer), a team,
-Almaz (sole proprietorship, with helper Dawit), Meron (PLC), Abel (one-member PLC), Ruth
-(funder), Daniel (programme manager) and Tigist (advisor).
+A dev toolbar switches the demo persona and language. The personas are Selam (explorer), Kidus
+and Mahlet (team, the Builder slice), Almaz (sole proprietorship, with helper Dawit), Meron (PLC),
+Abel (one-member PLC), Ruth (funder), Daniel (programme manager) and Tigist (advisor).
+
+## 19. Builder screens (PR V1)
+
+The [first vertical slice](../product/slice-builder.md). Stories B1–B11 are defined there.
+
+### 19.1 Journey (`/w/[ws]/journey`)
+
+- **Desktop:** columns 1–8 hold the "Start my business" plan as a vertical MissionStep timeline:
+  stage, task, owner avatar, DualDate due date, approval points marked ◆ and status. Columns
+  9–12 hold "Your next 3" (ActionRows), the time and money summary (hours a week, runway in
+  months from `calc`, with a ReceiptTape link) and the CostTicket for the remaining plan.
+- **Mobile:** "Your next 3" first, then the timeline.
+- **E:** "Tell us about yourself to get a plan", linking to the interview.
+- **L:** "Planning your steps…". **P:** missing inputs as QuestionCards (for example "How many
+  hours a week can you give this?").
+- **X:** the plan failed validation, with the reason and "Edit the plan".
+
+### 19.2 Validate (`/w/[ws]/validate`)
+
+- **Top:** the IdeaCanvas summary (one-liner, customer, problem) with its version, and an Edit
+  link.
+- **Thresholds card:** the criteria in plain words ("At least 5 of 10 say they would pay Br 500 a
+  month"). Before evidence exists: editable, plus "Lock these before your first interview". After
+  that: locked, showing the date, with "Start a new version" (which is shown with the verdict).
+- **EvidenceBoard:** one row per interview (who, when, a quote, the signal), each with an
+  EvidenceStamp. "Log an interview" opens the voice or text recorder.
+- **Verdict:** a large stamp (`Go` · `Pivot` · `Stop` · `Not enough evidence`) with the count
+  against each threshold, a ReceiptTape trace and the line "Decided by your thresholds, not by
+  the AI".
+- **E:** no idea yet, linking to the idea clarifier. **P:** fewer interviews than the threshold
+  needs shows "Not enough evidence: 4 of 10 logged".
+
+### 19.3 Setup (`/w/[ws]/setup`)
+
+Three sections with a progress header:
+
+1. **Launch:** the launch checklist. Each row is a cited item (CitationSlip) or "No verified
+   answer, ask a professional".
+2. **Legal form and registration:** the recommendation with reasons and citations, an equity
+   split for teams (explained, with an advisor offer and "not legal advice"), and the
+   registration checklist. Its last step is "I submitted on the official portal" with a date
+   picker. BizzAgent never submits.
+3. **Startup designation:** one row per criterion with its status (`met` · `not met` ·
+   `unverified` · `no source`), the overall result (`Likely eligible` / `Can't tell yet`), "Build
+   my designation pack", and the decision-window watcher once they report applying.
+
+- **E:** "Validate your idea first", if no `go` verdict exists (the user can skip ahead with a
+  note).
+- **X:** a pack entry is past `review_due`, shown as "This may be out of date".
+
+### 19.4 Settings → AI (`/me/settings/ai`)
+
+- **Mode tiles** (radio group, 44 px targets): each shows who runs the model, "Keeps working
+  when your computer is off: yes/no" and the token cost (credits / your provider / free / your
+  agent). Only `owner` and `co_founder` can change it; others see it read-only.
+- **Your API key:** provider select; key field (masked, paste only); optional base URL. The
+  consent line names the provider. After saving, only the last 4 characters and the status show.
+- **Your computer's model:** "Get the desktop app", a pairing code with a QR and a countdown, and
+  the device list (name, last seen, models, Revoke). Copy says plainly that prompts don't go to
+  model companies but your Business File is stored by BizzAgent.
+- **Your own agent:** links to Settings → Connectors.
+- **Model check card:** a row per capability (JSON, tools, English, Amharic, Afaan Oromo, vision)
+  with `strong` · `weak` · `fail`. A weak language explains the fallback (reviewed templates, or
+  BizzAgent AI with approval).
+- **X:** the key was rejected, the endpoint was refused (private address or not HTTPS), or the
+  pairing code expired. Each has a recovery action.
+
