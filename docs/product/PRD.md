@@ -2,7 +2,7 @@
 
 > **What this is:** the product definition: vision, users, principles, epics and how we measure success.
 > **Who reads it:** everyone. Start here.
-> **Last reviewed:** 2026-10-02
+> **Last reviewed:** 2026-12-11
 
 Related: [personas](personas.md) · [journeys](journeys.md) · [feature catalog](feature-catalog.md) ·
 [differentiation](differentiation.md) · [roles](roles-and-permissions.md) · [pricing](pricing-and-billing.md) ·
@@ -111,6 +111,12 @@ Each epic lists user stories with acceptance criteria. Requirement IDs are in th
 | E21 | Partner portal: calls, opportunities, review | S | `FR-ORG`, `FR-CALL`, `FR-DIR` |
 | E22 | Expert stamps, benchmarks, deal room | C | `FR-EXP2`, `FR-BEN` |
 | E23 | Telegram / WhatsApp / IVR channels | W (designed) | — |
+| E24 | Builder slice: "Start my business", validation verdicts, startup designation | M | `FR-BLD` |
+| E25 | Choose your AI (managed, own key, device, own agent) | M | `FR-AI` |
+| E26 | Desktop and mobile apps, device model runner | S | `FR-DEV` |
+
+**Build order.** Epics are delivered one user at a time. The first slice is the Builder
+([slice-builder](slice-builder.md)); see the [roadmap](roadmap.md).
 
 ### Representative stories
 
@@ -143,6 +149,13 @@ The SRS holds the full list. These are the stories the design must make easy.
   - The plan and a cost ticket are shown first.
   - Submission waits for my approval.
   - Every step appears in the activity log.
+- **E24.** *As Kidus, I decide whether to build against thresholds I set before the interviews.*
+  - The thresholds lock when the first interview is logged.
+  - The verdict comes from `rules`, with a trace.
+- **E25.** *As Kidus, I run BizzAgent on my own computer's model.*
+  - A model check shows what my model handles well and badly before I commit.
+  - If my computer is off, missions wait for it. They never switch to paid models without my
+    approval.
 - **E18.** *As any user, I see the cost before a paid action.*
   - A failed run is refused.
   - The spending cap is never exceeded.

@@ -2,7 +2,7 @@
 
 > **What this is:** one section per skill: purpose, agent card, state, nodes, tools, interrupts, outputs, honesty rules and evals.
 > **Who reads it:** engineers building or changing a skill. Read the [operating model](agent-operating-model.md) first.
-> **Last reviewed:** 2026-10-02
+> **Last reviewed:** 2026-12-11
 
 Conventions for every skill:
 
@@ -103,6 +103,29 @@ the `Result` value.
 
 **Honesty:** no citation, no claim. Every answer shows "not legal advice" and offers an advisor.
 
+**Equity split (teams).** `calc.equity` computes splits and vesting schedules from inputs the
+founders confirm. It is explained only, never recommended, and an advisor is offered (`FR-BLD-005`).
+
+## Startup designation
+
+| Card | |
+|---|---|
+| Goal | Know whether the venture can be a designated startup, and have the application pack ready |
+| Triggers | "Get startup designation" template; hand-off from Business setup; a pack entry update |
+| Autonomy | L0 for the eligibility result, L1 for the pack. Applying is the user's action on the official platform |
+| Tools | `rules.designation`, `knowledge.retrieve`, Business File, exports |
+| Approvals | Sharing the pack outside BizzAgent |
+| Outputs | `DesignationCheck`, `DesignationPack` (+ PDF with provenance legend) |
+| Evals | `builder/designation_todo_kept`, `builder/designation_never_eligible_on_unverified` |
+
+**Nodes:** `gather` (profile, legal plan, evidence, finances) → `check` (pure, per criterion:
+`met`, `not_met`, `unverified` or `no_source`) → `assemble_pack` → `verify` → `export` →
+`watch_decision` (a job that reminds in EC and GC).
+
+**Honesty:** a criterion without a verified pack entry is `no_source` and shown as
+`TODO(source needed)`. The overall result is `likely_eligible` or `cannot_tell` unless every
+criterion is `met` from verified entries.
+
 ## Launch readiness
 
 **Nodes:** `classify_product` → `pack_checklist` (cited, or "no verified answer") →
@@ -123,6 +146,15 @@ the `Result` value.
 
 **Outputs:** `IdeaCanvas`, `ValidationPlan`, `EvidenceBoard`. **Honesty:** assumptions stay
 labelled until tested.
+
+**Pre-registered thresholds** ([slice-builder B5](../product/slice-builder.md#b5-go-pivot-or-stop-against-rules-i-set-first-d)):
+
+- A `set_thresholds` interrupt runs **before** `log_results`. The builder confirms the criteria,
+  for example "≥ 5 of 10 would pay ≥ Br 500/month". They are then locked; a change creates a new,
+  dated version that the verdict shows.
+- `verdict` is pure: `rules.validation.verdict(thresholds, evidence) -> go | pivot | stop |
+  not_enough_evidence`, with a trace. The phrasing node may only explain it.
+- Evals: `builder/verdict_uses_user_thresholds`, `builder/thresholds_locked_after_first_log`.
 
 ## Market research
 

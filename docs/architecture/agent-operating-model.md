@@ -2,7 +2,7 @@
 
 > **What this is:** what makes BizzAgent agentic. The agent card template, autonomy levels, missions, the inbox, standing instructions, verifiers, proactivity, humans in the loop, and the activity log.
 > **Who reads it:** engineers building skills or the mission core, designers of the Inbox and Missions screens.
-> **Last reviewed:** 2026-10-02
+> **Last reviewed:** 2026-12-11
 
 Decisions: [ADR-0032](adr/0032-autonomy-and-inbox.md), [ADR-0033](adr/0033-missions-as-durable-threads.md),
 [ADR-0034](adr/0034-verifier-chain.md). Requirements: `FR-MIS`, `FR-INB`, `FR-AUT`, `FR-VFY`,
@@ -65,6 +65,10 @@ flowchart LR
   an inbox event.
 - Missions can be paused, edited, cancelled, and **forked** through time travel ("try the other
   plan").
+- A mission also pauses when the workspace's AI mode can't run: the user's key failed, or the
+  paired computer is offline ([ADR-0035](adr/0035-choose-your-ai.md),
+  [ADR-0036](adr/0036-device-model-runner.md)). It shows "waiting for your computer" or "your AI
+  key stopped working" and never switches to paid models without approval.
 
 | Template | Flow |
 |---|---|
@@ -76,6 +80,8 @@ flowchart LR
 | **Validate my idea** | assumptions → interview script → log interviews by voice → synthesis → confidence update → next experiment |
 | **Hire for a role** | JD → approved postings → applications → rubric screening → scheduling → offer → onboarding |
 | **Monthly close** | import statements → categorise (confirm) → statements → KPI digest → anomalies → actions |
+| **Start my business** ([slice-builder](../product/slice-builder.md)) | profile → dated plan → Validate my idea (thresholds set first) → price and runway → Launch my MVP → Register my business → Get startup designation → Get into an accelerator → weekly loop |
+| **Get startup designation** | eligibility from cited entries (unverified criteria shown) → DesignationPack from the Business File → user applies on the official platform → decision-window watcher → update Passport |
 
 ## 4. Agent Inbox
 

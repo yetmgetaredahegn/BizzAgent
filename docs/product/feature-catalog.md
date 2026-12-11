@@ -2,7 +2,7 @@
 
 > **What this is:** every BizzAgent feature, which domain it belongs to, which moat it uses and when it ships.
 > **Who reads it:** product, design, engineering leads.
-> **Last reviewed:** 2026-10-02
+> **Last reviewed:** 2026-12-11
 
 The moats (see [differentiation](differentiation.md#3-the-moat-test)) are:
 
@@ -64,6 +64,11 @@ The **journey planner** sits on top of all domains. **Missions** combine feature
 | Growth coach, monthly-close mission, ledger anomaly watcher | Run & grow | D | C5 |
 | Statement & receipt import | Money | D R | C6 |
 | MCP connector | Connect | K D N | C6 |
+| Builder slice: "Start my business" mission, pre-registered validation verdicts | Validate & plan | D | V2–V3 |
+| Startup designation check and pack | Start | K R | V3 |
+| Equity split and vesting calculator (explain only) | Team | D H | V2 |
+| Choose your AI: managed, own key, own agent (MCP) | Account | — (platform; safe because of K and D) | V5 |
+| Desktop app with device model runner; mobile wrapper | Account | — (platform) | V6 |
 | Clickable prototype of every screen | web | — | F |
 | Web on API v1 | web | — | D |
 

@@ -2,7 +2,7 @@
 
 > **What this is:** the index of ADRs (Nygard format). Copy [template.md](template.md) for a new one; never edit an accepted ADR's decision. Supersede it instead.
 > **Who reads it:** engineers and reviewers.
-> **Last reviewed:** 2026-10-02
+> **Last reviewed:** 2026-12-11
 
 | ADR | Decision |
 |---|---|
@@ -11,7 +11,7 @@
 | [0003](0003-nextjs-replaces-streamlit.md) | Next.js web client replaces Streamlit |
 | [0004](0004-sqlite-now-postgres-later.md) | SQLite with the LangGraph SQLite checkpointer and store now, PostgreSQL later |
 | [0005](0005-language-routed-speech.md) | Language-routed speech stack |
-| [0006](0006-pluggable-llm-per-role.md) | Pluggable LLM per role: hosted in production, Ollama in development, fake in CI |
+| [0006](0006-pluggable-llm-per-role.md) | Pluggable LLM per role: hosted in production, Ollama in development, fake in CI (amended by 0035) |
 | [0007](0007-provenance-model.md) | Provenance model across all artifacts |
 | [0008](0008-self-hosted-fastapi.md) | Self-hosted FastAPI, not LangGraph Platform |
 | [0009](0009-python-dependency-extras.md) | Python dependency extras |
@@ -40,3 +40,5 @@
 | [0032](0032-autonomy-and-inbox.md) | Autonomy levels L0–L3 and the approvals inbox |
 | [0033](0033-missions-as-durable-threads.md) | Missions as durable multi-skill LangGraph threads |
 | [0034](0034-verifier-chain.md) | Verifier chain before user-visible output |
+| [0035](0035-choose-your-ai.md) | Choose your AI: managed, your key, your computer's model, or your own agent (amends 0006) |
+| [0036](0036-device-model-runner.md) | Device model runner: the desktop app relays model calls to the user's computer |
