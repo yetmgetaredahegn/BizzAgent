@@ -5,6 +5,8 @@ import type { NextConfig } from "next";
  * the backend, so the session cookie stays first-party (docs/ops/RUNBOOK.md).
  */
 const nextConfig: NextConfig = {
+  // A self-contained server for the container image. `next start` does not use it.
+  output: process.env.BIZZAGENT_STANDALONE ? "standalone" : undefined,
   async rewrites() {
     if (process.env.NEXT_PUBLIC_API_MODE !== "http") return [];
     const backend = (process.env.BIZZAGENT_API_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");

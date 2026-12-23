@@ -30,6 +30,10 @@ class Facts:
     designation_applied: bool
     designation_decided: bool
     runway_known: bool
+    #: First customers (rules.outreach): anyone on the list, anyone won, reminders due today.
+    has_leads: bool = False
+    has_customer: bool = False
+    follow_ups_due: int = 0
 
 
 @dataclass(frozen=True)
@@ -110,8 +114,17 @@ _RULES: list[tuple[Callable[[Facts], bool], Action]] = [
         lambda f: f.has_idea and not f.criteria_confirmed and f.logged == 0,
         _action("thresholds", "/validate", "idea", True),
     ),
+    (lambda f: f.follow_ups_due > 0, _action("followUp", "/customers", "customers", True)),
     (lambda f: f.verdict == "pivot", _action("pivot", "/validate", "idea", True)),
     (lambda f: f.verdict == "stop", _action("stop", "/validate", "idea")),
+    (
+        lambda f: f.criteria_confirmed and f.verdict == "not_enough_evidence" and not f.has_leads,
+        _action("findPeople", "/customers", "customers", True),
+    ),
+    (
+        lambda f: f.verdict == "go" and not f.has_customer,
+        _action("firstCustomer", "/customers", "customers", True),
+    ),
     (
         lambda f: f.criteria_confirmed and f.verdict == "not_enough_evidence",
         _action("interviews", "/validate", "idea"),

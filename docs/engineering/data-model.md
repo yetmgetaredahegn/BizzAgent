@@ -2,11 +2,12 @@
 
 > **What this is:** the persistent entities, their relationships and the tenancy rules.
 > **Who reads it:** backend engineers.
-> **Last reviewed:** 2026-12-11
+> **Last reviewed:** 2026-12-23
 
 The tables built so far (accounts and the Builder slice) are in `bizzagent/db/models.py`, on
-SQLite in WAL mode with SQLAlchemy 2. They are created at start-up; add a migration tool before
-changing a table that already holds user data. The rest of this page is the target model. LangGraph checkpoints and the Store are separate (see the
+SQLite in WAL mode with SQLAlchemy 2. Alembic versions in `bizzagent/db/migrations` create
+and change them at start-up ([how to change the database](../ops/RUNBOOK.md#changing-the-database)).
+The rest of this page is the target model. LangGraph checkpoints and the Store are separate (see the
 [SAD](../architecture/SAD.md#3-containers-c4-level-2)).
 
 ```mermaid

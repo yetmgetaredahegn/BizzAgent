@@ -77,6 +77,13 @@ jobs:
           name: playwright-report
           path: web/playwright-report
 
+  containers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/smoke_deploy.sh
+
   docs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
