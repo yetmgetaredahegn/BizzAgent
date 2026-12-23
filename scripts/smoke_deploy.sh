@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Starts the containers in deploy/ under a throwaway name, checks them over HTTPS and removes them.
-# Needs Docker and free ports 80 and 443. It never touches a real "bizzagent" installation's data.
+# Needs Docker, which picks two free ports, so 80 and 443 may be in use.
+# It never touches a real "bizzagent" installation's data.
 set -euo pipefail
 cd "$(dirname "$0")/../deploy"
-export BIZZAGENT_HOST=localhost
+export BIZZAGENT_HOST=localhost BIZZAGENT_HTTP_PORT=0 BIZZAGENT_HTTPS_PORT=0
 BIZZAGENT_VAULT_MASTER_KEY=$(head -c 32 /dev/urandom | base64)
 export BIZZAGENT_VAULT_MASTER_KEY
 work=$(mktemp -d)
@@ -16,8 +17,10 @@ finish() {
   exit "$code"
 }
 trap finish EXIT
-# -k: on localhost Caddy signs its own certificate.
-call() { curl -ksS --fail-with-body --max-time 15 -b "$work/jar" -c "$work/jar" "$@"; }
+# -k: on localhost Caddy signs its own certificate. The addresses stay https://localhost, as in a
+# real installation; only the connection goes to the port Docker picked.
+fetch() { curl -ksS --max-time 15 --connect-to "localhost:443:127.0.0.1:$port" "$@"; }
+call() { fetch --fail-with-body -b "$work/jar" -c "$work/jar" "$@"; }
 ready() {
   for _ in $(seq 60); do
     call -o /dev/null https://localhost/login 2>/dev/null && return
@@ -29,6 +32,8 @@ ready() {
 signed_in() { call https://localhost/v1/me | grep -q '"name":"Sara"'; }
 
 compose up -d --build --quiet-pull
+port=$(compose port proxy 443 | head -n 1)
+port=${port##*:}
 ready
 echo "ok: pages load over HTTPS"
 
@@ -39,7 +44,7 @@ signed_in
 grep -q "TRUE.*session" "$work/jar" || { echo "the session cookie is not Secure" >&2; exit 1; }
 echo "ok: sign-up works and the cookie is HTTPS-only"
 
-status=$(curl -ksS -o /dev/null -w '%{http_code}' -X POST -H 'Origin: https://evil.example' https://localhost/v1/auth/logout)
+status=$(fetch -o /dev/null -w '%{http_code}' -X POST -H 'Origin: https://evil.example' https://localhost/v1/auth/logout)
 [ "$status" = 403 ] || { echo "a foreign site got $status" >&2; exit 1; }
 echo "ok: other sites are refused"
 
