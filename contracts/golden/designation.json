@@ -1,0 +1,159 @@
+[
+ {
+  "name": "no criteria",
+  "criteria": [],
+  "expected": {
+   "result": "cannot_tell",
+   "unsourced": 0,
+   "statuses": []
+  }
+ },
+ {
+  "name": "no source",
+  "criteria": [
+   {
+    "id": "c0",
+    "entry": null
+   },
+   {
+    "id": "c1",
+    "entry": {
+     "id": "e",
+     "verified": true,
+     "passes": true
+    }
+   }
+  ],
+  "expected": {
+   "result": "cannot_tell",
+   "unsourced": 1,
+   "statuses": [
+    "no_source",
+    "met"
+   ]
+  }
+ },
+ {
+  "name": "eligible",
+  "criteria": [
+   {
+    "id": "c0",
+    "entry": {
+     "id": "e",
+     "verified": true,
+     "passes": true
+    }
+   }
+  ],
+  "expected": {
+   "result": "eligible",
+   "unsourced": 0,
+   "statuses": [
+    "met"
+   ]
+  }
+ },
+ {
+  "name": "likely",
+  "criteria": [
+   {
+    "id": "c0",
+    "entry": {
+     "id": "e",
+     "verified": true,
+     "passes": true
+    }
+   },
+   {
+    "id": "c1",
+    "entry": {
+     "id": "f",
+     "verified": false,
+     "passes": true
+    }
+   }
+  ],
+  "expected": {
+   "result": "likely_eligible",
+   "unsourced": 1,
+   "statuses": [
+    "met",
+    "unverified"
+   ]
+  }
+ },
+ {
+  "name": "unverified fail",
+  "criteria": [
+   {
+    "id": "c0",
+    "entry": {
+     "id": "f",
+     "verified": false,
+     "passes": false
+    }
+   }
+  ],
+  "expected": {
+   "result": "cannot_tell",
+   "unsourced": 1,
+   "statuses": [
+    "unverified"
+   ]
+  }
+ },
+ {
+  "name": "verified fail wins",
+  "criteria": [
+   {
+    "id": "c0",
+    "entry": {
+     "id": "e",
+     "verified": true,
+     "passes": false
+    }
+   },
+   {
+    "id": "c1",
+    "entry": null
+   }
+  ],
+  "expected": {
+   "result": "not_eligible",
+   "unsourced": 1,
+   "statuses": [
+    "not_met",
+    "no_source"
+   ]
+  }
+ },
+ {
+  "name": "needs an answer",
+  "criteria": [
+   {
+    "id": "c0",
+    "entry": {
+     "id": "e",
+     "verified": true,
+     "passes": null
+    }
+   },
+   {
+    "id": "c1",
+    "entry": {
+     "id": "f",
+     "verified": false,
+     "passes": true
+    }
+   }
+  ],
+  "expected": {
+   "result": "cannot_tell",
+   "unsourced": 1,
+   "statuses": [
+    "needs_answer",
+    "unverified"
+   ]
+  }
+ }
+]

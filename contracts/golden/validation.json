@@ -1,0 +1,480 @@
+{
+ "verdicts": [
+  {
+   "name": "nothing",
+   "criteria": [],
+   "evidence": [],
+   "round": 1,
+   "maxRounds": 2,
+   "expected": {
+    "verdict": "not_enough_evidence",
+    "criteria": []
+   }
+  },
+  {
+   "name": "open",
+   "criteria": [
+    {
+     "id": "c1",
+     "signal": "problem",
+     "minCount": 2,
+     "of": 3
+    },
+    {
+     "id": "c2",
+     "signal": "pay",
+     "minCount": 2,
+     "of": 3,
+     "minBirr": 200
+    }
+   ],
+   "evidence": [
+    {
+     "problem": true,
+     "payBirr": 250
+    }
+   ],
+   "round": 1,
+   "maxRounds": 2,
+   "expected": {
+    "verdict": "not_enough_evidence",
+    "criteria": [
+     {
+      "id": "c1",
+      "status": "open",
+      "yes": 1,
+      "logged": 1,
+      "needed": 2,
+      "of": 3
+     },
+     {
+      "id": "c2",
+      "status": "open",
+      "yes": 1,
+      "logged": 1,
+      "needed": 2,
+      "of": 3
+     }
+    ]
+   }
+  },
+  {
+   "name": "go",
+   "criteria": [
+    {
+     "id": "c1",
+     "signal": "problem",
+     "minCount": 2,
+     "of": 3
+    },
+    {
+     "id": "c2",
+     "signal": "pay",
+     "minCount": 2,
+     "of": 3,
+     "minBirr": 200
+    }
+   ],
+   "evidence": [
+    {
+     "problem": true,
+     "payBirr": 250
+    },
+    {
+     "problem": true,
+     "payBirr": 200
+    }
+   ],
+   "round": 1,
+   "maxRounds": 2,
+   "expected": {
+    "verdict": "go",
+    "criteria": [
+     {
+      "id": "c1",
+      "status": "met",
+      "yes": 2,
+      "logged": 2,
+      "needed": 2,
+      "of": 3
+     },
+     {
+      "id": "c2",
+      "status": "met",
+      "yes": 2,
+      "logged": 2,
+      "needed": 2,
+      "of": 3
+     }
+    ]
+   }
+  },
+  {
+   "name": "pivot when it cannot be met",
+   "criteria": [
+    {
+     "id": "c1",
+     "signal": "problem",
+     "minCount": 2,
+     "of": 3
+    },
+    {
+     "id": "c2",
+     "signal": "pay",
+     "minCount": 2,
+     "of": 3,
+     "minBirr": 200
+    }
+   ],
+   "evidence": [
+    {
+     "problem": true,
+     "payBirr": 199.99
+    },
+    {
+     "problem": false,
+     "payBirr": null
+    }
+   ],
+   "round": 1,
+   "maxRounds": 2,
+   "expected": {
+    "verdict": "pivot",
+    "criteria": [
+     {
+      "id": "c1",
+      "status": "open",
+      "yes": 1,
+      "logged": 2,
+      "needed": 2,
+      "of": 3
+     },
+     {
+      "id": "c2",
+      "status": "failed",
+      "yes": 0,
+      "logged": 2,
+      "needed": 2,
+      "of": 3
+     }
+    ]
+   }
+  },
+  {
+   "name": "stop on last round",
+   "criteria": [
+    {
+     "id": "c1",
+     "signal": "problem",
+     "minCount": 2,
+     "of": 3
+    },
+    {
+     "id": "c2",
+     "signal": "pay",
+     "minCount": 2,
+     "of": 3,
+     "minBirr": 200
+    }
+   ],
+   "evidence": [
+    {
+     "problem": false,
+     "payBirr": null
+    },
+    {
+     "problem": false,
+     "payBirr": null
+    }
+   ],
+   "round": 2,
+   "maxRounds": 2,
+   "expected": {
+    "verdict": "stop",
+    "criteria": [
+     {
+      "id": "c1",
+      "status": "failed",
+      "yes": 0,
+      "logged": 2,
+      "needed": 2,
+      "of": 3
+     },
+     {
+      "id": "c2",
+      "status": "failed",
+      "yes": 0,
+      "logged": 2,
+      "needed": 2,
+      "of": 3
+     }
+    ]
+   }
+  },
+  {
+   "name": "late yes does not count",
+   "criteria": [
+    {
+     "id": "c1",
+     "signal": "problem",
+     "minCount": 2,
+     "of": 3
+    }
+   ],
+   "evidence": [
+    {
+     "problem": false,
+     "payBirr": null
+    },
+    {
+     "problem": true,
+     "payBirr": 250
+    },
+    {
+     "problem": false,
+     "payBirr": null
+    },
+    {
+     "problem": true,
+     "payBirr": 250
+    },
+    {
+     "problem": true,
+     "payBirr": 250
+    }
+   ],
+   "round": 1,
+   "maxRounds": 2,
+   "expected": {
+    "verdict": "pivot",
+    "criteria": [
+     {
+      "id": "c1",
+      "status": "failed",
+      "yes": 1,
+      "logged": 3,
+      "needed": 2,
+      "of": 3
+     }
+    ]
+   }
+  },
+  {
+   "name": "one met one open",
+   "criteria": [
+    {
+     "id": "c1",
+     "signal": "problem",
+     "minCount": 2,
+     "of": 3
+    },
+    {
+     "id": "c2",
+     "signal": "pay",
+     "minCount": 2,
+     "of": 3,
+     "minBirr": 200
+    }
+   ],
+   "evidence": [
+    {
+     "problem": true,
+     "payBirr": 250
+    },
+    {
+     "problem": true,
+     "payBirr": 199.99
+    }
+   ],
+   "round": 1,
+   "maxRounds": 2,
+   "expected": {
+    "verdict": "not_enough_evidence",
+    "criteria": [
+     {
+      "id": "c1",
+      "status": "met",
+      "yes": 2,
+      "logged": 2,
+      "needed": 2,
+      "of": 3
+     },
+     {
+      "id": "c2",
+      "status": "open",
+      "yes": 1,
+      "logged": 2,
+      "needed": 2,
+      "of": 3
+     }
+    ]
+   }
+  },
+  {
+   "name": "free is not willing to pay",
+   "criteria": [
+    {
+     "id": "c2",
+     "signal": "pay",
+     "minCount": 2,
+     "of": 3,
+     "minBirr": 200
+    }
+   ],
+   "evidence": [
+    {
+     "problem": true,
+     "payBirr": 0
+    },
+    {
+     "problem": true,
+     "payBirr": 0
+    }
+   ],
+   "round": 1,
+   "maxRounds": 3,
+   "expected": {
+    "verdict": "pivot",
+    "criteria": [
+     {
+      "id": "c2",
+      "status": "failed",
+      "yes": 0,
+      "logged": 2,
+      "needed": 2,
+      "of": 3
+     }
+    ]
+   }
+  }
+ ],
+ "criteria": [
+  {
+   "criteria": [],
+   "maxRounds": 1,
+   "expected": "none"
+  },
+  {
+   "criteria": [
+    {
+     "id": "c1",
+     "signal": "problem",
+     "minCount": 2,
+     "of": 3
+    }
+   ],
+   "maxRounds": 0,
+   "expected": "rounds"
+  },
+  {
+   "criteria": [
+    {
+     "id": "c1",
+     "signal": "problem",
+     "minCount": 2,
+     "of": 3
+    }
+   ],
+   "maxRounds": 4,
+   "expected": "rounds"
+  },
+  {
+   "criteria": [
+    {
+     "id": "c1",
+     "signal": "problem",
+     "minCount": 2,
+     "of": 3
+    },
+    {
+     "id": "c1",
+     "signal": "problem",
+     "minCount": 2,
+     "of": 3
+    }
+   ],
+   "maxRounds": 1,
+   "expected": "duplicate"
+  },
+  {
+   "criteria": [
+    {
+     "id": "c1",
+     "signal": "problem",
+     "minCount": 2,
+     "of": 51
+    }
+   ],
+   "maxRounds": 1,
+   "expected": "of"
+  },
+  {
+   "criteria": [
+    {
+     "id": "c1",
+     "signal": "problem",
+     "minCount": 4,
+     "of": 3
+    }
+   ],
+   "maxRounds": 1,
+   "expected": "count"
+  },
+  {
+   "criteria": [
+    {
+     "id": "c1",
+     "signal": "problem",
+     "minCount": 0,
+     "of": 3
+    }
+   ],
+   "maxRounds": 1,
+   "expected": "count"
+  },
+  {
+   "criteria": [
+    {
+     "id": "c2",
+     "signal": "pay",
+     "minCount": 2,
+     "of": 3,
+     "minBirr": 0
+    }
+   ],
+   "maxRounds": 1,
+   "expected": "birr"
+  },
+  {
+   "criteria": [
+    {
+     "id": "c2",
+     "signal": "pay",
+     "minCount": 2,
+     "of": 3
+    }
+   ],
+   "maxRounds": 1,
+   "expected": "birr"
+  },
+  {
+   "criteria": [
+    {
+     "id": "c1",
+     "signal": "problem",
+     "minCount": 2,
+     "of": 3
+    },
+    {
+     "id": "c2",
+     "signal": "pay",
+     "minCount": 2,
+     "of": 3,
+     "minBirr": 200
+    }
+   ],
+   "maxRounds": 3,
+   "expected": "ok"
+  }
+ ]
+}
