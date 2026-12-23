@@ -181,7 +181,7 @@ Honesty invariants also have named tests; see [testing §3](../engineering/testi
 | FR-DEV-002 | V6 | `apps/desktop/src-tauri/tests/runner.rs` | planned |
 | FR-DEV-003 | V6 | `backend/tests/devices/test_offline_resume.py` | planned |
 | FR-DEV-004 | V6 | `apps/desktop/e2e/request-log.spec.ts` | planned |
-| FR-DEV-005 | V1 | `web/src/components/settings/ai-copy.test.ts` | planned |
+| FR-DEV-005 | V1 | `web/src/components/settings/ai-copy.test.ts` | done |
 | FR-EXP2-001 | later | — | designed |
 | FR-BEN-001 | later | — | designed |
 | NFR-HON-001 | C2–C5 | `backend/tests/invariants/test_honesty.py` | planned |

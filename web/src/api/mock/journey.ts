@@ -20,6 +20,10 @@ export interface WsFlags {
   acceleratorFit: boolean;
   readiness: number;
   funderName: string;
+  /** Builder slice, set only for workspaces that have validation state. */
+  validation?: "unset" | "open" | "go" | "pivot" | "stop";
+  registered?: boolean;
+  designationChecked?: boolean;
 }
 
 interface Rule {
@@ -83,14 +87,52 @@ const RULES: Rule[] = [
     }),
   },
   {
+    id: "thresholds",
+    priority: 88,
+    when: (ws, f) => isIdeaStage(ws.type) && f.ideaClarified && f.validation === "unset",
+    build: (id) => ({
+      id: "thresholds",
+      title: { id: "act.thresholds" },
+      why: { id: "act.thresholds.why" },
+      href: `/w/${id}/validate`,
+      skill: "idea",
+      highlight: true,
+    }),
+  },
+  {
+    id: "pivot",
+    priority: 87,
+    when: (_ws, f) => f.validation === "pivot",
+    build: (id) => ({
+      id: "pivot",
+      title: { id: "act.pivot" },
+      why: { id: "act.pivot.why" },
+      href: `/w/${id}/validate`,
+      skill: "idea",
+      highlight: true,
+    }),
+  },
+  {
+    id: "stop",
+    priority: 87,
+    when: (_ws, f) => f.validation === "stop",
+    build: (id) => ({
+      id: "stop",
+      title: { id: "act.stop" },
+      why: { id: "act.stop.why" },
+      href: `/w/${id}/validate`,
+      skill: "idea",
+    }),
+  },
+  {
     id: "interviews",
     priority: 85,
-    when: (ws, f) => isIdeaStage(ws.type) && f.ideaClarified && !f.interviewsDone,
+    when: (ws, f) => isIdeaStage(ws.type) && f.ideaClarified && !f.interviewsDone && f.validation !== "unset",
     build: (id) => ({
       id: "interviews",
       title: { id: "act.interviews" },
       why: { id: "act.interviews.why" },
-      href: `/w/${id}/talk?topic=validation`,
+      href: `/w/${id}/validate`,
       skill: "idea",
     }),
   },
@@ -98,11 +140,23 @@ const RULES: Rule[] = [
     id: "legalForm",
     priority: 80,
     when: (ws, f) => isIdeaStage(ws.type) && !f.legalFormChosen,
-    build: (id) => ({
+    build: (id, f) => ({
       id: "legalForm",
       title: { id: "act.legalForm" },
       why: { id: "act.legalForm.why" },
-      href: `/w/${id}/talk?topic=setup`,
+      href: f.validation === undefined ? `/w/${id}/talk?topic=setup` : `/w/${id}/setup`,
+      skill: "setup",
+    }),
+  },
+  {
+    id: "designation",
+    priority: 79,
+    when: (ws, f) => isIdeaStage(ws.type) && f.registered === true && f.designationChecked === false,
+    build: (id) => ({
+      id: "designation",
+      title: { id: "act.designation" },
+      why: { id: "act.designation.why" },
+      href: `/w/${id}/setup#designation`,
       skill: "setup",
     }),
   },

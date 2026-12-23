@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { breakEven, budgetLeft, cashFlow, grossMargin, loan, markup, marketSize, netWorth, profitMargin, savingsMonths, sumCosts, weightedScore } from "./calc";
+import { breakEven, budgetLeft, cashFlow, equitySplit, grossMargin, loan, markup, marketSize, netWorth, profitMargin, runway, savingsMonths, sumCosts, vestedPercent, weightedScore } from "./calc";
 
 describe("calculators", () => {
   it("gross margin: (150 − 102) ÷ 150 = 32.0%", () => {
@@ -107,3 +107,48 @@ describe("calculators", () => {
     expect(netWorth([{ label: "a", amount: 90_000 }, { label: "b", amount: 10_000 }], [{ label: "c", amount: 30_000 }]).value).toBe(70_000);
   });
 });
+
+describe("builder calculators", () => {
+  it("runway: 90,000 saved at 12,000 a month lasts 7 whole months", () => {
+    const r = runway(90_000, 12_000);
+    expect(r.value).toBe(7);
+    expect(r.unit).toBe("months");
+    expect(r.steps.map((s) => s.value)).toEqual([90_000, 12_000, 7]);
+    expect(r.warnings).toEqual([]);
+  });
+
+  it("runway warns under three months and rejects impossible inputs", () => {
+    expect(runway(20_000, 12_000).warnings).toContain("calc.warn.runwayShort");
+    expect(runway(0, 5_000).value).toBe(0);
+    expect(() => runway(1_000, 0)).toThrow();
+    expect(() => runway(-1, 1_000)).toThrow();
+  });
+
+  it("equity split: 50 + 50 = 100 with no warning; 60 + 50 warns", () => {
+    const even = equitySplit([{ name: "Kidus", pct: 50 }, { name: "Mahlet", pct: 50 }]);
+    expect(even.value).toBe(100);
+    expect(even.warnings).toEqual([]);
+    expect(even.steps.map((s) => s.op)).toEqual([undefined, "+", "="]);
+    expect(equitySplit([{ name: "A", pct: 60 }, { name: "B", pct: 50 }]).warnings).toContain("calc.warn.sharesNot100");
+  });
+
+  it("equity split avoids floating-point drift", () => {
+    expect(equitySplit([{ name: "A", pct: 33.3 }, { name: "B", pct: 33.3 }, { name: "C", pct: 33.4 }]).value).toBe(100);
+    expect(() => equitySplit([])).toThrow();
+    expect(() => equitySplit([{ name: "A", pct: 120 }])).toThrow();
+  });
+
+  it("vesting: nothing before the cliff, then a steady share", () => {
+    expect(vestedPercent(48, 12, 6).value).toBe(0);
+    expect(vestedPercent(48, 12, 6).warnings).toContain("calc.warn.beforeCliff");
+    expect(vestedPercent(48, 12, 12).value).toBe(25);
+    expect(vestedPercent(48, 12, 24).value).toBe(50);
+    expect(vestedPercent(48, 12, 60).value).toBe(100);
+  });
+
+  it("vesting rejects a cliff outside the period", () => {
+    expect(() => vestedPercent(48, 60, 12)).toThrow();
+    expect(() => vestedPercent(0, 0, 12)).toThrow();
+  });
+});
+

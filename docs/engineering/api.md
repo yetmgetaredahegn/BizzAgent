@@ -315,7 +315,8 @@ Most builder steps use the mission, artifact and inbox endpoints above. These ar
 
 | Method | Path | Body → Response |
 |---|---|---|
-| PUT | `/workspaces/{ws}/validation/{plan}/thresholds` | `{criteria: Criterion[]}` → `ValidationPlan` (409 `thresholds_locked` once evidence is logged, unless `{new_version: true}`) |
+| PUT | `/workspaces/{ws}/validation/{plan}/thresholds` | `{criteria: Criterion[]}` → `ValidationPlan` (409 `thresholds_locked` once evidence is logged in the round) |
+| POST | `/workspaces/{ws}/validation/{plan}/rounds` | `{segment}` → `ValidationPlan` with a new round and unconfirmed thresholds copied from the last (409 `round_not_pivot` unless the last verdict is `pivot` and rounds remain). Logging evidence before the thresholds are confirmed returns 409 `thresholds_not_confirmed`; a round that already has its verdict returns 409 `round_full` |
 | POST | `/workspaces/{ws}/validation/{plan}/evidence` | `{text}` or audio → `EvidenceItem` (source: the turn) |
 | GET | `/workspaces/{ws}/validation/{plan}/verdict` | → `{verdict: "go"\|"pivot"\|"stop"\|"not_enough_evidence", trace_id, thresholds_version}` |
 | POST | `/workspaces/{ws}/designation/check` | → `DesignationCheck{criteria: {id, status: "met"\|"not_met"\|"unverified"\|"no_source", citation?}[], result: "eligible"\|"likely_eligible"\|"cannot_tell"\|"not_eligible"}` |

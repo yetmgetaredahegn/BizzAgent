@@ -9,6 +9,7 @@
  */
 
 import type { Stage } from "@/components/ds/fidel-journey";
+import { AI_MODES, AI_PROVIDERS, type AiMode, type AiProvider } from "@/lib/ai-mode";
 import type { FieldStatus, Lang } from "@/lib/types";
 
 export type { Lang, Stage };
@@ -304,7 +305,7 @@ export interface InboxItem {
 // Missions
 // ---------------------------------------------------------------------------
 
-export const MISSION_TEMPLATES = ["funded", "register", "launch", "accelerator", "market", "validate", "hire", "monthly"] as const;
+export const MISSION_TEMPLATES = ["start", "designate", "funded", "register", "launch", "accelerator", "market", "validate", "hire", "monthly"] as const;
 
 export type MissionTemplate = (typeof MISSION_TEMPLATES)[number];
 
@@ -322,6 +323,10 @@ export interface MissionTask {
   approval?: boolean;
   verifiers?: { name: "grounding" | "rules" | "language" | "policy"; result: "pass" | "revised" | "unverified" }[];
   artifactId?: string;
+  /** ISO date (Gregorian) the step should be done by. The UI shows it as a DualDate. */
+  due?: string;
+  /** The team member who owns a step that waits for a person (a member name from the team list). */
+  assignee?: string;
 }
 
 export interface Mission {
@@ -916,6 +921,233 @@ export interface SettingsApi {
 }
 
 // ---------------------------------------------------------------------------
+// Builder: journey, validation and setup (docs/product/slice-builder.md)
+// ---------------------------------------------------------------------------
+
+export type Verdict = "go" | "pivot" | "stop" | "not_enough_evidence";
+
+export type ThresholdSignal = "problem" | "pay";
+
+/** One pass mark the builder sets BEFORE the first interview of a round. */
+export interface ThresholdCriterion {
+  id: string;
+  signal: ThresholdSignal;
+  /** At least this many of the first `of` interviews must show the signal. */
+  minCount: number;
+  of: number;
+  /** For `pay`: the least monthly amount, in birr, that counts. */
+  minBirr?: number;
+}
+
+export interface Thresholds {
+  criteria: ThresholdCriterion[];
+  /** When the builder confirmed them; null while still being edited. Interviews can only be logged after this. */
+  confirmedAt: string | null;
+}
+
+export interface EvidenceItem {
+  id: string;
+  at: string;
+  /** Who was interviewed (a first name or a label; never a phone number). */
+  who: string;
+  problem: boolean;
+  /** What the person said they would pay each month, in birr; null if nothing. */
+  payBirr: number | null;
+  note: string;
+  loggedBy: string;
+}
+
+export interface CriterionOutcome {
+  id: string;
+  signal: ThresholdSignal;
+  status: "met" | "failed" | "open";
+  yes: number;
+  logged: number;
+  needed: number;
+  of: number;
+  minBirr?: number;
+}
+
+export interface ValidationRound {
+  n: number;
+  /** Who this round talks to, in the builder's words. */
+  segment: string;
+  thresholds: Thresholds;
+  evidence: EvidenceItem[];
+  outcomes: CriterionOutcome[];
+  verdict: Verdict;
+  /** Once the first interview is logged the thresholds cannot change in this round. */
+  locked: boolean;
+}
+
+export interface ValidationView {
+  /** The idea in the builder's own words, from the Business File. */
+  idea: string;
+  maxRounds: number;
+  rounds: ValidationRound[];
+  /** The caller may set thresholds and start rounds (owner or co-founder). */
+  canManage: boolean;
+  /** The caller may log interviews (any member who can edit). */
+  canLog: boolean;
+  /** The last round ended in a pivot and rounds remain. */
+  canStartRound: boolean;
+}
+
+export type JourneyStepId = "idea" | "validate" | "setup" | "designate" | "programme";
+
+export interface JourneyStep {
+  id: JourneyStepId;
+  state: "done" | "now" | "later";
+  detail: Msg;
+  href: string;
+}
+
+export type MilestoneKind = "registered" | "designation_applied" | "designation_decided";
+
+/** Something that happened outside BizzAgent, reported by the builder. BizzAgent never submits for them. */
+export interface Milestone {
+  kind: MilestoneKind;
+  /** ISO date (Gregorian). */
+  date: string;
+  by: string;
+}
+
+export interface JourneyView {
+  steps: JourneyStep[];
+  nextActions: NextAction[];
+  /** The "Start my business" mission, or null before it is planned. */
+  mission: Mission | null;
+  milestones: Milestone[];
+  /** Personal runway from the caller's own private numbers; null when they have none. Never shared with the team. */
+  runway: CalcResultDto | null;
+}
+
+export interface Founder {
+  name: string;
+  pct: number;
+}
+
+export interface EquityPlan {
+  founders: Founder[];
+  vestMonths: number;
+  cliffMonths: number;
+  /** ISO date the vesting clock started. */
+  startedAt: string;
+}
+
+export interface EquityView {
+  plan: EquityPlan;
+  split: CalcResultDto;
+  /** Per founder: how much of their share has vested today, with the calculation trace. */
+  vested: { name: string; pct: number; vestedPct: CalcResultDto }[];
+}
+
+export type DesignationStatus = "met" | "not_met" | "unverified" | "no_source";
+
+export type DesignationResultId = "eligible" | "likely_eligible" | "cannot_tell" | "not_eligible";
+
+export interface DesignationView {
+  result: DesignationResultId;
+  criteria: { id: string; status: DesignationStatus; citation: Citation | null }[];
+  unsourced: number;
+}
+
+export interface SetupView {
+  /** Latest legal-form and launch-readiness artifacts, with the checklist items the builder can tick. */
+  legal: ArtifactSummary | null;
+  launch: ArtifactSummary | null;
+  equity: EquityView;
+  designation: DesignationView;
+  milestones: Milestone[];
+  /** The StartupET pack document, once the builder has built it. */
+  pack: DocumentRecord | null;
+  canManage: boolean;
+}
+
+export interface BuilderApi {
+  getJourney(workspaceId: string): Promise<JourneyView>;
+  getValidation(workspaceId: string): Promise<ValidationView>;
+  /** Only while the current round has no interview logged (`thresholds_locked` otherwise). */
+  setThresholds(workspaceId: string, input: { criteria: ThresholdCriterion[]; maxRounds?: number }): Promise<ValidationView>;
+  confirmThresholds(workspaceId: string): Promise<ValidationView>;
+  logEvidence(workspaceId: string, input: { who: string; problem: boolean; payBirr: number | null; note: string }): Promise<ValidationView>;
+  /** Allowed only after a pivot verdict while rounds remain (`round_not_pivot`). The new round starts with unconfirmed thresholds. */
+  startRound(workspaceId: string, input: { segment: string }): Promise<ValidationView>;
+  getSetup(workspaceId: string): Promise<SetupView>;
+  setEquity(workspaceId: string, input: EquityPlan): Promise<SetupView>;
+  recordMilestone(workspaceId: string, input: { kind: MilestoneKind; date: string }): Promise<SetupView>;
+  /** Assembles the designation pack from the Business File as a document. Metered as an export. */
+  buildDesignationPack(workspaceId: string): Promise<DocumentRecord>;
+}
+
+// ---------------------------------------------------------------------------
+// Choose your AI (ADR-0035, ADR-0036)
+// ---------------------------------------------------------------------------
+
+export { AI_MODES, AI_PROVIDERS, type AiMode, type AiProvider };
+
+/** What the product keeps of a saved key. The key itself is never returned again. */
+export interface AiCredential {
+  provider: AiProvider;
+  baseUrl?: string;
+  last4: string;
+  status: "active" | "rejected";
+  savedAt: string;
+}
+
+export type CheckGrade = "strong" | "weak" | "fail";
+
+export interface ModelCheck {
+  json: "pass" | "fail";
+  tools: "pass" | "fail";
+  lang: Record<Lang, CheckGrade>;
+  vision: "pass" | "fail" | "not_assigned";
+  recommended: boolean;
+  checkedAt: string;
+}
+
+export interface Device {
+  id: string;
+  name: string;
+  /** The local address the desktop app talks to. The relay only ever reaches this one. */
+  endpoint: string;
+  models: string[];
+  online: boolean;
+  lastSeenAt: string;
+}
+
+export interface PairingCode {
+  code: string;
+  expiresAt: string;
+}
+
+export interface AiSettings {
+  mode: AiMode;
+  credential: AiCredential | null;
+  deviceId: string | null;
+  modelCheck: ModelCheck | null;
+  /** The caller may change the mode (owner or co-founder). Everyone else can only read. */
+  canManage: boolean;
+}
+
+export interface AiApi {
+  getAiSettings(workspaceId: string): Promise<AiSettings>;
+  /** `credential_required` or `device_required` when the mode needs one first. */
+  setAiMode(workspaceId: string, mode: AiMode, deviceId?: string): Promise<AiSettings>;
+  /** Saves the key, keeps only its last four characters, switches to "own key" and runs the model check. */
+  saveCredential(workspaceId: string, input: { provider: AiProvider; apiKey: string; baseUrl?: string }): Promise<AiSettings>;
+  removeCredential(workspaceId: string): Promise<AiSettings>;
+  runModelCheck(workspaceId: string): Promise<AiSettings>;
+  createPairingCode(): Promise<PairingCode>;
+  listDevices(): Promise<Device[]>;
+  revokeDevice(deviceId: string): Promise<void>;
+  /** Prototype only: stands in for the desktop app calling POST /devices/pair with a code. */
+  simulatePairing(code: string): Promise<Device>;
+  /** Prototype only: stands in for the desktop app going offline or coming back. */
+  simulateDeviceOnline(deviceId: string, online: boolean): Promise<void>;
+}
+
+// ---------------------------------------------------------------------------
 // Partner portal: calls, ventures, members
 // ---------------------------------------------------------------------------
 
@@ -1022,4 +1254,4 @@ export interface ActivityApi {
   listActivity(workspaceId: string): Promise<ActivityEvent[]>;
 }
 
-export type BizzAgentApi = AccountsApi & ConversationsApi & InboxApi & MissionsApi & ActivityApi & ArtifactsApi & OpportunitiesApi & TrustApi & MoneyApi & WalletApi & TeamApi & SettingsApi & PartnerApi;
+export type BizzAgentApi = AccountsApi & ConversationsApi & InboxApi & MissionsApi & ActivityApi & ArtifactsApi & OpportunitiesApi & TrustApi & MoneyApi & WalletApi & TeamApi & SettingsApi & BuilderApi & AiApi & PartnerApi;

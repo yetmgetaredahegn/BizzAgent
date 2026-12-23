@@ -29,7 +29,8 @@ export const ACTIVITY_SEED: Record<string, ActivityEvent[]> = {
     { id: "a2", at: at(6, "12:15"), agent: "launch", action: { id: "ev.checklistMade" }, sources: ["no verified source yet"], credits: 0 },
   ],
   "kuri-team": [
-    { id: "a1", at: at(7, "11:00"), agent: "launch", action: { id: "ev.checklistMade" }, sources: ["no verified source yet"], credits: 0, missionId: "m-kuri-launch" },
+    { id: "a1", at: at(7, "11:00"), agent: "launch", action: { id: "ev.checklistMade" }, sources: ["no verified source yet"], credits: 0, missionId: "m-kuri-start" },
     { id: "a2", at: at(2, "15:30"), agent: "idea", action: { id: "ev.ideaSaved", vars: { n: 3 } }, sources: ["team voice notes (3)"], credits: 0 },
+    { id: "a3", at: at(12, "09:00"), agent: "you", action: { id: "ev.thresholdsConfirmed", vars: { n: 1 } }, sources: ["Validate"], credits: 0, missionId: "m-kuri-start" },
   ],
 };

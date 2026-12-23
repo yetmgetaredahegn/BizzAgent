@@ -91,11 +91,11 @@ export const VENTURES_SEED: Record<string, (Omit<Venture, "readiness"> & { works
   bridge: [
     { id: "v-meron", workspaceId: "meron-garments", name: "Meron Garments PLC", stage: "growing", status: { id: "vt.s.advice" }, shared: ["Growth plan 2019 EC"], consentUntil: daysFromToday(45), sharesReadiness: true },
     { id: "v-almaz", workspaceId: "almaz-spices", name: "Almaz Spices", stage: "operating", status: { id: "vt.s.coaching" }, shared: ["Business profile", "Berbere margin"], consentUntil: daysFromToday(30), sharesReadiness: false },
-    { id: "v-kuri", workspaceId: "kuri-team", name: "Kuri Team", stage: "validated", status: { id: "vt.s.intro" }, shared: ["Validation plan"], consentUntil: daysFromToday(21), sharesReadiness: false },
+    { id: "v-kuri", workspaceId: "kuri-team", name: "Kuri", stage: "validated", status: { id: "vt.s.intro" }, shared: ["Validation plan"], consentUntil: daysFromToday(21), sharesReadiness: false },
   ],
   launchpad: [
     { id: "v-abel", workspaceId: "abel-studio", name: "Abel Software Studio", stage: "operating", status: { id: "vt.s.applied" }, shared: ["Launchpad accelerator application"], consentUntil: daysFromToday(19), sharesReadiness: true },
-    { id: "v-kuri2", workspaceId: "kuri-team", name: "Kuri Team", stage: "validated", status: { id: "vt.s.draft" }, shared: ["Idea canvas"], consentUntil: daysFromToday(19), sharesReadiness: false },
+    { id: "v-kuri2", workspaceId: "kuri-team", name: "Kuri", stage: "validated", status: { id: "vt.s.draft" }, shared: ["Idea canvas"], consentUntil: daysFromToday(19), sharesReadiness: false },
   ],
 };
 

@@ -8,6 +8,9 @@ import {
   Home,
   Inbox,
   ListChecks,
+  Route,
+  FlaskConical,
+  ClipboardCheck,
   MessageCircle,
   Search,
   Settings,
@@ -45,6 +48,20 @@ export const VENTURE_NAV: NavItem[] = [
   { id: "activity", label: "nav.activity", href: (ws) => `/w/${ws}/activity`, icon: Activity, match: start("/w/{ws}/activity") },
   { id: "settings", label: "nav.settings", href: () => `/me/settings`, icon: Settings, match: (p) => p.startsWith("/me/settings") },
 ];
+
+/** The builder's own screens. Only idea-stage workspaces (explorer, team) get them; they sit under More on a phone. */
+const BUILDER_NAV: NavItem[] = [
+  { id: "journey", label: "nav.journey", href: (ws) => `/w/${ws}/journey`, icon: Route, match: start("/w/{ws}/journey") },
+  { id: "validate", label: "nav.validate", href: (ws) => `/w/${ws}/validate`, icon: FlaskConical, match: start("/w/{ws}/validate") },
+  { id: "setup", label: "nav.setup", href: (ws) => `/w/${ws}/setup`, icon: ClipboardCheck, match: start("/w/{ws}/setup") },
+];
+
+/** The venture menu for a workspace type: builders see their path, validation and setup screens after Missions. */
+export function ventureNavFor(type: string | undefined): NavItem[] {
+  if (type !== "explorer" && type !== "team") return VENTURE_NAV;
+  const at = VENTURE_NAV.findIndex((item) => item.id === "missions") + 1;
+  return [...VENTURE_NAV.slice(0, at), ...BUILDER_NAV, ...VENTURE_NAV.slice(at)];
+}
 
 export const PARTNER_NAV: NavItem[] = [
   { id: "overview", label: "nav.overview", href: (org) => `/p/${org}`, icon: Home, primary: true, match: (p, org) => p === `/p/${org}` },

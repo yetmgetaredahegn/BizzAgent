@@ -296,3 +296,70 @@ export function netWorth(assets: { label: string; amount: number }[], liabilitie
     ],
   };
 }
+
+/**
+ * Months a person's savings last at their monthly spending, rounded down (a
+ * part month is not a month you can count on). Savings and spending are the
+ * person's own, so the result belongs to their private space.
+ */
+export function runway(savings: number, monthlySpend: number): CalcResult {
+  if (monthlySpend <= 0) throw new Error("monthly spend must be above zero");
+  if (savings < 0) throw new Error("savings must not be negative");
+  const months = Math.floor(savings / monthlySpend);
+  return {
+    value: months,
+    unit: "months",
+    warnings: months < 3 ? ["calc.warn.runwayShort"] : [],
+    steps: [
+      { label: "calc.savings", value: savings, input: "savings", unit: "birr" },
+      { label: "calc.monthlySpend", op: "÷", value: monthlySpend, input: "monthlySpend", unit: "birr" },
+      { label: "calc.runway", op: "=", value: months, unit: "months" },
+    ],
+  };
+}
+
+/**
+ * Checks that founders' shares add up to 100 %. It explains a split the
+ * founders chose; it never recommends one.
+ */
+export function equitySplit(founders: { name: string; pct: number }[]): CalcResult {
+  if (founders.length === 0) throw new Error("at least one founder is needed");
+  if (founders.some((f) => f.pct < 0 || f.pct > 100)) throw new Error("a share must be between 0 and 100");
+  const total = round(
+    founders.reduce((sum, f) => sum + f.pct, 0),
+    2,
+  );
+  return {
+    value: total,
+    unit: "percent",
+    warnings: total === 100 ? [] : ["calc.warn.sharesNot100"],
+    steps: [
+      ...founders.map((f, i) => ({ label: "calc.founderShare", op: i === 0 ? undefined : ("+" as const), value: f.pct, input: `share${i}`, unit: "percent" as const })),
+      { label: "calc.sharesTotal", op: "=", value: total, unit: "percent" },
+    ],
+  };
+}
+
+/**
+ * The share of a founder's stake that has vested after `elapsedMonths`:
+ * nothing before the cliff, then a steady monthly share until the end.
+ * Vesting terms are the founders' own inputs, not legal advice.
+ */
+export function vestedPercent(totalMonths: number, cliffMonths: number, elapsedMonths: number): CalcResult {
+  if (totalMonths <= 0) throw new Error("vesting period must be above zero");
+  if (cliffMonths < 0 || cliffMonths > totalMonths) throw new Error("the cliff must be within the vesting period");
+  if (elapsedMonths < 0) throw new Error("elapsed months must not be negative");
+  const counted = Math.min(elapsedMonths, totalMonths);
+  const before = counted < cliffMonths;
+  const pct = before ? 0 : round((counted / totalMonths) * 100, 1);
+  return {
+    value: pct,
+    unit: "percent",
+    warnings: before ? ["calc.warn.beforeCliff"] : [],
+    steps: [
+      { label: "calc.elapsed", value: counted, input: "elapsed", unit: "months" },
+      { label: "calc.vestPeriod", op: "÷", value: totalMonths, input: "total", unit: "months" },
+      { label: "calc.vested", op: "=", value: pct, unit: "percent" },
+    ],
+  };
+}
