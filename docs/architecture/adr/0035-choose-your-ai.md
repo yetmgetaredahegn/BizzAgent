@@ -85,7 +85,8 @@ and confusion between Ethiopian languages. There is no public leaderboard for ei
 - `BIZZAGENT_ALLOW_PRIVATE_ENDPOINTS=true` lets a self-hosted copy use a model on the same machine, such as
   Ollama. It must stay off on a shared service.
 
-`managed`, `device` and `own_agent` are not built.
+`own_agent` is built as a connector (`bizzagent/connector`, [slice-builder B13](../../product/slice-builder.md)):
+it works next to an own key instead of replacing it. `managed` and `device` are not built.
 
 ## Consequences
 

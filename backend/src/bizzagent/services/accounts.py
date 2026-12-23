@@ -104,10 +104,11 @@ def forgot_password(email: str) -> None:
 
 
 def _replace_password(session: Session, user: m.User, hashed: str) -> str:
-    """Set the password, end every session and unused link, and sign this browser in."""
+    """Set the password, end every session, link and connected agent, and sign this browser in."""
     user.password_hash = hashed
     session.execute(delete(m.AuthSession).where(m.AuthSession.user_id == user.id))
     session.execute(delete(m.PasswordReset).where(m.PasswordReset.user_id == user.id))
+    session.execute(delete(m.ConnectorToken).where(m.ConnectorToken.user_id == user.id))
     login_attempts.clear(user.email)
     return _open_session(session, user.id)
 
@@ -300,6 +301,11 @@ def remove_member(user_id: str, workspace_id: str, member_id: str) -> None:
         if target.role == "owner":
             raise DomainError("owner_stays", 409)
         session.delete(target)
+        session.execute(
+            delete(m.ConnectorToken).where(
+                m.ConnectorToken.workspace_id == workspace_id, m.ConnectorToken.user_id == member_id
+            )
+        )
         record(session, scope, "member_removed")
 
 

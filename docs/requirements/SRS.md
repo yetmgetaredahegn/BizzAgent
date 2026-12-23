@@ -318,6 +318,7 @@
 | FR-IMP-002 | Imported amounts and dates shall be `established` (source `user_document`). Category suggestions shall never be applied without confirmation. |
 | FR-MCP-001 | The MCP server shall expose `knowledge_search`, `calc_*`, `opportunities_search`, `business_file_read` and `passport_share`, scoped per workspace. |
 | FR-MCP-002 | Every connector call shall be metered and audited, and tools shall return citations. Access outside the token's workspace shall be refused. |
+| FR-MCP-003 | An agent shall not be able to record interviews or sent messages, change pass marks, or read a person's private numbers. |
 
 ### 3.30 Partner platform — `FR-ORG`, `FR-CALL`, `FR-DIR` [C1, C3]
 

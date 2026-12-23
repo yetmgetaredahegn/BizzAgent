@@ -19,6 +19,7 @@ dependencies = [
     "sqlalchemy>=2.0.44",
     "uvicorn[standard]>=0.52.4",
     "alembic>=1.20.1",
+    "mcp>=2.4,<3",
 ]
 
 [project.optional-dependencies]

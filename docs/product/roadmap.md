@@ -2,7 +2,7 @@
 
 > **What this is:** the order in which BizzAgent is built, as a stack of pull requests.
 > **Who reads it:** everyone planning work.
-> **Last reviewed:** 2026-12-11
+> **Last reviewed:** 2026-12-23
 
 Build order: **docs → frontend prototype → backend → wiring.** Every PR updates the docs it
 changes. A PR that diverges from the docs without updating them is not done.
@@ -15,15 +15,15 @@ are now delivered slice by slice, and each V-PR names the C-items it delivers.
 
 | PR | Branch | Scope | Delivers from | Status |
 |---|---|---|---|---|
-| V0 | `docs/builder-slice` | Slice spec, persona, J8, differentiation research, ADR-0035/0036, SRS `FR-BLD`/`FR-AI`/`FR-DEV`, security, pricing, SAD, pack research leads | B | in progress |
-| V1 | `feat/builder-screens` | On the mock client ([ADR-0027](../architecture/adr/0027-frontend-first-prototype.md)): `/w/[ws]/journey`, `/w/[ws]/validate`, `/w/[ws]/setup`, `/me/settings/ai`, the `team` and `explorer` onboarding path; en/am/om keys | F | next |
-| V2 | `feat/builder-core` | SQLite accounts, team workspace and roles, consent, minimal ledger; `calc` (runway, unit economics, break-even, equity); `rules` (validation verdict, designation, setup); cited pack entries; `llm/provider.py` with model config in runtime context; the mission core with interrupts, verifiers and activity events | C1, C2 | |
-| V3 | `feat/builder-skills` | Idea clarifier and validation, numbers, setup and registration, launch readiness, startup designation, opportunity catalogue and Common Application for programmes | C3, C4 | |
-| V4 | `feat/builder-wiring` | The Builder screens on API v1; other journeys stay on the mock | D (part) | |
-| V5 | `feat/choose-your-ai` | Key vault, `own_key` mode, model check, eval gating per model set, BYO billing rule, MCP connector (`own_agent` mode) | C6 (part) | |
+| V0 | `docs/builder-slice` | Slice spec, persona, J8, differentiation research, ADR-0035/0036, SRS `FR-BLD`/`FR-AI`/`FR-DEV`, security, pricing, SAD, pack research leads | B | done |
+| V1 | `feat/builder-screens` | On the mock client ([ADR-0027](../architecture/adr/0027-frontend-first-prototype.md)): `/w/[ws]/journey`, `/w/[ws]/validate`, `/w/[ws]/setup`, `/me/settings/ai`, the `team` and `explorer` onboarding path; en/am/om keys | F | done |
+| V2 | `feat/builder-core` | SQLite accounts, team workspace and roles, consent, minimal ledger; `calc` (runway, unit economics, break-even, equity); `rules` (validation verdict, designation, setup); cited pack entries; `llm/provider.py` with model config in runtime context; the mission core with interrupts, verifiers and activity events | C1, C2 | partly: accounts, roles, `calc`, `rules`, cited entries. No consent records, ledger or missions |
+| V3 | `feat/builder-skills` | Idea clarifier and validation, numbers, setup and registration, launch readiness, startup designation, opportunity catalogue and Common Application for programmes | C3, C4 | partly: validation, first customers, designation pack. No opportunity catalogue or registration steps yet |
+| V4 | `feat/builder-wiring` | The Builder screens on API v1; other journeys stay on the mock | D (part) | done for the Builder screens |
+| V5 | `feat/choose-your-ai` | Key vault, `own_key` mode, model check, eval gating per model set, BYO billing rule, MCP connector (`own_agent` mode) | C6 (part) | partly: own key and the connector. No managed mode or billing |
 | V6 | `feat/apps` | Tauri desktop app with the device model runner and pairing; `/v1/devices/runner`; mobile wrapper | new | |
 
-Work stops after each PR for review, as before.
+Deployment on one server, database versions and password recovery were added outside this table.
 
 ## Full scope (C-PRs)
 

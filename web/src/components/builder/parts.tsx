@@ -45,6 +45,7 @@ const LIVE_AI_ERRORS = [
   "validation_error",
   "forbidden_action",
   "too_many_leads",
+  "too_many_connectors",
   "lead_closed",
 ];
 
