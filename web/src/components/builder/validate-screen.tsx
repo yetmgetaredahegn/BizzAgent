@@ -4,6 +4,7 @@ import { Lock } from "lucide-react";
 import { useState } from "react";
 
 import { api, type CriterionOutcome, type ThresholdCriterion, type ValidationRound, type ValidationView, type Verdict } from "@/api";
+import { LIVE } from "@/api/mode";
 import { useQuery } from "@/api/use-query";
 import { DualDate } from "@/components/ds/format-parts";
 import { Page, Panel } from "@/components/ds/page";
@@ -14,7 +15,9 @@ import { useI18n, type MessageId } from "@/i18n";
 import { cn } from "@/lib/format";
 import { MAX_INTERVIEWS, MAX_ROUNDS, validateCriteria } from "@/lib/validation";
 
+import { GuidePanel } from "./guide-panel";
 import { IdeaPanel } from "./idea-panel";
+import { NotesReader } from "./notes-reader";
 import { BLD_ERRORS, errorId, field } from "./parts";
 
 const VERDICT_STYLE: Record<Verdict, string> = {
@@ -209,9 +212,10 @@ function EvidenceForm() {
   const { t } = useI18n();
   const { workspace } = useWorkspace();
   const [who, setWho] = useState("");
-  const [problem, setProblem] = useState<"yes" | "no">("yes");
+  const [problem, setProblem] = useState<"yes" | "no" | "">("");
   const [pay, setPay] = useState("");
   const [note, setNote] = useState("");
+  const [logged, setLogged] = useState(0);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<MessageId | null>(null);
 
@@ -221,9 +225,10 @@ function EvidenceForm() {
     try {
       await api.logEvidence(workspace.id, { who, problem: problem === "yes", payBirr: pay.trim() === "" ? null : Number(pay), note });
       setWho("");
-      setProblem("yes");
+      setProblem("");
       setPay("");
       setNote("");
+      setLogged((n) => n + 1);
     } catch (error) {
       setFailed(errorId(error, BLD_ERRORS, "bld.err"));
     } finally {
@@ -232,44 +237,58 @@ function EvidenceForm() {
   }
 
   return (
-    <form
-      className="flex flex-col gap-3"
-      onSubmit={(event) => {
-        event.preventDefault();
-        void submit();
-      }}
-    >
-      <label className="flex flex-col gap-1 text-sm">
-        <span className="text-muted">{t("bld.ev.who")}</span>
-        <input value={who} onChange={(event) => setWho(event.target.value)} placeholder={t("bld.ev.who.ph")} maxLength={80} required className={field} />
-      </label>
-      <fieldset className="flex flex-col gap-1 text-sm">
-        <legend className="mb-1 text-muted">{t("bld.ev.problem")}</legend>
-        <div className="flex gap-2">
-          {(["yes", "no"] as const).map((value) => (
-            <label key={value} className={cn("min-touch rounded-stamp flex cursor-pointer items-center gap-2 px-3 ring-1", problem === value ? "bg-stamp/8 ring-stamp" : "ring-line-strong")}>
-              <input type="radio" name="problem" value={value} checked={problem === value} onChange={() => setProblem(value)} className="size-4 accent-stamp" />
-              {t(value === "yes" ? "bld.ev.yes" : "bld.ev.no")}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <label className="flex max-w-xs flex-col gap-1 text-sm">
-        <span className="text-muted">{t("bld.ev.pay")}</span>
-        <input inputMode="numeric" value={pay} onChange={(event) => setPay(event.target.value)} className={cn(field, "num")} aria-describedby="pay-hint" />
-        <span id="pay-hint" className="text-xs text-muted">
-          {t("bld.ev.pay.hint")}
-        </span>
-      </label>
-      <label className="flex flex-col gap-1 text-sm">
-        <span className="text-muted">{t("bld.ev.note")}</span>
-        <textarea value={note} onChange={(event) => setNote(event.target.value)} rows={2} maxLength={400} className="rounded-stamp bg-surface p-3 ring-1 ring-line-strong focus-visible:ring-2 focus-visible:ring-stamp" />
-      </label>
-      <ErrorLine id={failed} />
-      <Button type="submit" disabled={busy || !who.trim()} className="w-fit">
-        {t("bld.ev.log")}
-      </Button>
-    </form>
+    <div className="flex flex-col gap-4">
+      {LIVE && (
+        <NotesReader
+          // Start empty again after each logged interview.
+          key={logged}
+          onRead={(reading) => {
+            setWho(reading.who);
+            setProblem(reading.problem === null ? "" : reading.problem ? "yes" : "no");
+            setPay(reading.payBirr === null ? "" : String(reading.payBirr));
+            setNote(reading.note);
+          }}
+        />
+      )}
+      <form
+        className="flex flex-col gap-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void submit();
+        }}
+      >
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-muted">{t("bld.ev.who")}</span>
+          <input value={who} onChange={(event) => setWho(event.target.value)} placeholder={t("bld.ev.who.ph")} maxLength={80} required className={field} />
+        </label>
+        <fieldset className="flex flex-col gap-1 text-sm">
+          <legend className="mb-1 text-muted">{t("bld.ev.problem")}</legend>
+          <div className="flex gap-2">
+            {(["yes", "no"] as const).map((value) => (
+              <label key={value} className={cn("min-touch rounded-stamp flex cursor-pointer items-center gap-2 px-3 ring-1", problem === value ? "bg-stamp/8 ring-stamp" : "ring-line-strong")}>
+                <input type="radio" name="problem" value={value} checked={problem === value} onChange={() => setProblem(value)} className="size-4 accent-stamp" />
+                {t(value === "yes" ? "bld.ev.yes" : "bld.ev.no")}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <label className="flex max-w-xs flex-col gap-1 text-sm">
+          <span className="text-muted">{t("bld.ev.pay")}</span>
+          <input inputMode="numeric" value={pay} onChange={(event) => setPay(event.target.value)} className={cn(field, "num")} aria-describedby="pay-hint" />
+          <span id="pay-hint" className="text-xs text-muted">
+            {t("bld.ev.pay.hint")}
+          </span>
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-muted">{t("bld.ev.note")}</span>
+          <textarea value={note} onChange={(event) => setNote(event.target.value)} rows={2} maxLength={400} className="rounded-stamp bg-surface p-3 ring-1 ring-line-strong focus-visible:ring-2 focus-visible:ring-stamp" />
+        </label>
+        <ErrorLine id={failed} />
+        <Button type="submit" disabled={busy || !who.trim() || !problem} className="w-fit">
+          {t("bld.ev.log")}
+        </Button>
+      </form>
+    </div>
   );
 }
 
@@ -437,6 +456,7 @@ export function ValidateScreen() {
       <p className="max-w-2xl text-muted">{t("bld.val.sub")}</p>
       <IdeaPanel idea={data.idea} canManage={data.canManage} />
       {!data.canManage && <p className="text-sm text-muted">{t("bld.readonly")}</p>}
+      {LIVE && <GuidePanel hasIdea={!!data.idea} canManage={data.canManage} />}
       <section aria-labelledby="round-h" className="flex flex-col gap-5">
         <div>
           <h2 id="round-h" className="font-display text-xl font-semibold">

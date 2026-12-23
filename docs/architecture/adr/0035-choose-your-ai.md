@@ -69,6 +69,24 @@ and confusion between Ethiopian languages. There is no public leaderboard for ei
 10. **Running models on the phone is out of scope for v1.** A mobile app can use `managed`,
     `own_key`, or a paired computer in `device` mode.
 
+## Built so far
+
+`own_key` mode, for the builder's drafts only (idea guide, interview reader, first messages).
+
+- Each draft is one structured call, not a graph, so the key is passed to the call directly and there is no
+  state to keep it out of. The `context_schema` seam (point 3) is needed once missions are graphs.
+- One model per workspace. Roles and presets are not built.
+- Claude uses Anthropic's SDK. The others use the OpenAI chat format. The builder picks the model from the
+  provider's own list; only Anthropic has a suggested one.
+- The check is smaller than point 5: structured answers, and three simple questions each in English, Amharic
+  and Afaan Oromo. The screen says that this does not show how well the model writes. A key is saved only
+  after a real call with it worked.
+- When a key is refused it is marked as refused and the draft fails with a message. Nothing else is tried.
+- `BIZZAGENT_ALLOW_PRIVATE_ENDPOINTS=true` lets a self-hosted copy use a model on the same machine, such as
+  Ollama. It must stay off on a shared service.
+
+`managed`, `device` and `own_agent` are not built.
+
 ## Consequences
 
 - Builders can bring their own cost, privacy and vendor choices, and the honesty guarantees don't

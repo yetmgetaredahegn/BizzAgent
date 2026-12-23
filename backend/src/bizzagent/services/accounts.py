@@ -234,7 +234,7 @@ def remove_member(user_id: str, workspace_id: str, member_id: str) -> None:
 
 def export_data(user_id: str) -> dict[str, Any]:
     """Everything the user can see, for the free data export."""
-    from bizzagent.services import builder
+    from bizzagent.services import ai, builder, customers
 
     profile = me(user_id)
     return {
@@ -245,6 +245,9 @@ def export_data(user_id: str) -> dict[str, Any]:
                 **w,
                 "validation": builder.validation(user_id, w["id"]),
                 "setup": builder.setup(user_id, w["id"]),
+                "ai": ai.settings_view(user_id, w["id"]),
+                "guide": ai.guide(user_id, w["id"]),
+                "customers": customers.board(user_id, w["id"]),
                 "activity": builder.activity(user_id, w["id"], limit=None),
             }
             for w in profile["workspaces"]

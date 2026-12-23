@@ -339,8 +339,24 @@ writes from an origin that is not configured are refused with `origin_refused`.
 | GET | `/workspaces/{ws}/designation/pack` | A Markdown file to attach or copy |
 | POST | `/workspaces/{ws}/milestones` | `{kind, date}`: user-reported; never submitted by BizzAgent (409 `milestone_order`) |
 | GET | `/workspaces/{ws}/activity` | The workspace's log |
+| GET | `/workspaces/{ws}/ai` | → `{credential: {provider, baseUrl, model, last4, status, savedAt, understands} \| null, canManage}` |
+| POST | `/workspaces/{ws}/ai/models` | `{provider, apiKey, baseUrl?}` → `{models, suggested}`. Nothing is stored |
+| PUT / DELETE | `/workspaces/{ws}/ai/credential` | `{provider, apiKey, baseUrl?, model}`: saved only if a real call works / remove |
+| GET / POST | `/workspaces/{ws}/guide` | The interview guide / `{language}` drafts a new one |
+| POST | `/workspaces/{ws}/validation/read-notes` | `{notes, language}` → a suggestion for the interview form. Nothing is stored |
+| GET / POST | `/workspaces/{ws}/customers` | The list, the goal (`learn` or `sell`) / `{who, place, why}` |
+| PATCH / DELETE | `/workspaces/{ws}/customers/{id}` | `{status}` / remove |
+| POST | `/workspaces/{ws}/customers/{id}/draft` | `{language}` → `{message}`. Nothing is stored |
+| POST | `/workspaces/{ws}/customers/{id}/sent` | `{message}`: the builder sent it themselves (409 `lead_closed`) |
+
+Model errors: 409 `ai_not_set`, `key_rejected`, `model_not_found`, `idea_missing`; 422 `endpoint_refused`; 429
+`ai_quota` (the provider's limit), `rate_limited` (ours, 40 model calls an hour per user); 502
+`ai_unreachable`, `ai_bad_output`, `ai_request_refused`, `ai_declined`, `ai_unsupported` (invented numbers); 503
+`vault_unavailable`.
 
 ## 17. AI modes and devices
+
+The full design. What exists today is the smaller `ai` set in §16.
 
 See [ADR-0035](../architecture/adr/0035-choose-your-ai.md) and
 [ADR-0036](../architecture/adr/0036-device-model-runner.md). All need the `manage_ai` capability

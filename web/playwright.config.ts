@@ -12,7 +12,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
-  use: { baseURL: WEB, trace: "retain-on-failure" },
+  use: { baseURL: WEB, actionTimeout: 10_000, trace: "retain-on-failure" },
   webServer: [
     {
       command: "node e2e/backend.mjs",

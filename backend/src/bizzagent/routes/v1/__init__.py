@@ -2,8 +2,10 @@
 
 from fastapi import APIRouter
 
-from bizzagent.routes.v1 import accounts, builder
+from bizzagent.routes.v1 import accounts, ai, builder, customers
 
 router = APIRouter(prefix="/v1")
 router.include_router(accounts.router)
 router.include_router(builder.router)
+router.include_router(ai.router)
+router.include_router(customers.router)

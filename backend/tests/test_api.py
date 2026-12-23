@@ -27,7 +27,8 @@ def test_document_check_rejects_non_images() -> None:
 def test_importing_the_api_loads_no_heavy_models() -> None:
     code = (
         "import sys, bizzagent.main\n"
-        "heavy = {'torch', 'easyocr', 'kokoro', 'faster_whisper', 'langchain_ollama'}\n"
+        "heavy = {'torch', 'easyocr', 'kokoro', 'faster_whisper', 'langchain_ollama', "
+        "'anthropic'}\n"
         "print(sorted(heavy & set(sys.modules)))"
     )
     result = subprocess.run(

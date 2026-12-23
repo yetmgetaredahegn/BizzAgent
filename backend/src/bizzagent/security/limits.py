@@ -1,4 +1,4 @@
-"""A small in-process sliding-window limiter for sign-in attempts.
+"""A small in-process sliding-window limiter for sign-in attempts and model calls.
 
 It is per process: behind several workers the effective limit multiplies. Put a
 shared limiter at the proxy before running more than one worker.
@@ -44,3 +44,5 @@ class SlidingWindow:
 
 
 login_attempts = SlidingWindow(limit=10, seconds=15 * 60)
+#: Model calls per user, so a stuck page cannot run up someone's bill.
+model_calls = SlidingWindow(limit=40, seconds=60 * 60)
