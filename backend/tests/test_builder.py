@@ -113,10 +113,10 @@ def test_journey_follows_the_evidence(sign_up: SignUp) -> None:
     client.put(f"{base}/idea", json={"idea": "Lunch"})
     assert ids() == ["thresholds", "runway"]
     confirm(client, base)
-    assert ids() == ["interviews", "runway"]
+    assert ids() == ["findPeople", "interviews", "runway"]
     log(client, base, True, 300)
     log(client, base, True, 300)
-    assert ids() == ["runway", "designationOpen", "legalForm"]
+    assert ids() == ["firstCustomer", "runway", "designationOpen"]
     states = [s["state"] for s in client.get(f"{base}/journey").json()["steps"]]
     assert states == ["done", "done", "now", "now"]
 

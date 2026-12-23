@@ -221,7 +221,9 @@ customers is where I get stuck.*
 - BizzAgent never sends anything. The builder copies the message, sends it and says so.
 - Reminder days come from `rules.outreach`: four days after the first message, seven after the first
   reminder, then never again. These are product conventions, not researched numbers.
-- Not built yet: reminders in the journey's next actions, and finding people for the builder.
+- The builder's next actions show a due reminder first, ask for people to talk to while evidence is
+  missing, and after `go` point to the first customer.
+- Not built yet: finding people for the builder.
 
 ## 5. What the agent never does
 

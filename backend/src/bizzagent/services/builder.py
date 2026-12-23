@@ -18,6 +18,7 @@ from bizzagent.knowledge import Entry, get_entry
 from bizzagent.rules import designation as dz
 from bizzagent.rules import journey as jr
 from bizzagent.rules import validation as val
+from bizzagent.rules.outreach import follow_up_on
 from bizzagent.services.scope import Scope, record, scope_for
 
 MAX_IDEA = 1000
@@ -470,6 +471,12 @@ def journey(user_id: str, workspace_id: str) -> dict[str, Any]:
         milestones = _milestones(session, workspace_id)
         # Only the caller's own private numbers, never a co-founder's.
         numbers = session.get(m.PersonalNumbers, user_id)
+        leads = session.scalars(select(m.LeadRow).where(m.LeadRow.workspace_id == workspace_id))
+        today = m.now().date()
+        due_days = [
+            (lead.status, follow_up_on(lead.status, lead.sent_count, lead.last_sent_on))  # type: ignore[arg-type]
+            for lead in leads
+        ]
     kinds = {r.kind for r in milestones}
     facts = jr.Facts(
         has_idea=bool(ws.idea.strip()),
@@ -481,6 +488,9 @@ def journey(user_id: str, workspace_id: str) -> dict[str, Any]:
         designation_applied="designation_applied" in kinds,
         designation_decided="designation_decided" in kinds,
         runway_known=numbers is not None,
+        has_leads=bool(due_days),
+        has_customer=any(status == "customer" for status, _ in due_days),
+        follow_ups_due=sum(day is not None and day <= today for _, day in due_days),
     )
     base = f"/w/{ws.id}"
     return {

@@ -403,3 +403,29 @@ def test_leads_stay_inside_their_workspace(sign_up: SignUp) -> None:
     path = f"/v1/workspaces/{other_ws}/customers/{lead['id']}"
     assert other.delete(path).status_code == 404
     assert other.get(f"/v1/workspaces/{ws}/customers").status_code == 404
+
+
+def test_the_path_points_to_people_and_reminders(sign_up: SignUp) -> None:
+    client, ws = sign_up(idea=IDEA)
+    base = f"/v1/workspaces/{ws}"
+
+    def actions() -> list[str]:
+        return [a["id"] for a in client.get(f"{base}/journey").json()["nextActions"]]
+
+    criteria = [{"signal": "problem", "minCount": 1, "of": 2}]
+    client.put(f"{base}/validation/thresholds", json={"criteria": criteria, "maxRounds": 1})
+    client.post(f"{base}/validation/confirm")
+    assert actions()[:2] == ["findPeople", "interviews"]
+    lead = client.post(f"{base}/customers", json={"who": "Hana"}).json()["leads"][0]
+    assert "findPeople" not in actions()
+    client.post(f"{base}/customers/{lead['id']}/sent", json={"message": "Hello"})
+    with write_session() as session:
+        row = session.get(m.LeadRow, lead["id"])
+        assert row is not None and row.last_sent_on is not None
+        row.last_sent_on -= timedelta(days=4)
+    assert actions()[0] == "followUp"
+    client.post(f"{base}/validation/evidence", json={"who": "Teacher", "problem": True})
+    client.patch(f"{base}/customers/{lead['id']}", json={"status": "replied"})
+    assert actions()[0] == "firstCustomer"
+    client.patch(f"{base}/customers/{lead['id']}", json={"status": "customer"})
+    assert "firstCustomer" not in actions()

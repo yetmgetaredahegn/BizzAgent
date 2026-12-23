@@ -3,6 +3,12 @@ import { defineMessages } from "../define";
 /* AI on the builder's own key, and what it drafts. am and om are drafts until a native reviewer signs off. */
 export const agents = defineMessages({
   en: {
+    "act.followUp": "Send a reminder",
+    "act.followUp.why": "Someone has not answered your message yet",
+    "act.findPeople": "List people to talk to",
+    "act.findPeople.why": "You need interviews, and finding people is the hard part",
+    "act.firstCustomer": "Ask for your first customer",
+    "act.firstCustomer.why": "Your interviews passed. A real payment is the next proof",
     "nav.customers": "Customers",
     "aix.err.key_rejected": "The provider refused this key. Copy all of it again, or create a new one.",
     "aix.err.ai_quota": "The provider says this account is out of credit or over its limit. Nothing was charged by us.",
@@ -103,6 +109,12 @@ export const agents = defineMessages({
     "cu.t.remind": "Hello again! I wrote to you a few days ago. If this is not for you, just say so and I will not write again. If it is, when could we talk?\n\n{me}",
   },
   am: {
+    "act.followUp": "ማስታወሻ መልእክት ይላኩ",
+    "act.followUp.why": "አንድ ሰው ለመልእክትዎ ገና አልመለሰም",
+    "act.findPeople": "የሚያነጋግሯቸውን ሰዎች ይዘርዝሩ",
+    "act.findPeople.why": "ቃለ መጠይቆች ያስፈልጉዎታል፣ ሰዎችን ማግኘት ደግሞ ከባዱ ክፍል ነው",
+    "act.firstCustomer": "የመጀመሪያ ደንበኛዎን ይጠይቁ",
+    "act.firstCustomer.why": "ቃለ መጠይቆችዎ መስፈርቱን አልፈዋል። ቀጣዩ ማረጋገጫ እውነተኛ ክፍያ ነው",
     "nav.customers": "ደንበኞች",
     "aix.err.key_rejected": "አቅራቢው ይህንን ቁልፍ አልተቀበለም። ሙሉውን እንደገና ይቅዱ ወይም አዲስ ይፍጠሩ።",
     "aix.err.ai_quota": "አቅራቢው ይህ አካውንት ክሬዲት እንደጨረሰ ወይም ገደቡን እንዳለፈ ይናገራል። እኛ ምንም አላስከፈልንም።",
@@ -203,6 +215,12 @@ export const agents = defineMessages({
     "cu.t.remind": "እንደገና ሰላም! ከጥቂት ቀናት በፊት ጽፌልዎት ነበር። ይህ ለእርስዎ ካልሆነ ይንገሩኝ፣ እንደገና አልጽፍም። ከሆነ መቼ ልናወራ እንችላለን?\n\n{me}",
   },
   om: {
+    "act.followUp": "Yaadachiisa ergi",
+    "act.followUp.why": "Namni tokko ergaa keetiif ammallee hin deebisne",
+    "act.findPeople": "Namoota haasofsiiftu tarreessi",
+    "act.findPeople.why": "Gaaffii si barbaachisa, namoota argachuun immoo isa ulfaataadha",
+    "act.firstCustomer": "Maamila kee jalqabaa gaafadhu",
+    "act.firstCustomer.why": "Gaaffiin kee darbeera. Ragaan itti aanu kaffaltii dhugaati",
     "nav.customers": "Maamiltoota",
     "aix.err.key_rejected": "Dhiyeessaan furtuu kana hin fudhanne. Guutuu isaa irra deebi'ii garagalchi ykn haaraa uumi.",
     "aix.err.ai_quota": "Dhiyeessaan herregni kun liqii fixeera ykn daangaa darbeera jedha. Nuti homaa hin kaffalchiifne.",
