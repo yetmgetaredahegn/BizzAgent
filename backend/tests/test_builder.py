@@ -198,7 +198,7 @@ def test_milestones(kuri: tuple[TestClient, str]) -> None:
     assert error(mark("registered", future)) == (422, "invalid_date")
     # Applying does not require registering first (Article 7(2)).
     view = mark("designation_applied", "2026-01-05").json()
-    assert view["designation"]["answerExpectedBy"] == "2026-02-16"
+    assert view["designation"]["answerExpectedBy"] == "2026-02-23"
     assert error(mark("designation_decided", "2026-01-04")) == (409, "milestone_order")
     assert (
         mark("designation_decided", "2026-02-01").json()["designation"]["answerExpectedBy"] is None
@@ -215,3 +215,23 @@ def test_pack_neutralises_markup(kuri: tuple[TestClient, str]) -> None:
     text = client.get(f"{base}/designation/pack").text
     assert "<script>" not in text and "\n# Big" not in text
     assert "Not legal advice" in text
+
+
+def test_readiness_counts_only_written_evidence(kuri: tuple[TestClient, str]) -> None:
+    client, base = kuri
+    confirm(client, base)
+    log(client, base, True, 300)
+    before = client.get(f"{base}/setup").json()["designation"]["readiness"]
+    assert (before["atMost"], before["passMark"]) == (0, 70)
+    assert before["recorded"] == {"interviews": 1, "withProblem": 1, "rounds": 1}
+    body = {"problem": "Interviews in Adama", "prototype": "A *working* menu", "team": " "}
+    saved = client.put(f"{base}/designation/readiness", json=body).json()["designation"]
+    assert saved["readiness"]["atMost"] == 45
+    assert not saved["readiness"]["enough"]
+    assert "team" in saved["readiness"]["missing"]
+    pack = client.get(f"{base}/designation/pack").text
+    assert "at most 45 of 100 points" in pack
+    assert "A \\*working\\* menu" in pack
+    assert "A sworn statement" in pack
+    too_long = client.put(f"{base}/designation/readiness", json={"team": "x" * 501})
+    assert too_long.status_code == 422

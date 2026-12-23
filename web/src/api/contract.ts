@@ -1059,6 +1059,22 @@ export interface DesignationAnswers {
   establishedOn?: string;
 }
 
+export const READINESS_IDS = ["problem", "solution", "team", "prototype", "market", "pivot", "funding"] as const;
+export type ReadinessId = (typeof READINESS_IDS)[number];
+
+export interface DesignationReadiness {
+  atMost: number;
+  passMark: number;
+  enough: boolean;
+  missing: ReadinessId[];
+  criteria: { id: ReadinessId; points: number; evidence: string }[];
+  /** Interviews already logged, which can support "problem" and "pivot". */
+  recorded: { interviews: number; withProblem: number; rounds: number };
+  body: string;
+  citation: Citation;
+  directive: string;
+}
+
 export interface DesignationView {
   result: DesignationResultId;
   /** `title` and `body` are pack text (English until a reviewer signs off a translation). */
@@ -1067,7 +1083,9 @@ export interface DesignationView {
   /** Product only: the builder's own answers and the cited facts around designation. */
   answers?: DesignationAnswers;
   facts?: { id: string; title: string; body: string; citation: Citation }[];
-  /** Thirty working days after applying, Monday to Friday; public holidays are not counted. */
+  /** Product only: the most points the builder's written evidence could earn at Early-Stage. */
+  readiness?: DesignationReadiness;
+  /** Five working days to check the papers and thirty to decide, Monday to Friday; public holidays are not counted. */
   answerExpectedBy?: string | null;
 }
 

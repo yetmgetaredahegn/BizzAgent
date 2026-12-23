@@ -1,0 +1,20 @@
+id: et.startup.appeal
+country: et
+topic: startup
+title:
+  en: "If you disagree with the decision"
+body:
+  en: "You can complain on the portal within 15 working days of getting the decision, then to the Minister within 30 days, then go to court."
+sources:
+  - url: "https://justice.gov.et/wp-content/uploads/2026/11/1154_Startup_and_Startup_Ecosystem_Builder_Designation_Issuance.pdf"
+    title: "Startup and Startup Ecosystem Builder Designation Issuance Directive No. 1154/2026, Article 34(1)"
+    retrieved_at: "2026-12-23"
+    excerpt: "Any party aggrieved by a decision relating to the designation of a startup may submit a complaint to the Complaints Committee through the portal within 15 working days from the date of receipt of the decision giving rise to the complaint."
+  - url: "https://justice.gov.et/wp-content/uploads/2026/11/1154_Startup_and_Startup_Ecosystem_Builder_Designation_Issuance.pdf"
+    title: "Startup and Startup Ecosystem Builder Designation Issuance Directive No. 1154/2026, Article 34(2)-(3)"
+    retrieved_at: "2026-12-23"
+    excerpt: "Any party aggrieved by the decision of the Committee may submit a complaint to the Minister within 30 days. [...] Any party aggrieved by the decision of the Minister may appeal to the court having jurisdiction."
+verified: false
+verified_by: null
+valid_from: null
+review_due: "2027-06-23"

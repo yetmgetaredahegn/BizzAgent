@@ -1,53 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Atkinson_Hyperlegible_Mono,
-  Atkinson_Hyperlegible_Next,
-  Familjen_Grotesk,
-  Noto_Sans_Ethiopic,
-  Noto_Serif_Ethiopic,
-} from "next/font/google";
 
 import { LogoDefs } from "@/components/ds/logo";
 import { LanguageSync } from "@/components/language";
 import { ThemeSync } from "@/components/theme";
 import { THEME_SCRIPT } from "@/lib/theme";
 
+/* The typefaces ship with the app, so building it does not depend on a font server. */
+import "@fontsource-variable/atkinson-hyperlegible-next";
+import "@fontsource-variable/atkinson-hyperlegible-mono";
+import "@fontsource-variable/familjen-grotesk";
+import "@fontsource-variable/noto-sans-ethiopic";
+import "@fontsource-variable/noto-serif-ethiopic";
 import "./globals.css";
-
-const atkinson = Atkinson_Hyperlegible_Next({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "600", "700"],
-  variable: "--font-atkinson",
-  display: "swap",
-});
-
-const atkinsonMono = Atkinson_Hyperlegible_Mono({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "600"],
-  variable: "--font-atkinson-mono",
-  display: "swap",
-});
-
-const familjen = Familjen_Grotesk({
-  subsets: ["latin", "latin-ext"],
-  weight: ["500", "600", "700"],
-  variable: "--font-familjen",
-  display: "swap",
-});
-
-const ethiopicSans = Noto_Sans_Ethiopic({
-  subsets: ["ethiopic"],
-  weight: ["400", "600", "700"],
-  variable: "--font-noto-ethiopic",
-  display: "swap",
-});
-
-const ethiopicSerif = Noto_Serif_Ethiopic({
-  subsets: ["ethiopic"],
-  weight: ["600", "700"],
-  variable: "--font-noto-serif-ethiopic",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: {
@@ -67,15 +31,8 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  const fonts = [
-    atkinson.variable,
-    atkinsonMono.variable,
-    familjen.variable,
-    ethiopicSans.variable,
-    ethiopicSerif.variable,
-  ].join(" ");
   return (
-    <html lang="en" data-theme="light" className={`${fonts} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" data-theme="light" className="h-full antialiased" suppressHydrationWarning>
       <head>
         {/* Applies a saved theme before the first paint (lib/theme.ts). */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />

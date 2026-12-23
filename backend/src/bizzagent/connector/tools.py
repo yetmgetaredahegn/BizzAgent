@@ -100,7 +100,8 @@ def next_steps() -> dict[str, Any]:
 @server.tool(annotations=READ)
 def business_file() -> dict[str, Any]:
     """The idea, the pass marks, every recorded interview, the verdict of each round, and the
-    startup designation check with its sources."""
+    startup designation check with its sources. early_stage_points is the most the written evidence
+    could earn; the committee decides, so never call it a score or a promise."""
     validation = _run(builder.validation)
     designation = _run(builder.setup)["designation"]
     return {
@@ -125,6 +126,7 @@ def business_file() -> dict[str, Any]:
             "criteria": designation["criteria"],
             "not_yet_sourced": designation["unsourced"],
             "answer_expected_by": designation["answerExpectedBy"],
+            "early_stage_points": designation["readiness"],
         },
     }
 

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import type { Citation, DesignationAnswers, DesignationView } from "@/api";
+import type { DesignationAnswers, DesignationView } from "@/api";
 import { live } from "@/api/http";
 import { DualDate } from "@/components/ds/format-parts";
 import { Tag } from "@/components/ds/tag";
@@ -12,22 +12,8 @@ import { useI18n, type MessageId } from "@/i18n";
 import { cn } from "@/lib/format";
 
 import { BLD_ERRORS, errorId, field } from "./parts";
-
-function SourceNote({ citation }: { citation: Citation }) {
-  const { t } = useI18n();
-  return (
-    <details className="text-sm">
-      <summary className="min-touch flex w-fit cursor-pointer items-center font-semibold text-stamp">{t("dq.source")}</summary>
-      <div className="flex flex-col gap-1.5 border-l-2 border-line-strong pb-1 pl-3">
-        <blockquote lang="en">{citation.excerpt}</blockquote>
-        <a href={citation.url} target="_blank" rel="noreferrer" className="w-fit text-stamp underline underline-offset-2">
-          {citation.title}
-        </a>
-        {!citation.verified && <span className="text-muted">{t("dq.unreviewed")}</span>}
-      </div>
-    </details>
-  );
-}
+import { ReadinessPanel } from "./readiness-panel";
+import { SourceNote } from "./source-note";
 
 function YesNo({ label, value, onChange, disabled }: { label: string; value: boolean | undefined; onChange: (value: boolean) => void; disabled: boolean }) {
   const { t } = useI18n();
@@ -150,6 +136,7 @@ export function DesignationLive({ designation, canManage }: { designation: Desig
           ))}
         </ul>
       </div>
+      {designation.readiness && <ReadinessPanel key={JSON.stringify(designation.readiness.criteria)} readiness={designation.readiness} canManage={canManage} />}
       <details className="rounded-sheet ring-1 ring-line">
         <summary className="min-touch flex cursor-pointer items-center px-4 font-semibold">{t("dq.facts")}</summary>
         <ul className="ledger-rule px-4 pb-4">

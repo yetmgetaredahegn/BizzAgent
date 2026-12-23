@@ -1,0 +1,16 @@
+id: et.startup.reports
+country: et
+topic: startup
+title:
+  en: "Report every six months"
+body:
+  en: "A designated startup must send the Ministry a performance report every six months."
+sources:
+  - url: "https://justice.gov.et/wp-content/uploads/2026/11/1154_Startup_and_Startup_Ecosystem_Builder_Designation_Issuance.pdf"
+    title: "Startup and Startup Ecosystem Builder Designation Issuance Directive No. 1154/2026, Article 18(5)"
+    retrieved_at: "2026-12-23"
+    excerpt: "A designated startup shall submit a performance report to the Ministry every six (6) months based on the level it has acquired."
+verified: false
+verified_by: null
+valid_from: null
+review_due: "2027-06-23"

@@ -1,0 +1,16 @@
+id: et.startup.documents
+country: et
+topic: startup
+title:
+  en: "What the application must contain"
+body:
+  en: "The directive lists: how your work is innovative, uses technology, can grow and changes its market; the number of members and each person's ID number; a proposal for your stage; a short presentation; what makes your product unique; the founder's background with funding and support received; evidence of your stage; and a sworn statement."
+sources:
+  - url: "https://justice.gov.et/wp-content/uploads/2026/11/1154_Startup_and_Startup_Ecosystem_Builder_Designation_Issuance.pdf"
+    title: "Startup and Startup Ecosystem Builder Designation Issuance Directive No. 1154/2026, Article 7(6)"
+    retrieved_at: "2026-12-23"
+    excerpt: "the startup must fulfil the information listed below to apply: a) An explanation demonstrating that it implements innovation, is technological or technology-supported, scalable, and alters the market structure; b) Number of members, and the unique identification number of the founder and members; c) A startup idea proposal centered on its stage; d) A brief summarized presentation; e) A list of evidence making the startup's product or service unique; f) The background and track record of the startup founder in relation to the idea, including the funding raised and other forms of support secured; g) Evidence showing its current stage; h) Completion of a sworn oath/affidavit."
+verified: false
+verified_by: null
+valid_from: null
+review_due: "2027-06-23"

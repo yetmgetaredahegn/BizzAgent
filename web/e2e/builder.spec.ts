@@ -48,9 +48,18 @@ test("from an idea to a verdict, a designation pack and a co-founder", async ({ 
   await page.getByRole("button", { name: "Check my answers" }).click();
   await expect(page.getByText("Likely eligible")).toBeVisible();
   await expectSound(page);
+  await expect(page.getByText("At most 0 of 100 points")).toBeVisible();
+  await expect(page.getByText("You logged 2 interviews here, and 2 said")).toBeVisible();
+  await page.getByLabel("A real problem").fill("Bank clerks and teachers skip lunch");
+  await page.getByLabel("Something people can test").fill("A menu on Telegram");
+  await page.getByRole("button", { name: "Add it up" }).click();
+  await expect(page.getByText("At most 45 of 100 points")).toBeVisible();
+  await expect(page.getByText("You need 70")).toBeVisible();
+  await expectSound(page);
   const pack = await readDownload(page, () => page.getByRole("link", { name: "Download the pack" }).click());
   expect(pack).toContain("Lunch for office workers");
   expect(pack).toContain("Article 7(2)");
+  expect(pack).toContain("at most 45 of 100 points");
 
   await page.goto(`/w/${ws}/team`);
   await page.getByRole("button", { name: "Create a code" }).click();

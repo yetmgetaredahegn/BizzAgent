@@ -7,12 +7,12 @@
  * Components use these utilities and never raw hex values.
  */
 @theme inline {
-  --font-sans: var(--font-atkinson), var(--font-noto-ethiopic), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-familjen), var(--font-noto-serif-ethiopic), ui-sans-serif, system-ui,
+  --font-sans: "Atkinson Hyperlegible Next Variable", "Noto Sans Ethiopic Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Familjen Grotesk Variable", "Noto Serif Ethiopic Variable", ui-sans-serif, system-ui,
     sans-serif;
-  --font-mono: var(--font-atkinson-mono), ui-monospace, SFMono-Regular, monospace;
-  --font-ethiopic: var(--font-noto-ethiopic), var(--font-atkinson), sans-serif;
-  --font-ethiopic-display: var(--font-noto-serif-ethiopic), serif;
+  --font-mono: "Atkinson Hyperlegible Mono Variable", ui-monospace, SFMono-Regular, monospace;
+  --font-ethiopic: "Noto Sans Ethiopic Variable", "Atkinson Hyperlegible Next Variable", sans-serif;
+  --font-ethiopic-display: "Noto Serif Ethiopic Variable", serif;
 
   --color-paper: var(--paper);
   --color-surface: var(--surface);

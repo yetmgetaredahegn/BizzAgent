@@ -4,6 +4,7 @@ import sqlite3
 from pathlib import Path
 
 import pytest
+from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
 from fastapi.testclient import TestClient
@@ -12,7 +13,7 @@ from sqlalchemy import create_engine, inspect, text
 from bizzagent.config import settings
 from bizzagent.db import models as m
 from bizzagent.db.backup import backup
-from bizzagent.db.migrate import upgrade
+from bizzagent.db.migrate import config, upgrade
 from bizzagent.db.session import get_engine, reset_engine
 from bizzagent.main import app
 from conftest import PASSWORD
@@ -26,21 +27,38 @@ def test_the_migrations_build_exactly_the_models() -> None:
 
 
 def test_a_database_from_before_migrations_keeps_its_data() -> None:
-    newer = {"model_credentials", "interview_guides", "leads", "password_resets"}
-    newer |= {"connector_tokens"}
+    newer = ("model_credentials", "interview_guides", "leads")
     engine = create_engine(settings.database_url)
-    old = [t for t in m.Base.metadata.sorted_tables if t.name not in newer]
-    m.Base.metadata.create_all(engine, tables=old)
     with engine.begin() as connection:
-        connection.execute(m.User.__table__.insert().values(  # type: ignore[attr-defined]
-            id="u1", email="kidus@example.com", password_hash="x", name="Kidus", language="en"
-        ))  # fmt: skip
+        # The first version, as it was before versions were recorded and three tables were added.
+        command.upgrade(config(connection), "0001")
+        for table in (*newer, "alembic_version"):
+            connection.execute(text(f"DROP TABLE {table}"))
+        connection.execute(
+            text(
+                "INSERT INTO users (id, email, password_hash, name, language, created_at) "
+                "VALUES ('u1', 'kidus@example.com', 'x', 'Kidus', 'en', '2026-12-01 00:00:00')"
+            )
+        )
+        connection.execute(
+            text(
+                "INSERT INTO workspaces (id, name, type, idea, max_rounds, designation_answers,"
+                " equity, created_at)"
+                " VALUES ('w1', 'Kuri', 'team', 'Lunch', 2, '{}', '{}', '2026-12-01 00:00:00')"
+            )
+        )
+        connection.execute(
+            text("INSERT INTO memberships (workspace_id, user_id, role) VALUES ('w1','u1','owner')")
+        )
     engine.dispose()
     reset_engine()
     with get_engine().connect() as connection:
         assert connection.execute(text("SELECT name FROM users")).scalar() == "Kidus"
+        # Changing the workspaces table must not take its members with it.
+        assert connection.execute(text("SELECT role FROM memberships")).scalar() == "owner"
+        assert connection.execute(text("SELECT readiness FROM workspaces")).scalar() == "{}"
         assert connection.execute(text("PRAGMA foreign_keys")).scalar() == 1
-    assert newer <= set(inspect(get_engine()).get_table_names())
+    assert set(newer) <= set(inspect(get_engine()).get_table_names())
 
 
 def test_upgrading_twice_changes_nothing() -> None:

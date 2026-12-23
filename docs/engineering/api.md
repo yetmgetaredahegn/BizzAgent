@@ -338,6 +338,7 @@ writes from an origin that is not configured are refused with `origin_refused`.
 | GET | `/workspaces/{ws}/setup` | → `SetupView` |
 | PUT | `/workspaces/{ws}/equity` | `EquityPlan` → `SetupView` |
 | PUT | `/workspaces/{ws}/designation/answers` | The builder's own answers → `SetupView` |
+| PUT | `/workspaces/{ws}/designation/readiness` | `{problem?, solution?, team?, prototype?, market?, pivot?, funding?}`: the evidence for each criterion, up to 500 characters → `SetupView` |
 | GET | `/workspaces/{ws}/designation/pack` | A Markdown file to attach or copy |
 | POST | `/workspaces/{ws}/milestones` | `{kind, date}`: user-reported; never submitted by BizzAgent (409 `milestone_order`) |
 | GET | `/workspaces/{ws}/activity` | The workspace's log |

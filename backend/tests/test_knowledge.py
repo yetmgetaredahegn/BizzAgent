@@ -1,4 +1,5 @@
 import ast
+import re
 from datetime import date
 from pathlib import Path
 
@@ -7,6 +8,7 @@ import pytest
 import bizzagent
 from bizzagent.knowledge import load_pack, problems
 from bizzagent.knowledge.pack import Entry
+from bizzagent.rules.readiness import CRITERIA, readiness
 
 PURE = ("calc", "rules", "knowledge")
 FORBIDDEN = ("langchain", "langgraph", "openai", "anthropic", "httpx", "sqlalchemy", "fastapi")
@@ -28,7 +30,24 @@ def test_rule_numbers_match_the_quoted_text() -> None:
     words = {25: "Twenty Five", 5: "Five", 30: "Thirty", 2: "Two"}
     for entry in pack.values():
         for value in entry.params.values():
-            assert words[int(value)] in " ".join(s.excerpt for s in entry.sources), entry.id
+            text = " ".join(s.excerpt for s in entry.sources)
+            digits = re.search(rf"\b{int(value)} ?%", text)
+            assert words.get(int(value), "-").lower() in text.lower() or digits, entry.id
+
+
+def test_stage_points_add_up_to_a_hundred() -> None:
+    params = load_pack()["et.startup.early_stage"].params
+    assert set(params) == {*CRITERIA, "pass_mark"}
+    assert sum(params[c] for c in CRITERIA) == 100
+
+
+def test_readiness_is_the_most_the_evidence_could_earn() -> None:
+    points = load_pack()["et.startup.early_stage"].params
+    nothing = readiness({"problem": "  "}, points)
+    assert (nothing.at_most, nothing.enough, nothing.missing[0]) == (0, False, "problem")
+    most = {c: "x" for c in CRITERIA if c != "problem"}
+    assert (readiness(most, points).at_most, readiness(most, points).enough) == (70, True)
+    assert not readiness({**most, "pivot": ""}, points).enough
 
 
 def test_nothing_is_verified_without_a_named_reviewer() -> None:

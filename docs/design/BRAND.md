@@ -165,7 +165,8 @@ four status colours on an 8 % tint of themselves.
 | Figures | **Atkinson Hyperlegible Mono** | Tabular numerals for money, receipt tape and tables |
 | Ge'ez | **Noto Sans Ethiopic** (UI) · **Noto Serif Ethiopic** (Amharic display headings) | Large x-height; `:lang(am)` line height 1.7 |
 
-All five faces are confirmed available in `next/font/google`.
+All five faces are open source (SIL OFL) and ship with the web app as `@fontsource-variable/*`
+packages, so a build does not depend on a font server.
 
 - **Scale:** 12 / 14 / 16 / 18 / 22 / 28 / 36 / 48. At most 3 sizes per screen. Body text is at
   least 16 px on mobile.
