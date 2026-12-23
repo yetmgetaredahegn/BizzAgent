@@ -225,6 +225,19 @@ customers is where I get stuck.*
   missing, and after `go` point to the first customer.
 - Not built yet: finding people for the builder.
 
+### B13. Use it from my own agent (K, D)
+
+*As a builder who already works with an AI agent, I ask it about my business, so I need no second
+subscription and no API key.*
+
+- Settings → AI creates a connection for one workspace. The token is shown once, lasts 90 days, and
+  ends when the builder disconnects it, changes their password or leaves the workspace.
+- The agent can read the next steps, the business file, the cited local rules and the customer list,
+  and use the calculators. If allowed, it can add people to contact.
+- It cannot record interviews or sent messages, or change pass marks: the verdict rests on them, so
+  only a person enters them. Private savings are never returned.
+- Not built yet: sign-in through a browser window (OAuth), which some apps require.
+
 ## 5. What the agent never does
 
 - Sign anything, including a co-founder agreement.

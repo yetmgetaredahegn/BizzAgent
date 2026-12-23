@@ -151,8 +151,9 @@ Honesty invariants also have named tests; see [testing §3](../engineering/testi
 | FR-RDY-002 | C4 | `backend/tests/passport/test_readiness.py` | planned |
 | FR-IMP-001 | C6 | `backend/tests/imports/test_statements.py` | planned |
 | FR-IMP-002 | C6 | `backend/tests/imports/test_statements.py` | planned |
-| FR-MCP-001 | C6 | `backend/tests/connector/test_mcp.py` | planned |
-| FR-MCP-002 | C6 | `backend/tests/connector/test_mcp.py` | planned |
+| FR-MCP-001 | V5 | `backend/tests/test_connector.py` | partly: no `opportunities_search` or `passport_share` |
+| FR-MCP-002 | V5 | `backend/tests/test_connector.py` | partly: calls are not metered; connecting, removing and adding are logged, reads only as "last used" |
+| FR-MCP-003 | V5 | `backend/tests/test_connector.py` | done |
 | FR-ORG-001 | C1 | `backend/tests/tenancy/test_orgs.py` | planned |
 | FR-CALL-001 | C1 | `backend/tests/rules/test_call_config.py` | planned |
 | FR-CALL-002 | C1 | `backend/tests/rules/test_call_config.py` | planned |

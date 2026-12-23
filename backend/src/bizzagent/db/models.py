@@ -58,6 +58,21 @@ class PasswordReset(Base):
     expires_at: Mapped[datetime]
 
 
+class ConnectorToken(Base):
+    """Lets the user's own AI agent into one workspace. Not a session: it opens /mcp only."""
+
+    __tablename__ = "connector_tokens"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    workspace_id: Mapped[str] = _ws()
+    name: Mapped[str] = mapped_column(String(60))
+    can_write: Mapped[bool] = mapped_column(Boolean)
+    created_at: Mapped[datetime] = mapped_column(default=now)
+    expires_at: Mapped[datetime]
+    last_used_at: Mapped[datetime | None]
+
+
 class PersonalNumbers(Base):
     """Private to the user. Never joined to a workspace query."""
 

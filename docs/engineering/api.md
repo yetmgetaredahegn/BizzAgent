@@ -303,10 +303,7 @@ type InboxItem = {
 |---|---|---|
 | GET 🌐 | `/health` | Liveness |
 | GET 🌐 | `/meta/languages` | Locales and their review status |
-| GET | `/me/connectors` | List connector tokens |
-| POST | `/me/connectors` | `{workspace_id, scopes}` → `{token}` (shown once) |
-| DELETE | `/me/connectors/{id}` | Revoke |
-| — | `/mcp` | The MCP server (streamable HTTP); see `connector.md` in C6 |
+| — | `/me/connectors`, `/mcp` | Built: see §16 |
 
 ## 16. Builder slice
 
@@ -323,6 +320,8 @@ writes from an origin that is not configured are refused with `origin_refused`.
 | POST | `/me/password` | `{current, password}` → the same (401 `bad_credentials`) |
 | POST | `/auth/logout` | → 204; the session ends on the server |
 | GET / PATCH | `/me` | Profile and workspaces / `{language}` |
+| GET / POST / DELETE | `/me/connectors[/{id}]` | List / `{workspace, name, canWrite?}` → `{…, token}` (shown once; 409 `too_many_connectors`) / disconnect |
+| POST | `/mcp` | The MCP server (streamable HTTP, stateless), with `Authorization: Bearer <connector token>`. A session cookie does not open it, and a connector token opens nothing else |
 | GET / PUT | `/me/runway` | The caller's private numbers and runway / `{savings, monthlySpend}` |
 | GET | `/me/export` | Everything the user can see, as JSON |
 | POST | `/me/delete` | `{password}` → 204. A co-founder inherits shared workspaces |

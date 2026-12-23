@@ -127,6 +127,16 @@ export interface Lead {
   followUpDue: boolean;
 }
 
+/** The user's own agent, let into one workspace through /mcp. */
+export interface Connector {
+  id: string;
+  workspace: string;
+  name: string;
+  canWrite: boolean;
+  expiresAt: string;
+  lastUsedAt: string | null;
+}
+
 export interface CustomerBoard {
   leads: Lead[];
   /** Learn until the interviews say go, then sell. */
@@ -165,6 +175,10 @@ export const live = {
   removeLead: (ws: string, id: string) => change<CustomerBoard>("DELETE", lead(ws, id)),
   draftMessage: (ws: string, id: string, language: Lang) => ask<{ message: string }>(lead(ws, id, "/draft"), { language }),
   markSent: (ws: string, id: string, message: string) => change<CustomerBoard>("POST", lead(ws, id, "/sent"), { message }),
+  listConnectors: () => request<Connector[]>("GET", "/me/connectors"),
+  /** The token is only ever in this answer. */
+  addConnector: (input: { workspace: string; name: string; canWrite: boolean }) => change<Connector & { token: string }>("POST", "/me/connectors", input),
+  removeConnector: (id: string) => change<void>("DELETE", `/me/connectors/${encodeURIComponent(id)}`),
   signUp: (input: SignUpInput) => change<void>("POST", "/auth/signup", input),
   signIn: (email: string, password: string) => change<void>("POST", "/auth/login", { email, password }),
   /** `mail` is false when this server cannot send mail. It never says whether the account exists. */

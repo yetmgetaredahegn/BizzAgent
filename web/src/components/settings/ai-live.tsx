@@ -13,6 +13,8 @@ import { Button } from "@/components/ui/button";
 import { useI18n, type MessageId } from "@/i18n";
 import type { Lang } from "@/lib/types";
 
+import { AgentPanel } from "./agent-panel";
+
 function Connected({ ws, ai }: { ws: string; ai: LiveAi }) {
   const { t } = useI18n();
   const [failed, setFailed] = useState<MessageId | null>(null);
@@ -215,6 +217,7 @@ export function AiLive() {
         </label>
       )}
       {ws && <AiPanel key={ws} ws={ws} />}
+      {ws && <AgentPanel key={`agent:${ws}`} ws={ws} canWrite={workspaces.find((w) => w.id === ws)?.role !== "viewer"} />}
     </div>
   );
 }
