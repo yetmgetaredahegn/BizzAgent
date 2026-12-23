@@ -7,17 +7,19 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from bizzagent import calc
+from bizzagent import calc, mail
+from bizzagent.config import settings
 from bizzagent.db import models as m
 from bizzagent.db.session import read_session, write_session
 from bizzagent.errors import DomainError, not_found
-from bizzagent.security.limits import login_attempts
+from bizzagent.security.limits import login_attempts, reset_requests
 from bizzagent.security.passwords import hash_password, verify_password
 from bizzagent.security.tokens import new_token, token_hash
 from bizzagent.services.scope import record, scope_for
 
 SESSION_DAYS = 30
 INVITE_DAYS = 7
+RESET_MINUTES = 60
 
 
 def _open_session(session: Session, user_id: str) -> str:
@@ -69,6 +71,75 @@ def sign_in(email: str, password: str) -> str:
     login_attempts.clear(key)
     with write_session() as session:
         return _open_session(session, user.id)
+
+
+def reset_link(email: str) -> tuple[str, str] | None:
+    """A new one-time password link and the person's language, or None without an account.
+
+    The code travels after "#", so it never reaches a server log.
+    """
+    code = new_token()
+    with write_session() as session:
+        user = session.scalar(select(m.User).where(m.User.email == email.lower()))
+        if user is None:
+            return None
+        session.merge(
+            m.PasswordReset(
+                user_id=user.id,
+                token_hash=token_hash(code),
+                expires_at=m.now() + timedelta(minutes=RESET_MINUTES),
+            )
+        )
+        return f"{settings.origins[0]}/reset#{code}", user.language
+
+
+def forgot_password(email: str) -> None:
+    """Mail a link if the address has an account. The caller never learns whether it does."""
+    if not reset_requests.allow(email.lower()):
+        return
+    found = reset_link(email)
+    if found:
+        link, language = found
+        mail.send(email, "reset", language, link=link, minutes=RESET_MINUTES)
+
+
+def _replace_password(session: Session, user: m.User, hashed: str) -> str:
+    """Set the password, end every session and unused link, and sign this browser in."""
+    user.password_hash = hashed
+    session.execute(delete(m.AuthSession).where(m.AuthSession.user_id == user.id))
+    session.execute(delete(m.PasswordReset).where(m.PasswordReset.user_id == user.id))
+    login_attempts.clear(user.email)
+    return _open_session(session, user.id)
+
+
+def reset_password(code: str, password: str) -> str:
+    hashed = hash_password(password)
+    with write_session() as session:
+        found = session.scalar(
+            select(m.PasswordReset).where(m.PasswordReset.token_hash == token_hash(code))
+        )
+        user = session.get(m.User, found.user_id) if found else None
+        if found is None or user is None or found.expires_at < m.now():
+            raise DomainError("reset_invalid", 404)
+        return _replace_password(session, user, hashed)
+
+
+def change_password(user_id: str, current: str, password: str) -> str:
+    if not login_attempts.allow(f"password:{user_id}"):
+        raise DomainError("rate_limited", 429)
+    with read_session() as session:
+        user = session.get(m.User, user_id)
+    if user is None:
+        raise not_found()
+    if not verify_password(user.password_hash, current):
+        raise DomainError("bad_credentials", 401)
+    login_attempts.clear(f"password:{user_id}")
+    hashed = hash_password(password)
+    with write_session() as session:
+        user = session.get(m.User, user_id)
+        if user is None:
+            raise not_found()
+        return _replace_password(session, user, hashed)
 
 
 def sign_out(token: str) -> None:

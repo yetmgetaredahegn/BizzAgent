@@ -26,7 +26,7 @@ def test_the_migrations_build_exactly_the_models() -> None:
 
 
 def test_a_database_from_before_migrations_keeps_its_data() -> None:
-    newer = {"model_credentials", "interview_guides", "leads"}
+    newer = {"model_credentials", "interview_guides", "leads", "password_resets"}
     engine = create_engine(settings.database_url)
     old = [t for t in m.Base.metadata.sorted_tables if t.name not in newer]
     m.Base.metadata.create_all(engine, tables=old)

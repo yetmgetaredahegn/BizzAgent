@@ -9,6 +9,7 @@ import { Button, buttonClass } from "@/components/ui/button";
 import { useI18n, type MessageId } from "@/i18n";
 
 import { accountError, ErrorLine, Field } from "./parts";
+import { PasswordPanel } from "./password-panel";
 
 export function AccountSection() {
   const { t } = useI18n();
@@ -25,13 +26,15 @@ export function AccountSection() {
       await live.deleteAccount(password);
       router.replace("/");
     } catch (error) {
-      setFailed(accountError(error));
+      const id = accountError(error);
+      setFailed(id === "acc.err.bad_credentials" ? "acc.err.wrong_password" : id);
       setBusy(false);
     }
   }
 
   return (
     <div className="flex max-w-2xl flex-col gap-5">
+      <PasswordPanel />
       <Panel title={t("acc.data.title")}>
         <p className="mb-3 text-sm text-muted">{t("acc.data.d")}</p>
         <a href={live.exportUrl} download="bizzagent-export.json" className={buttonClass("secondary", "sm")}>

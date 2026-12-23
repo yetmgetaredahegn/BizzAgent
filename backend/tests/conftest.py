@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from bizzagent.config import settings
 from bizzagent.db.session import reset_engine
 from bizzagent.main import app
-from bizzagent.security.limits import login_attempts, model_calls
+from bizzagent.security.limits import login_attempts, model_calls, reset_requests
 
 
 @pytest.fixture(autouse=True)
@@ -18,6 +18,7 @@ def fresh_database(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[
     reset_engine()
     login_attempts.clear()
     model_calls.clear()
+    reset_requests.clear()
     yield
     reset_engine()
 

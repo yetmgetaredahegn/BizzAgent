@@ -39,7 +39,8 @@ docker compose up -d --build
   certificate, because Caddy signs its own there.
 - `scripts/smoke_deploy.sh` starts everything under a throwaway name, checks sign-up, restarts and
   backups, then removes it. CI runs it on every pull request.
-- Not built yet: password reset by email and email verification.
+- To let people reset a password themselves, add the mail settings from `.env.example`.
+- Not built yet: checking that a new account's email address belongs to the person.
 
 ### Backups
 
@@ -62,6 +63,18 @@ docker compose run --rm --no-deps -T backend sh -c \
   'rm -f /data/bizzagent.db-wal /data/bizzagent.db-shm && cat > /data/bizzagent.db' < bizzagent-2026-12-23.db
 docker compose up -d backend
 ```
+
+## Forgotten passwords
+
+With mail set up, "Forgot your password?" sends a link that works once, for 60 minutes. Without it,
+the page tells people to ask you. First make sure you are talking to the owner of the account, for
+example by calling a number you already know. An email or chat message alone is not proof. Then:
+
+```bash
+docker compose exec backend .venv/bin/python -m bizzagent.services.reset_link person@example.com
+```
+
+Send them the link privately: whoever opens it first gets the account. Using it signs out every device.
 
 ## Changing the database
 

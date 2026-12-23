@@ -39,6 +39,9 @@ export function LoginForm() {
         <Button type="submit" size="lg" disabled={busy} className="w-full tablet:w-fit">
           {t("acc.login.go")}
         </Button>
+        <Link href="/forgot" className="w-fit text-sm font-semibold text-stamp hover:underline">
+          {t("acc.forgot.link")}
+        </Link>
         <Link href="/signup" className="w-fit text-sm font-semibold text-stamp hover:underline">
           {t("acc.noAccount")}
         </Link>

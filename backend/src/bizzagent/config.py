@@ -24,6 +24,18 @@ class Settings(BaseSettings):
     #: for example Ollama on the same machine. Never turn it on for a shared service.
     allow_private_endpoints: bool = False
 
+    #: Outgoing mail, used only for password links. Without a host, people are told to ask
+    #: whoever runs the service (docs/ops/RUNBOOK.md, "Forgotten passwords").
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: SecretStr | None = None
+    mail_from: str = ""
+
+    @property
+    def can_send_mail(self) -> bool:
+        return bool(self.smtp_host and self.mail_from)
+
     @property
     def secure_cookies(self) -> bool:
         """Cookies travel over HTTPS only, except on a developer's own machine."""

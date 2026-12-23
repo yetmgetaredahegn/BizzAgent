@@ -2,7 +2,7 @@
 
 from typing import Any, Literal
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, BackgroundTasks, Response
 from pydantic import EmailStr, Field
 
 from bizzagent.config import settings
@@ -28,6 +28,20 @@ class SignUp(Body):
 class SignIn(Body):
     email: EmailStr
     password: str = Field(max_length=200)
+
+
+class Email(Body):
+    email: EmailStr
+
+
+class Reset(Body):
+    code: str = Field(min_length=20, max_length=100)
+    password: str = Field(min_length=10, max_length=200)
+
+
+class PasswordChange(Body):
+    current: str = Field(max_length=200)
+    password: str = Field(min_length=10, max_length=200)
 
 
 class Language(Body):
@@ -86,6 +100,26 @@ def sign_out(token: Token, response: Response) -> None:
     if token:
         accounts.sign_out(token)
     response.delete_cookie(COOKIE, path="/")
+
+
+@router.post("/auth/forgot")
+def forgot(body: Email, background: BackgroundTasks) -> dict[str, bool]:
+    """The same answer, at the same speed, whether or not the address has an account."""
+    if settings.can_send_mail:
+        background.add_task(accounts.forgot_password, body.email)
+    return {"mail": settings.can_send_mail}
+
+
+@router.post("/auth/reset")
+def reset(body: Reset, response: Response) -> dict[str, bool]:
+    _set_cookie(response, accounts.reset_password(body.code, body.password))
+    return {"ok": True}
+
+
+@router.post("/me/password")
+def change_password(body: PasswordChange, user: UserId, response: Response) -> dict[str, bool]:
+    _set_cookie(response, accounts.change_password(user, body.current, body.password))
+    return {"ok": True}
 
 
 @router.get("/me")
