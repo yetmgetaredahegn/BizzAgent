@@ -67,7 +67,7 @@ def complete[T: Output](config: ModelConfig, system: str, user: str, schema: typ
 def list_models(config: ModelConfig) -> list[str]:
     if config.provider == "anthropic":
         return _claude_models(config)
-    body = _request(config, "GET", "/models", bad_request_means="key_rejected")
+    body = _request(config, "GET", "/models")
     rows = body.get("data") if isinstance(body, dict) else None
     ids = [str(r["id"]) for r in rows or [] if isinstance(r, dict) and r.get("id")]
     return sorted({i.removeprefix("models/") for i in ids})
@@ -127,13 +127,21 @@ def _transport() -> httpx.BaseTransport:
     return PinnedTransport()
 
 
+def _is_about_the_key(response: httpx.Response) -> bool:
+    """Gemini answers 400, not 401, to a bad key and says so in the text."""
+    start = b""
+    for chunk in response.iter_bytes():
+        start += chunk
+        if len(start) > 4096:
+            break
+    return b"api key" in start[:4096].lower()
+
+
 def _request(
     config: ModelConfig,
     method: str,
     path: str,
     body: dict[str, Any] | None = None,
-    *,
-    bad_request_means: str | None = None,
 ) -> Any:
     base = config.base_url if config.provider == "compatible" else BASE_URLS[config.provider]
     if not base:
@@ -150,8 +158,8 @@ def _request(
                 headers={"Authorization": f"Bearer {config.api_key}"},
             ) as response,
         ):
-            if response.status_code == 400 and bad_request_means:
-                raise DomainError(bad_request_means, 409)
+            if response.status_code == 400 and _is_about_the_key(response):
+                raise DomainError("key_rejected", 409)
             if response.status_code != 200:
                 raise _failure(response.status_code)
             data = b""

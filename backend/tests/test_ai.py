@@ -202,6 +202,13 @@ def test_a_model_that_refuses_schemas_gets_one_plain_try(fake: FakeModel) -> Non
     assert ["response_format" in r for r in fake.requests] == [True, False]
 
 
+def test_a_bad_key_reported_as_a_bad_request_is_recognised(fake: FakeModel) -> None:
+    fake.refuse_key_like_gemini = True
+    config = llm.ModelConfig("compatible", "tiny", GOOD_KEY, fake.url)
+    with pytest.raises(DomainError, match="key_rejected"):
+        llm.complete(config, "s", "u", Answer)
+
+
 def test_claude_goes_through_the_sdk(fake: FakeModel, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setitem(llm.BASE_URLS, "anthropic", fake.root)
     config = llm.ModelConfig("anthropic", "claude-opus-5-6", GOOD_KEY)

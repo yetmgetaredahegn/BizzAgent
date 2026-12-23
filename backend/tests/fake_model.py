@@ -14,6 +14,7 @@ class FakeModel:
         self.replies: list[Any] = []
         self.requests: list[dict[str, Any]] = []
         self.refuse_schema = False
+        self.refuse_key_like_gemini = False
         self.stop_reason = "end_turn"
         fake = self
 
@@ -46,6 +47,9 @@ class FakeModel:
                 if not self.authorised():
                     return
                 fake.requests.append(body)
+                if fake.refuse_key_like_gemini:
+                    self.send(400, [{"error": {"message": "Please pass a valid API key"}}])
+                    return
                 if fake.refuse_schema and "response_format" in body:
                     self.send(400, {"error": {"message": "no schema support"}})
                     return

@@ -57,6 +57,11 @@ def public_address(url: str) -> str | None:
 class PinnedTransport(httpx.HTTPTransport):
     """Connects to a checked IP while keeping the name for TLS and the Host header."""
 
+    def __init__(self) -> None:
+        # The pool knows a connection only by its IP. Reusing one for another name on the same IP
+        # would skip that name's certificate check, so every request opens its own.
+        super().__init__(limits=httpx.Limits(max_keepalive_connections=0))
+
     def handle_request(self, request: httpx.Request) -> httpx.Response:
         address = public_address(str(request.url))
         if address is not None:
