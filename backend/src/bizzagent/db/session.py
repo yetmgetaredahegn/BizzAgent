@@ -14,7 +14,7 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
 from bizzagent.config import settings
-from bizzagent.db.models import Base
+from bizzagent.db.migrate import upgrade
 
 _engine: Engine | None = None
 
@@ -45,7 +45,7 @@ def get_engine() -> Engine:
         _engine = create_engine(url)
         if url.get_backend_name() == "sqlite":
             _configure_sqlite(_engine)
-        Base.metadata.create_all(_engine)
+        upgrade(_engine)
     return _engine
 
 
