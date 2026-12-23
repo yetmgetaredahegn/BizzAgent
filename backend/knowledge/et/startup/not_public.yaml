@@ -1,0 +1,20 @@
+id: et.startup.not_public
+country: et
+topic: startup
+title:
+  en: "Not a public company"
+body:
+  en: "The business is not a public company, meaning a share company whose shares trade on an exchange or over the counter."
+sources:
+  - url: "https://justice.gov.et/en/?jet_download=65740b7974a8996ae040f207888439c0b35d36a2"
+    title: "Startup Proclamation No. 1396/2025, Federal Negarit Gazette No. 65, Article 7(2)(c)"
+    retrieved_at: "2026-12-23"
+    excerpt: "Not be a Public Company."
+  - url: "https://justice.gov.et/en/?jet_download=65740b7974a8996ae040f207888439c0b35d36a2"
+    title: "Startup Proclamation No. 1396/2025, Federal Negarit Gazette No. 65, Article 2(15)"
+    retrieved_at: "2026-12-23"
+    excerpt: "“Public Company” means a share company, whether listed on a securities exchange or not, whose shares of stock are traded on a securities exchange or over-the-counter markets;"
+verified: false
+verified_by: null
+valid_from: "2025-09-02"
+review_due: "2027-06-23"

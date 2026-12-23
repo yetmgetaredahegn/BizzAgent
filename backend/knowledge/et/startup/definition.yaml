@@ -1,0 +1,16 @@
+id: et.startup.definition
+country: et
+topic: startup
+title:
+  en: "It fits the definition of a startup"
+body:
+  en: "You have little or no business history, and you create value by introducing a product, service or process that is innovative, technology-enabled and scalable, and that can change a market."
+sources:
+  - url: "https://justice.gov.et/en/?jet_download=65740b7974a8996ae040f207888439c0b35d36a2"
+    title: "Startup Proclamation No. 1396/2025, Federal Negarit Gazette No. 65, Article 2(1)"
+    retrieved_at: "2026-12-23"
+    excerpt: "“Startup” means a person or a group, with no or limited business history who is engaged in creating economic value through the introduction, creation, transplantation, or reverse engineering of a product, service, or process that implements innovation, technology, or technology enabled scalable, and market-changing;"
+verified: false
+verified_by: null
+valid_from: "2025-09-02"
+review_due: "2027-06-23"

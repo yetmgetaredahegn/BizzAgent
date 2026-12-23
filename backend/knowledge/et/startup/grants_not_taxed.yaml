@@ -1,0 +1,16 @@
+id: et.startup.grants_not_taxed
+country: et
+topic: startup
+title:
+  en: "Grants to a designated startup"
+body:
+  en: "A grant, gift or donation to a designated startup is not taxed as income when it cannot turn into equity or debt."
+sources:
+  - url: "https://justice.gov.et/en/?jet_download=65740b7974a8996ae040f207888439c0b35d36a2"
+    title: "Startup Proclamation No. 1396/2025, Federal Negarit Gazette No. 65, Article 30(3)"
+    retrieved_at: "2026-12-23"
+    excerpt: "Any form of grant, incentive, gift, donation, or similar type of contribution to a Designated Startup with no possibility of equity or conversion to debt shall be considered, for the purpose of the Income Tax Proclamation, as a non-income proceed and shall not be taxed."
+verified: false
+verified_by: null
+valid_from: "2025-09-02"
+review_due: "2027-06-23"

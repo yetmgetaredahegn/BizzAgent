@@ -1,0 +1,18 @@
+id: et.startup.founder_share
+country: et
+topic: startup
+title:
+  en: "Founders hold enough of the capital"
+body:
+  en: "The founder holds at least twenty five percent of the capital."
+sources:
+  - url: "https://justice.gov.et/en/?jet_download=65740b7974a8996ae040f207888439c0b35d36a2"
+    title: "Startup Proclamation No. 1396/2025, Federal Negarit Gazette No. 65, Article 7(2)(b)"
+    retrieved_at: "2026-12-23"
+    excerpt: "Have at least Twenty Five percent of its capital held by the founder; and"
+verified: false
+verified_by: null
+valid_from: "2025-09-02"
+review_due: "2027-06-23"
+params:
+  min_founder_pct: 25

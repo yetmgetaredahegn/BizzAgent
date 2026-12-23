@@ -1,0 +1,16 @@
+id: et.startup.unregistered
+country: et
+topic: startup
+title:
+  en: "You can apply before registering a business"
+body:
+  en: "A person who has not registered under the law can be designated as a startup if they meet the definition and the other conditions."
+sources:
+  - url: "https://justice.gov.et/en/?jet_download=65740b7974a8996ae040f207888439c0b35d36a2"
+    title: "Startup Proclamation No. 1396/2025, Federal Negarit Gazette No. 65, Article 7(2)"
+    retrieved_at: "2026-12-23"
+    excerpt: "An individual who is not registered under the law and meets the definition of a startup as set out in this Proclamation may be designated as a startup:"
+verified: false
+verified_by: null
+valid_from: "2025-09-02"
+review_due: "2027-06-23"

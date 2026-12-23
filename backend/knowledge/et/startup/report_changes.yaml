@@ -1,0 +1,16 @@
+id: et.startup.report_changes
+country: et
+topic: startup
+title:
+  en: "Tell the Ministry about changes"
+body:
+  en: "A designated startup must tell the Ministry about a change in its legal structure, make-up or business activity within ten working days."
+sources:
+  - url: "https://justice.gov.et/en/?jet_download=65740b7974a8996ae040f207888439c0b35d36a2"
+    title: "Startup Proclamation No. 1396/2025, Federal Negarit Gazette No. 65, Article 12(1)(e)"
+    retrieved_at: "2026-12-23"
+    excerpt: "Inform the Ministry of any change in its corporate or legal structure, composition, or business activity within Ten working days to the Ministry;"
+verified: false
+verified_by: null
+valid_from: "2025-09-02"
+review_due: "2027-06-23"

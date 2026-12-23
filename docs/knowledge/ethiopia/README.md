@@ -2,9 +2,9 @@
 
 > **What this is:** the topics the Ethiopia pack must cover, and their status. **This page states no legal facts.** Facts live only in sourced entries.
 > **Who reads it:** content reviewers, product.
-> **Last reviewed:** 2026-12-11
+> **Last reviewed:** 2026-12-23
 
-Every row below is `TODO(source needed)` until an entry with an official source exists in
+Most rows below are `TODO(source needed)` until an entry with an official source exists in
 `backend/knowledge/et/`.
 
 | Topic | Entry ids (planned) | Status |
@@ -24,7 +24,8 @@ Every row below is `TODO(source needed)` until an entry with an official source 
 | Pre-registration activity and MVP launch: what individuals may do before registering; when registration is required; receiving payments as an individual | `et.launch.*` | TODO(source needed) |
 | Data protection basics for apps | `et.data_protection.*` | TODO(source needed) |
 | Public registry or TIN lookup APIs, if any exist | `et.registry_api.*` | TODO(source needed) (never assume one exists) |
-| Startup designation: eligibility, documents, decision window, incentives, validity | `et.startup.*` | TODO(source needed) |
+| Startup designation: definition, eligibility, response time, validity, changes to report, grants | `et.startup.*` (12 entries) | **Quoted** from the gazette copy on justice.gov.et (Proclamation 1396/2025, read 2026-12-23). `verified: false` until a content reviewer signs off. English only |
+| Startup designation directive (scoring, growth tracks, documents) | `et.startup.directive` | TODO(source needed): [The Reporter](https://www.thereporterethiopia.com/54146/) says it was signed in October 2026; the official text has not been read |
 | Online registration and licensing through the e-Trade portal | `et.registration.etrade.*` | TODO(source needed) |
 | Receiving payments: local gateways, cards, foreign-currency proceeds for service exporters | `et.payments.*` | TODO(source needed) |
 
@@ -41,7 +42,7 @@ pages.
 
 | Topic | Official source to find | Secondary leads (to locate it, not to cite) | Known disagreements |
 |---|---|---|---|
-| `et.startup.*` | Startup Proclamation No. 1396/2025 (Negarit Gazeta); MInT designation directive; [startupethiopia.et](https://startupethiopia.et/) | [Mondaq](https://www.mondaq.com/corporate-and-company-law/1728380/ethiopias-new-startup-proclamation-no-13962025), [GEN](https://www.genglobal.org/atlas/startup-proclamation), [Dablo](https://dablolawfirm.com/ethiopias-startup-law-a-new-framework-for-innovation-driven-businesses/), [Legal Service Ethiopia](https://www.legalserviceethiopia.com/legal-updates/the-ethiopian-startup-proclamation-no-1396-2025-a-guide-to-incentives-and-legal-framework) | The age limit and revenue cap differ between sources; the effective date; whether the directive is complete |
+| `et.startup.*` | Startup Proclamation No. 1396/2025 (Negarit Gazeta); MInT designation directive; [startupethiopia.et](https://startupethiopia.et/) | [Mondaq](https://www.mondaq.com/corporate-and-company-law/1728380/ethiopias-new-startup-proclamation-no-13962025), [GEN](https://www.genglobal.org/atlas/startup-proclamation), [Dablo](https://dablolawfirm.com/ethiopias-startup-law-a-new-framework-for-innovation-driven-businesses/), [Legal Service Ethiopia](https://www.legalserviceethiopia.com/legal-updates/the-ethiopian-startup-proclamation-no-1396-2025-a-guide-to-incentives-and-legal-framework) | Settled from the gazette: five years for a licensed organisation (Art. 7(3)), no revenue cap in the proclamation, in force on publication, 2 September 2025 (Art. 44). Still open: the directive's own requirements |
 | `et.registration.etrade.*` | The e-Trade portal (etrade.gov.et); Ministry of Trade and Regional Integration | [Mondaq 2026 guide](https://www.mondaq.com/shareholders/1763736/how-to-register-a-company-in-ethiopia-step-by-step-legal-guide-2026), [Deel](https://www.deel.com/blog/sole-proprietorship-ethiopia/) | Federal ministry vs regional bureaus for sole proprietors; which authority issues the TIN |
 | `et.tax.vat` | Ministry of Revenue; the VAT proclamation | [Deel](https://www.deel.com/blog/sole-proprietorship-ethiopia/) | The VAT registration threshold must be quoted from the proclamation |
 | `et.payments.*` | National Bank of Ethiopia directives; the gateway's own terms | [Shega on Chapa](https://shega.co/news/chapa-officially-launches-payment-gateway-service) | Fees and supported card networks change; quote the gateway's current terms only |
