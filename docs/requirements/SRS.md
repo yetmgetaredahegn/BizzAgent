@@ -354,6 +354,7 @@ See [slice-builder](../product/slice-builder.md).
 | FR-BLD-008 | Personal runway shall be computed from personal-space inputs and shown only to their owner. |
 | FR-BLD-009 | An interview answer read from notes by a model shall be offered only if it quotes words found in the notes, and shall be logged only by the user. |
 | FR-BLD-010 | The system shall never contact a possible customer. The user sends each message and records it; reminder days shall come from `rules.outreach`. |
+| FR-BLD-011 | Designation readiness shall be the most points the builder's written evidence could earn, with points and pass mark read from a cited pack entry. It shall never be presented as a score or a promise. |
 
 ### 3.33 Choose your AI — `FR-AI` [V2, V5]
 

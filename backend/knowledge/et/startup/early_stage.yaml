@@ -1,0 +1,53 @@
+id: et.startup.early_stage
+country: et
+topic: startup
+title:
+  en: "How an Early-Stage startup is scored"
+body:
+  en: "The committee gives up to 100 points for different kinds of evidence. The Ministry's portal says 70 is the pass mark. The committee decides how many points your evidence earns."
+sources:
+  - url: "https://startupethiopia.et/eligibility"
+    title: "StartupET, Eligibility: Early-Stage"
+    retrieved_at: "2026-12-23"
+    excerpt: "The National Designation Committee scores each application out of 100 points against the criteria below. An application passes when it reaches the pass mark for its stage or type. [...] 70 % Pass mark"
+  - url: "https://justice.gov.et/wp-content/uploads/2026/11/1154_Startup_and_Startup_Ecosystem_Builder_Designation_Issuance.pdf"
+    title: "Startup and Startup Ecosystem Builder Designation Issuance Directive No. 1154/2026, Article 21(1)(a)"
+    retrieved_at: "2026-12-23"
+    excerpt: "If it has a startup concept, has perceived a realistic problem or gap, and identified the problem or gap in accordance with Article (2), Sub-article (1) of the Proclamation, it shall be awarded 30% points."
+  - url: "https://justice.gov.et/wp-content/uploads/2026/11/1154_Startup_and_Startup_Ecosystem_Builder_Designation_Issuance.pdf"
+    title: "Startup and Startup Ecosystem Builder Designation Issuance Directive No. 1154/2026, Article 21(1)(b)"
+    retrieved_at: "2026-12-23"
+    excerpt: "If it has prepared a solution enabling it to solve the problem or gap mentioned in paragraph (a) of this Sub-article, it shall be awarded 10% points."
+  - url: "https://justice.gov.et/wp-content/uploads/2026/11/1154_Startup_and_Startup_Ecosystem_Builder_Designation_Issuance.pdf"
+    title: "Startup and Startup Ecosystem Builder Designation Issuance Directive No. 1154/2026, Article 21(1)(c)"
+    retrieved_at: "2026-12-23"
+    excerpt: "If it can submit a document showing the existence of an organized founder, it shall be awarded 10% points."
+  - url: "https://justice.gov.et/wp-content/uploads/2026/11/1154_Startup_and_Startup_Ecosystem_Builder_Designation_Issuance.pdf"
+    title: "Startup and Startup Ecosystem Builder Designation Issuance Directive No. 1154/2026, Article 21(1)(d)"
+    retrieved_at: "2026-12-23"
+    excerpt: "If it is able to provide a basic product or service sample to be tested in the market, it shall be awarded 15% points."
+  - url: "https://justice.gov.et/wp-content/uploads/2026/11/1154_Startup_and_Startup_Ecosystem_Builder_Designation_Issuance.pdf"
+    title: "Startup and Startup Ecosystem Builder Designation Issuance Directive No. 1154/2026, Article 21(1)(e)"
+    retrieved_at: "2026-12-23"
+    excerpt: "If it can devise a strategy to enter the market with a basic product or service and provide evidence of a first-round practical test for product-market fit (PMF), it shall be awarded 10% points."
+  - url: "https://justice.gov.et/wp-content/uploads/2026/11/1154_Startup_and_Startup_Ecosystem_Builder_Designation_Issuance.pdf"
+    title: "Startup and Startup Ecosystem Builder Designation Issuance Directive No. 1154/2026, Article 21(1)(f)"
+    retrieved_at: "2026-12-23"
+    excerpt: "If it can provide evidence showing a strategic pivot when a new way to generate revenue is needed based on market feedback, it shall be awarded 10% points."
+  - url: "https://justice.gov.et/wp-content/uploads/2026/11/1154_Startup_and_Startup_Ecosystem_Builder_Designation_Issuance.pdf"
+    title: "Startup and Startup Ecosystem Builder Designation Issuance Directive No. 1154/2026, Article 21(1)(g)"
+    retrieved_at: "2026-12-23"
+    excerpt: "If the startup founder can provide evidence stating they have secured funds from themselves, family, friends, an investor, or grant-issuing bodies to turn their basic product or service idea into reality and conduct market research, it shall be awarded 15% points."
+verified: false
+verified_by: null
+valid_from: null
+review_due: "2027-06-23"
+params:
+  pass_mark: 70
+  problem: 30
+  solution: 10
+  team: 10
+  prototype: 15
+  market: 10
+  pivot: 10
+  funding: 15

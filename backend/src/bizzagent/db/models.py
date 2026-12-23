@@ -94,6 +94,8 @@ class Workspace(Base):
     #: Facts the builder gave for the designation check: {criterion id: answer}.
     designation_answers: Mapped[dict[str, Any]] = mapped_column(default=dict)
     equity: Mapped[dict[str, Any]] = mapped_column(default=dict)
+    #: What the builder can show for each designation criterion: {criterion id: text}.
+    readiness: Mapped[dict[str, Any]] = mapped_column(default=dict, server_default="{}")
     created_at: Mapped[datetime] = mapped_column(default=now)
 
 

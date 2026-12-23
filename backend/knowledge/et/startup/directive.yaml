@@ -2,15 +2,23 @@ id: et.startup.directive
 country: et
 topic: startup
 title:
-  en: "A directive adds more requirements"
+  en: "A directive sets levels and points"
 body:
-  en: "The proclamation leaves the growth levels and further eligibility requirements to a directive. BizzAgent has not read the official text of that directive yet, so check it on the official portal before you apply."
+  en: "Directive No. 1154/2026 puts each startup on a level: Early-Stage, Post-Early-Stage, or Scalability and Exit. Each level has its own list of points. A startup applies online on the Ministry's platform."
 sources:
-  - url: "https://justice.gov.et/en/?jet_download=65740b7974a8996ae040f207888439c0b35d36a2"
-    title: "Startup Proclamation No. 1396/2025, Federal Negarit Gazette No. 65, Article 8(3)"
+  - url: "https://justice.gov.et/wp-content/uploads/2026/11/1154_Startup_and_Startup_Ecosystem_Builder_Designation_Issuance.pdf"
+    title: "Startup and Startup Ecosystem Builder Designation Issuance Directive No. 1154/2026, Article 20(1)"
     retrieved_at: "2026-12-23"
-    excerpt: "The level of development, eligibility requirements, and details that the certificate should contain will be determined by Directives."
+    excerpt: "the designation granted to a startup shall have the following levels: a) Early-Stage Startup b) Post-Early-Stage Startup c) Scalability and Exit Stage Startup"
+  - url: "https://justice.gov.et/wp-content/uploads/2026/11/1154_Startup_and_Startup_Ecosystem_Builder_Designation_Issuance.pdf"
+    title: "Startup and Startup Ecosystem Builder Designation Issuance Directive No. 1154/2026, Article 7(1)"
+    retrieved_at: "2026-12-23"
+    excerpt: "a startup or startup ecosystem builder seeking to obtain a designation must apply online on the platform prepared by the Ministry."
+  - url: "https://justice.gov.et/wp-content/uploads/2026/11/1154_Startup_and_Startup_Ecosystem_Builder_Designation_Issuance.pdf"
+    title: "Startup and Startup Ecosystem Builder Designation Issuance Directive No. 1154/2026, Article 1"
+    retrieved_at: "2026-12-23"
+    excerpt: "This Directive may be cited as the \"Startup and Startup Ecosystem Builder Designation Issuance Directive No. 1154/2026\"."
 verified: false
 verified_by: null
-valid_from: "2025-09-02"
+valid_from: null
 review_due: "2027-06-23"

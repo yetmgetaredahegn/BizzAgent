@@ -19,12 +19,21 @@ from bizzagent.rules import designation as dz
 from bizzagent.rules import journey as jr
 from bizzagent.rules import validation as val
 from bizzagent.rules.outreach import follow_up_on
+from bizzagent.rules.readiness import CRITERIA, readiness
 from bizzagent.services.scope import Scope, record, scope_for
 
 MAX_IDEA = 1000
 MILESTONES = ("registered", "designation_applied", "designation_decided")
-DESIGNATION_FACTS = ("voluntary", "unregistered", "directive", "response_time", "validity")
-AFTER_DESIGNATION_FACTS = ("report_changes", "grants_not_taxed")
+DESIGNATION_FACTS = (
+    "voluntary",
+    "unregistered",
+    "directive",
+    "documents",
+    "response_time",
+    "validity",
+    "appeal",
+)
+AFTER_DESIGNATION_FACTS = ("reports", "report_changes", "grants_not_taxed")
 
 # --- validation -------------------------------------------------------------
 
@@ -342,8 +351,34 @@ def _designation_passes(answers: dict[str, Any], today: date) -> dict[str, bool 
     }
 
 
+def _readiness_view(session: Session, ws: m.Workspace, today: date) -> dict[str, Any]:
+    entry = _entry("early_stage")
+    found = readiness(ws.readiness, entry.params)
+    rounds = _rounds(session, ws.id)
+    interviews = [e for _, evidence in rounds for e in evidence]
+    return {
+        "atMost": found.at_most,
+        "passMark": found.pass_mark,
+        "enough": found.enough,
+        "missing": found.missing,
+        "criteria": [
+            {"id": c, "points": int(entry.params[c]), "evidence": ws.readiness.get(c, "")}
+            for c in CRITERIA
+        ],
+        # What is already recorded here and could support the first and sixth criteria.
+        "recorded": {
+            "interviews": len(interviews),
+            "withProblem": sum(e.problem for e in interviews),
+            "rounds": sum(bool(evidence) for _, evidence in rounds),
+        },
+        "body": entry.body["en"],
+        "citation": _citation(entry, today),
+        "directive": str(entry.sources[1].url),
+    }
+
+
 def _designation_view(
-    ws: m.Workspace, milestones: list[m.MilestoneRow], today: date
+    session: Session, ws: m.Workspace, milestones: list[m.MilestoneRow], today: date
 ) -> dict[str, Any]:
     passes = _designation_passes(ws.designation_answers, today)
     check = dz.check_designation(
@@ -355,7 +390,8 @@ def _designation_view(
     at = {row.kind: row.date for row in milestones}
     answer_by = None
     if "designation_applied" in at and "designation_decided" not in at:
-        days = int(_entry("response_time").params["working_days"])
+        times = _entry("response_time").params
+        days = int(times["check_days"] + times["working_days"])
         answer_by = add_working_days(at["designation_applied"], days)
     return {
         "result": check.result,
@@ -374,6 +410,7 @@ def _designation_view(
         "answers": ws.designation_answers,
         "facts": [_fact(n, today) for n in DESIGNATION_FACTS + AFTER_DESIGNATION_FACTS],
         "answerExpectedBy": answer_by,
+        "readiness": _readiness_view(session, ws, today),
     }
 
 
@@ -397,7 +434,7 @@ def _setup_view(session: Session, scope: Scope, today: date) -> dict[str, Any]:
         "legal": None,
         "launch": None,
         "equity": _equity_view(scope.workspace, today),
-        "designation": _designation_view(scope.workspace, rows, today),
+        "designation": _designation_view(session, scope.workspace, rows, today),
         "milestones": _milestone_dto(rows),
         "pack": None,
         "canManage": scope.can_manage,
@@ -433,6 +470,15 @@ def set_designation_answers(
         scope.workspace.designation_answers = {k: v for k, v in answers.items() if v is not None}
         record(session, scope, "designation_answers_saved")
         return _setup_view(session, scope, today)
+
+
+def set_readiness(user_id: str, workspace_id: str, evidence: dict[str, str]) -> dict[str, Any]:
+    with write_session() as session:
+        scope = scope_for(session, user_id, workspace_id)
+        scope.require_manage()
+        scope.workspace.readiness = {k: v for k, v in evidence.items() if v}
+        record(session, scope, "readiness_saved")
+        return _setup_view(session, scope, m.now().date())
 
 
 def record_milestone(user_id: str, workspace_id: str, kind: str, on: date) -> dict[str, Any]:
@@ -533,6 +579,28 @@ def activity(user_id: str, workspace_id: str, limit: int | None = 100) -> list[d
 # --- designation pack -------------------------------------------------------
 
 
+#: Article 21(1) and 7(6) of the directive in plain words. The quotes are in the country pack.
+STAGE_CRITERIA = {
+    "problem": "A real problem or gap",
+    "solution": "A solution to it",
+    "team": "A document showing the founding team",
+    "prototype": "A basic product or service people can test",
+    "market": "A plan to enter the market and a first practical test",
+    "pivot": "A change made because of market feedback",
+    "funding": "Money secured, your own or from others",
+}
+APPLICATION_ITEMS = (
+    "Why it is innovative, uses technology, can grow and changes its market",
+    "Number of members, and the ID number of each founder and member",
+    "A proposal that fits your stage: problem, solution, business model, market and growth",
+    "A short presentation",
+    "Evidence of what makes the product unique",
+    "The founder's background, with funding and support received",
+    "Evidence of your current stage",
+    "A sworn statement",
+)
+
+
 def _cell(value: object) -> str:
     """One table cell or line of user text, with Markdown structure neutralised."""
     text = " ".join(str(value).split())
@@ -592,6 +660,25 @@ def designation_pack(user_id: str, workspace_id: str) -> str:
             f"- **{c['title']}**: {answer}, from the founder's own answer.",
             f"  Source: {c['citation']['title']}",
         ]
+    ready = designation["readiness"]
+    lines += ["", "## Evidence for the Early-Stage criteria", ""]
+    lines += [
+        f"- **{STAGE_CRITERIA[c['id']]}** (up to {c['points']} points): "
+        f"{_cell(c['evidence']) or 'no evidence written yet'}"
+        for c in ready["criteria"]
+    ]
+    lines += [
+        "",
+        f"With this evidence: at most {ready['atMost']} of 100 points. Pass mark: "
+        f"{ready['passMark']}. The committee decides the points.",
+        f"Source: Directive No. 1154/2026, Article 21(1), {ready['directive']}",
+        "",
+        "## What the application asks for",
+        "",
+        "From Directive No. 1154/2026, Article 7(6). Tick what you have ready.",
+        "",
+    ]
+    lines += [f"- [ ] {item}" for item in APPLICATION_ITEMS]
     lines += ["", "## Good to know", ""]
     lines += [f"- {f['body']} ({f['citation']['title']})" for f in designation["facts"]]
     return "\n".join(lines) + "\n"

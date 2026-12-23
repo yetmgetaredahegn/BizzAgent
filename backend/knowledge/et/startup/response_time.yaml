@@ -4,7 +4,7 @@ topic: startup
 title:
   en: "How long an answer takes"
 body:
-  en: "The designation committee must answer an application within thirty working days. A rejection must give the reason in writing."
+  en: "First the papers are checked, within five working days. Then the Ministry must answer within thirty working days. A rejection must give the reason in writing."
 sources:
   - url: "https://justice.gov.et/en/?jet_download=65740b7974a8996ae040f207888439c0b35d36a2"
     title: "Startup Proclamation No. 1396/2025, Federal Negarit Gazette No. 65, Article 9(4)"
@@ -14,9 +14,18 @@ sources:
     title: "Startup Proclamation No. 1396/2025, Federal Negarit Gazette No. 65, Article 9(2)"
     retrieved_at: "2026-12-23"
     excerpt: "the Ministry shall notify the applicant in writing by stating the reason for rejection within Thirty working days."
+  - url: "https://justice.gov.et/wp-content/uploads/2026/11/1154_Startup_and_Startup_Ecosystem_Builder_Designation_Issuance.pdf"
+    title: "Startup and Startup Ecosystem Builder Designation Issuance Directive No. 1154/2026, Article 7(2)"
+    retrieved_at: "2026-12-23"
+    excerpt: "The application referred to in sub-article (1) of this Article shall undergo a preliminary assessment within five working days of submission and be presented to the designation Committee."
+  - url: "https://justice.gov.et/wp-content/uploads/2026/11/1154_Startup_and_Startup_Ecosystem_Builder_Designation_Issuance.pdf"
+    title: "Startup and Startup Ecosystem Builder Designation Issuance Directive No. 1154/2026, Article 8(1)-(2)"
+    retrieved_at: "2026-12-23"
+    excerpt: "The Ministry must respond to a designation application submitted by an applicant within 30 working days. [...] the days shall be counted starting from the date the pre-evaluation is completed."
 verified: false
 verified_by: null
 valid_from: "2025-09-02"
 review_due: "2027-06-23"
 params:
   working_days: 30
+  check_days: 5

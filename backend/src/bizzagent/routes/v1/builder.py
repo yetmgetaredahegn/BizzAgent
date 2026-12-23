@@ -1,7 +1,7 @@
 """The Builder slice (docs/engineering/api.md §16). Shapes match ``web/src/api/contract.ts``."""
 
 from datetime import date
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Response
 from pydantic import Field
@@ -57,6 +57,21 @@ class EquityIn(Body):
 class MilestoneIn(Body):
     kind: Literal["registered", "designation_applied", "designation_decided"]
     date: date
+
+
+Evidence = Annotated[str, Field(max_length=500)]
+
+
+class ReadinessIn(Body):
+    """What the founder can show for each Early-Stage criterion."""
+
+    problem: Evidence = ""
+    solution: Evidence = ""
+    team: Evidence = ""
+    prototype: Evidence = ""
+    market: Evidence = ""
+    pivot: Evidence = ""
+    funding: Evidence = ""
 
 
 class DesignationAnswers(Body):
@@ -122,6 +137,11 @@ def set_equity(ws: str, body: EquityIn, user: UserId) -> dict[str, Any]:
 @router.put("/designation/answers")
 def set_answers(ws: str, body: DesignationAnswers, user: UserId) -> dict[str, Any]:
     return builder.set_designation_answers(user, ws, body.model_dump(mode="json", by_alias=True))
+
+
+@router.put("/designation/readiness")
+def set_readiness(ws: str, body: ReadinessIn, user: UserId) -> dict[str, Any]:
+    return builder.set_readiness(user, ws, body.model_dump())
 
 
 @router.get("/designation/pack")

@@ -186,8 +186,13 @@ myself and BizzAgent can't flatter me.*
   "can't tell yet". It never says "eligible" on unverified criteria.
 - A `DesignationPack` artifact is assembled from the Business File: the profile, the
   `LegalSetupPlan`, the `EvidenceBoard` and the `FinancialSheet`, with each field's provenance.
-- The builder applies on the official platform. A watcher tracks the decision window
-  (thirty working days, Article 9(4)) and reminds in EC and GC.
+- **Readiness.** The builder writes what they can show for each of the seven Early-Stage criteria in
+  Directive No. 1154/2026, Article 21(1). `rules.readiness` adds up the most points that evidence could
+  earn and names the most valuable gap. It is never called a score: only the committee gives points.
+  Interviews already logged are shown next to the criteria they support.
+- The pack also lists what the application asks for (Article 7(6)).
+- The builder applies on the official platform. The expected answer date counts five working days for the
+  check of the papers and thirty to decide (Articles 7(2) and 8). Reminders in EC and GC are not built.
 
 ### B10. Get into a programme (N, R)
 

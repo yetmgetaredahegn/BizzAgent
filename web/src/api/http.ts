@@ -5,7 +5,7 @@
  * `live` holds the calls that exist only in the product.
  */
 
-import type { AiProvider, BizzAgentApi, CalcResultDto, DesignationAnswers, Lang, Me, Role, SetupView, ValidationView, WorkspaceSummary } from "./contract";
+import type { AiProvider, BizzAgentApi, CalcResultDto, DesignationAnswers, Lang, Me, ReadinessId, Role, SetupView, ValidationView, WorkspaceSummary } from "./contract";
 
 let version = 0;
 const listeners = new Set<() => void>();
@@ -192,6 +192,7 @@ export const live = {
   setRunway: (savings: number, monthlySpend: number) => change<RunwayNumbers>("PUT", "/me/runway", { savings, monthlySpend }),
   setIdea: (ws: string, idea: string) => change<ValidationView>("PUT", at(ws, "idea"), { idea }),
   setDesignationAnswers: (ws: string, answers: DesignationAnswers) => change<SetupView>("PUT", at(ws, "designation/answers"), answers),
+  setReadiness: (ws: string, evidence: Partial<Record<ReadinessId, string>>) => change<SetupView>("PUT", at(ws, "designation/readiness"), evidence),
   packUrl: (ws: string) => `/v1${at(ws, "designation/pack")}`,
   listMembers: (ws: string) => request<LiveMember[]>("GET", at(ws, "members")),
   removeMember: (ws: string, member: string) => change<void>("DELETE", at(ws, `members/${encodeURIComponent(member)}`)),

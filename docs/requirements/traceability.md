@@ -172,6 +172,7 @@ Honesty invariants also have named tests; see [testing §3](../engineering/testi
 | FR-BLD-008 | V2 | `backend/tests/tenancy/test_personal_space.py` | planned |
 | FR-BLD-009 | V5 | `backend/tests/test_ai.py` | done |
 | FR-BLD-010 | V5 | `backend/tests/test_ai.py` | done |
+| FR-BLD-011 | V3 | `backend/tests/test_knowledge.py`, `backend/tests/test_builder.py` | done |
 | FR-AI-001 | V5 | `backend/tests/llm/test_ai_mode.py` | planned |
 | FR-AI-002 | V2 | `backend/tests/llm/test_key_never_in_checkpoint.py` | planned |
 | FR-AI-003 | V5 | `backend/tests/test_ai.py` | done |
