@@ -2,7 +2,7 @@
 
 > **What this is:** testable functional and non-functional requirements, after ISO/IEC/IEEE 29148. Every ID is mapped to a test in [traceability](traceability.md).
 > **Who reads it:** engineers, QA, reviewers of every backend PR.
-> **Last reviewed:** 2026-10-02
+> **Last reviewed:** 2026-12-11
 
 ## 1. Introduction
 
@@ -26,8 +26,9 @@
     390 px.
 - **Constraints.**
   - No API keys in the repo.
-  - Hosted model APIs in production, Ollama only in development, fake providers in CI
-    ([ADR-0006](../architecture/adr/0006-pluggable-llm-per-role.md)).
+  - Managed hosted models by default. A workspace may choose its own key, its computer's model
+    or its own agent ([ADR-0035](../architecture/adr/0035-choose-your-ai.md)). Fake providers in
+    CI ([ADR-0006](../architecture/adr/0006-pluggable-llm-per-role.md)).
 - **Assumptions.**
   - Country-pack facts are verified by humans.
   - Payment and statement formats are verified before integration.
@@ -335,7 +336,50 @@
 | FR-KNW-003 | Retrieval shall use the Store semantic index, with a BM25 fallback. |
 | FR-KNW-004 | Entries past `review_due` shall be flagged as stale in answers. |
 
-### 3.32 Later — `FR-EXP2`, `FR-BEN` (designed only)
+### 3.32 Builder slice — `FR-BLD` [V2, V3]
+
+See [slice-builder](../product/slice-builder.md).
+
+| ID | Requirement |
+|---|---|
+| FR-BLD-001 | The "Start my business" mission shall produce a dated plan (EC and GC) with owners, dependencies and a credit estimate, validated deterministically, and shall not start before the user approves it. |
+| FR-BLD-002 | Validation thresholds shall be confirmed by the user before the first interview result is logged. After that they shall be locked; a change shall create a new dated version shown with the verdict. |
+| FR-BLD-003 | The validation verdict (`go`, `pivot`, `stop`, `not_enough_evidence`) shall come only from `rules.validation` over logged evidence, with a trace. |
+| FR-BLD-004 | Startup designation eligibility shall be computed per criterion from pack entries. A criterion without a verified entry shall be `no_source`, and the overall result shall never be `eligible` while any criterion is unverified. |
+| FR-BLD-005 | The equity split and vesting shall come from `calc.equity` over founder-confirmed inputs, shown with "not legal advice" and an advisor offer, and never as a recommendation. |
+| FR-BLD-006 | The `DesignationPack` shall be assembled from Business File artifacts with per-field provenance and exported with a provenance legend and a QR verify link. |
+| FR-BLD-007 | The system shall never submit to a government portal on the user's behalf; registration and designation steps end with the user's own submission and a user-reported date. |
+| FR-BLD-008 | Personal runway shall be computed from personal-space inputs and shown only to their owner. |
+
+### 3.33 Choose your AI — `FR-AI` [V2, V5]
+
+See [ADR-0035](../architecture/adr/0035-choose-your-ai.md).
+
+| ID | Requirement |
+|---|---|
+| FR-AI-001 | Each workspace shall have an AI mode (`managed`, `own_key`, `device`, `own_agent`), changeable only by members with the `manage_ai` capability. |
+| FR-AI-002 | The model for each role shall be resolved from the workspace's mode and preset at run time, through the runtime context. Model configuration and keys shall never be written to graph state, checkpoints, the Store or the activity log. |
+| FR-AI-003 | Provider keys shall be stored with envelope encryption, never returned after saving (only the last 4 characters), never logged, and decrypted only when a model is called. |
+| FR-AI-004 | Saving a mode or pairing a device shall run a model check (structured output, tool calling, am and om round trip, vision if assigned) and show the result per capability. |
+| FR-AI-005 | If the chosen model fails a language check, user-facing text in that language shall come from reviewed templates, or from the managed model only after the user approves it. |
+| FR-AI-006 | When the user's key or device fails, the run shall pause with an inbox card. The system shall never fall back to managed (paid) models without the user's approval. |
+| FR-AI-007 | Model tokens shall cost 0 credits in every mode except `managed`. Other metered actions shall be charged as usual. |
+| FR-AI-008 | On the hosted service, custom model endpoints shall use HTTPS and shall be refused if they resolve to private, loopback or link-local addresses. |
+| FR-AI-009 | Only model sets that pass `make eval --model-set <set>` shall be listed as recommended; others shall be labelled beta. |
+
+### 3.34 Devices and apps — `FR-DEV` [V6]
+
+See [ADR-0036](../architecture/adr/0036-device-model-runner.md).
+
+| ID | Requirement |
+|---|---|
+| FR-DEV-001 | A desktop app shall pair with an account through a short-lived code or QR and receive a per-device token that the user can list and revoke. |
+| FR-DEV-002 | The device runner shall connect outbound to the backend and forward model requests only to the local endpoint configured at pairing, refusing any other host. |
+| FR-DEV-003 | When the device is offline, a mission in `device` mode shall pause with "waiting for your computer" and resume when the device reconnects, without losing work and without charging credits for the wait. |
+| FR-DEV-004 | The desktop app shall show a live log of the requests it sends to the local model. |
+| FR-DEV-005 | Product copy for `device` mode shall state that prompts are not sent to model companies and that the Business File is stored by BizzAgent. |
+
+### 3.35 Later — `FR-EXP2`, `FR-BEN` (designed only)
 
 | ID | Requirement |
 |---|---|
@@ -367,6 +411,6 @@
 | NFR-TEN-001 | Org-owned data shall be reachable only through repositories scoped by `org_id`. A foreign org receives 404. |
 | NFR-REL-001 | Graph threads shall be checkpointed and resumable after a crash. |
 | NFR-REL-002 | Background jobs shall be idempotent. |
-| NFR-OBS-001 | Every run shall log a `run_id`, the skill, the model per role, token usage and latency. |
+| NFR-OBS-001 | Every run shall log a `run_id`, the skill, the AI mode, the model per role, token usage and latency. Keys shall never be logged. |
 | NFR-MNT-001 | `calc`, `rules` and `knowledge` shall not import LLM or LangChain modules (architecture test). |
 | NFR-MNT-002 | Docs shall be updated in the same PR as the behaviour they describe. |

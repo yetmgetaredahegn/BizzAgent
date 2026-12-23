@@ -2,7 +2,7 @@
 
 > **What this is:** registration, workspace types and legal forms, the 15 roles, the capability matrix, consent and the signatory rule.
 > **Who reads it:** product, design (onboarding and Team screens), engineers working on `bizzagent.tenancy`.
-> **Last reviewed:** 2026-10-02
+> **Last reviewed:** 2026-12-11
 
 Decision records: [ADR-0021](../architecture/adr/0021-accounts-and-roles.md),
 [ADR-0022](../architecture/adr/0022-personal-space-privacy.md).
@@ -81,9 +81,13 @@ assigned items.
 | `comment` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | S | |
 | `view_shared` | ✓ | ✓ | ✓ | ✓ | A | ✓ | S | S |
 | `export` | ✓ | ✓ | ✓ | ✓ | | ✓ | | |
+| `manage_ai`³ | ✓ | ✓ | | | | | | |
 
 ¹ A co-founder cannot remove the owner or delete the workspace.
 ² Only when the member is flagged `authorised_signatory` (the owner by default).
+³ Choose the workspace's AI mode, save or remove a provider key, and pair or revoke the desktop
+device that serves the workspace ([ADR-0035](../architecture/adr/0035-choose-your-ai.md)). A
+`helper` can never see or use a key.
 
 Helper capabilities are further limited by the scope of their consent grant. The matrix lives in
 `bizzagent/tenancy/permissions.py` as pure data and is tested for every (role, capability) pair.

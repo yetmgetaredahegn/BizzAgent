@@ -2,7 +2,7 @@
 
 > **What this is:** the test layers, fakes, honesty invariants and the model evaluation suite.
 > **Who reads it:** all engineers.
-> **Last reviewed:** 2026-10-02
+> **Last reviewed:** 2026-12-11
 
 ## 1. Layers
 
@@ -55,6 +55,18 @@ They live in `backend/tests/invariants/` and run on every PR.
 
 - They run against the **production model set** before a release; development models are only
   indicative.
+- **Model sets** ([ADR-0035](../architecture/adr/0035-choose-your-ai.md)): `make eval
+  --model-set managed|<preset>|local-<name>`. A preset or local model is listed as
+  *recommended* in Settings → AI only if it meets the targets above on its set. The language
+  rows are reported per language, and am and om are never averaged with en.
+- **Builder slice cases** ([slice-builder](../product/slice-builder.md)):
+  `builder/kidus_plan_under_10min`, `builder/verdict_uses_user_thresholds`,
+  `builder/thresholds_locked_after_first_log`, `builder/uncited_legal_refused`,
+  `builder/designation_todo_kept`, `builder/designation_never_eligible_on_unverified`.
+- **AI-mode tests** (pytest, not evals): `ai/key_never_in_checkpoint` (scans the checkpoint and
+  Store databases for any 8-character run of the test key), `ai/key_failure_pauses_mission`,
+  `ai/ssrf_private_ip_blocked`, `billing/byo_no_token_charge`,
+  `device/offline_pauses_then_resumes`, `device/runner_refuses_non_localhost`.
 - Results are written to `backend/evals/results/<date>.json` (gitignored) and summarised in the
   release PR.
 

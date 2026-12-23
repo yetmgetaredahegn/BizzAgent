@@ -37,7 +37,7 @@ function HeroReceipt() {
       </div>
       <div
         className="edge-torn-bottom-lg animate-print relative bg-surface px-4 pt-4 pb-14 tablet:px-5"
-        style={{ filter: "drop-shadow(0 10px 18px rgb(22 23 34 / 0.12))" }}
+        style={{ filter: "drop-shadow(0 10px 18px color-mix(in srgb, var(--ink) 12%, transparent))" }}
       >
         <div className="num flex flex-wrap justify-between gap-x-3 gap-y-0.5 border-b border-dashed border-line-strong pr-20 pb-2.5 text-xs text-muted">
           <span>{t("landing.rcpt.head")}</span>
@@ -70,30 +70,41 @@ function HeroReceipt() {
 
 export function Hero() {
   const { t } = useI18n();
+  // Each sentence on its own line, so the headline never breaks mid-sentence.
+  const sentences = t("landing.h1").split(/(?<=[.።])\s+/);
   return (
-    <section className={`${PAGE_WIDTH} grid items-center gap-10 pt-8 pb-14 min-[720px]:grid-cols-2 min-[720px]:gap-12 tablet:pt-12 laptop:pt-16 laptop:pb-20 laptop:gap-20`}>
-      <div>
-        <h1 className="font-display text-[clamp(2.4rem,9.5vw,4.75rem)] leading-[1.02] font-bold tracking-tight">
-          {/* Each sentence on its own line, so the headline never breaks mid-sentence. */}
-          {t("landing.h1")
-            .split(/(?<=[.።])\s+/)
-            .map((sentence) => (
+    // One soft sky wash behind the receipt: the only gradient on the page.
+    <div className="bg-[radial-gradient(55%_65%_at_80%_45%,color-mix(in_oklab,var(--color-sky)_13%,transparent),transparent_72%)]">
+      <section className={`${PAGE_WIDTH} grid items-center gap-10 pt-8 pb-14 min-[720px]:grid-cols-2 min-[720px]:gap-12 tablet:pt-12 laptop:pt-20 laptop:pb-24 laptop:gap-20`}>
+        <div>
+          <h1 className="font-display text-[clamp(2.5rem,9.5vw,5rem)] leading-[1.02] font-bold tracking-tight text-ink">
+            {sentences.map((sentence, i) => (
               <span key={sentence} className="block">
-                {sentence}
+                {/* The last sentence carries the Meskel mark: a highlight under dark text, never text colour. */}
+                <span
+                  className={
+                    i === sentences.length - 1 && sentences.length > 1
+                      ? "underline decoration-meskel decoration-[0.13em] underline-offset-[0.14em] [text-decoration-skip-ink:none]"
+                      : undefined
+                  }
+                >
+                  {sentence}
+                </span>
               </span>
             ))}
-        </h1>
-        <p className="mt-5 max-w-[34rem] text-lg text-muted laptop:text-xl">{t("landing.sub")}</p>
-        <div className="mt-7 flex flex-wrap gap-3">
-          <ButtonLink href="/start" size="lg">
-            {t("landing.cta.start")}
-          </ButtonLink>
-          <ButtonLink href="/p/highland" size="lg" variant="secondary">
-            {t("landing.cta.partners")}
-          </ButtonLink>
+          </h1>
+          <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-muted laptop:text-xl">{t("landing.sub")}</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <ButtonLink href="/start" size="lg">
+              {t("landing.cta.start")}
+            </ButtonLink>
+            <ButtonLink href="/p/highland" size="lg" variant="secondary" className="bg-surface">
+              {t("landing.cta.partners")}
+            </ButtonLink>
+          </div>
         </div>
-      </div>
-      <HeroReceipt />
-    </section>
+        <HeroReceipt />
+      </section>
+    </div>
   );
 }

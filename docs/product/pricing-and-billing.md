@@ -2,7 +2,7 @@
 
 > **What this is:** how users pay. Wallet, credits, top-up, metering, honest billing rules.
 > **Who reads it:** product, engineers working on `bizzagent.billing`, finance.
-> **Last reviewed:** 2026-10-02
+> **Last reviewed:** 2026-12-11
 
 Decision record: [ADR-0024](../architecture/adr/0024-credit-wallet.md). Requirements: `FR-BIL-*` in
 the [SRS](../requirements/SRS.md).
@@ -36,7 +36,7 @@ against a **versioned `PriceList`**.
 
 | Action | Unit |
 |---|---|
-| Conversation turn | Provider-reported tokens (prompt + completion) × price per model tier |
+| Conversation turn | `managed` mode: provider-reported tokens (prompt + completion) × price per model tier. Other AI modes: **0 credits** for tokens ([ADR-0035](../architecture/adr/0035-choose-your-ai.md)) |
 | Voice | Per minute of ASR / TTS |
 | Document explain | Per page |
 | Research run | Per source fetched |
@@ -50,6 +50,11 @@ against a **versioned `PriceList`**.
 Concrete credit prices are set in the price list by an admin. **No prices are fixed in these
 docs.**
 
+**Your own AI.** In `own_key`, `device` and `own_agent` modes the user pays their model costs
+directly. Everything else in the table (voice, exports, research fetches, submissions, connector
+calls) is metered as usual. A run that needs managed models because the user's key or device
+failed is charged only after the user approves it on an inbox card.
+
 ## 4. Honest billing rules (each one is a test)
 
 | Rule | Test |
@@ -62,6 +67,8 @@ docs.**
 | The **ledger balances to zero** (double entry) | `test_ledger_balances` |
 | A **duplicate webhook** credits once | `test_webhook_idempotent` |
 | An **itemised history** exists per action | API contract |
+| **No token charge** outside `managed` mode | `test_byo_no_token_charge` |
+| **No silent switch** to paid models when the user's key or device fails | `test_key_failure_pauses_mission` |
 
 ## 5. Ledger
 

@@ -2,7 +2,7 @@
 
 > **What this is:** setting up BizzAgent locally and making a first change. Target: 15 minutes.
 > **Who reads it:** new contributors.
-> **Last reviewed:** 2026-10-02
+> **Last reviewed:** 2026-12-11
 
 ## 1. Prerequisites
 
@@ -36,9 +36,10 @@ uv sync --group dev --extra speech --extra vision --extra llm-local
 ollama pull llama3.1:8b
 ```
 
-Ollama is for local testing only. Production uses hosted model APIs configured through
-environment variables ([ADR-0006](../architecture/adr/0006-pluggable-llm-per-role.md)). Never
-commit keys.
+In development, Ollama stands in for the managed models. Production uses hosted model APIs
+configured through environment variables ([ADR-0006](../architecture/adr/0006-pluggable-llm-per-role.md)),
+and each workspace can switch to its own key, its computer's model or its own agent
+([ADR-0035](../architecture/adr/0035-choose-your-ai.md)). Never commit keys, including test keys.
 
 **Coming with later PRs** (these commands don't exist yet):
 

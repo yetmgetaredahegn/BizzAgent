@@ -48,13 +48,13 @@ export function ScoreSummary({ evaluation, audience = "applicant" }: { evaluatio
           <Badge tone={eligibility.tone}>{eligibility.label}</Badge>
           <p className="mt-3 text-sm leading-relaxed text-muted">{evaluation.eligibilityReason}</p>
           <dl className="mt-4 grid grid-cols-2 gap-3 text-left text-sm">
-            <div className="rounded-xl bg-amber-50 p-3 ring-1 ring-amber-200">
-              <dt className="text-xs text-amber-800">Provisional</dt>
-              <dd className="text-lg font-bold text-amber-900 tabular-nums">{Math.round(evaluation.provisionalPoints)} pts</dd>
+            <div className="rounded-stamp bg-unverified/8 p-3 ring-1 ring-unverified/30">
+              <dt className="text-xs text-unverified">Provisional</dt>
+              <dd className="text-lg font-bold text-ink tabular-nums">{Math.round(evaluation.provisionalPoints)} pts</dd>
             </div>
-            <div className="rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200">
-              <dt className="text-xs text-slate-600">Not scored</dt>
-              <dd className="text-lg font-bold text-slate-700 tabular-nums">{evaluation.unscoredPoints} pts</dd>
+            <div className="rounded-stamp bg-missing/8 p-3 ring-1 ring-missing/30">
+              <dt className="text-xs text-missing">Not scored</dt>
+              <dd className="text-lg font-bold text-ink tabular-nums">{evaluation.unscoredPoints} pts</dd>
             </div>
           </dl>
           <p className="mt-3 text-xs text-subtle">
@@ -79,7 +79,7 @@ export function ScoreSummary({ evaluation, audience = "applicant" }: { evaluatio
               <div className="flex items-center justify-between text-sm">
                 <span className={cn(row.current ? "font-semibold text-ink" : "text-muted")}>
                   {row.name}
-                  {row.current && <span className="ml-2 text-xs font-normal text-brand-700">applies</span>}
+                  {row.current && <span className="ml-2 text-xs font-normal text-stamp">applies</span>}
                 </span>
                 <span className="font-bold tabular-nums">{Math.round(row.total)}</span>
               </div>
@@ -88,7 +88,7 @@ export function ScoreSummary({ evaluation, audience = "applicant" }: { evaluatio
           ))}
         </div>
         {!evaluation.variantConfirmed && (
-          <p className="mt-4 flex gap-2 text-xs text-amber-800">
+          <p className="mt-4 flex gap-2 text-xs text-unverified">
             <TriangleAlert className="size-3.5 shrink-0" aria-hidden /> A reviewer must confirm which grid applies.
           </p>
         )}
@@ -98,9 +98,9 @@ export function ScoreSummary({ evaluation, audience = "applicant" }: { evaluatio
 }
 
 const OUTCOME_ICON = {
-  pass: { Icon: CircleCheck, className: "text-emerald-600" },
-  fail: { Icon: CircleX, className: "text-rose-600" },
-  unknown: { Icon: CircleQuestionMark, className: "text-amber-600" },
+  pass: { Icon: CircleCheck, className: "text-established" },
+  fail: { Icon: CircleX, className: "text-contradictory" },
+  unknown: { Icon: CircleQuestionMark, className: "text-unverified" },
 };
 
 function CheckList({ title, checks, exclusion }: { title: string; checks: CheckResult[]; exclusion?: boolean }) {
@@ -120,7 +120,7 @@ function CheckList({ title, checks, exclusion }: { title: string; checks: CheckR
   return (
     <Card className="overflow-hidden">
       <div className="flex items-center gap-2 border-b border-line bg-paper/60 px-5 py-3">
-        {exclusion ? <ShieldAlert className="size-4 text-rose-600" aria-hidden /> : <ClipboardCheck className="size-4 text-ink-600" aria-hidden />}
+        {exclusion ? <ShieldAlert className="size-4 text-contradictory" aria-hidden /> : <ClipboardCheck className="size-4 text-ink-600" aria-hidden />}
         <p className="text-sm font-semibold">{title}</p>
       </div>
       <ul className="divide-y divide-line">
@@ -197,10 +197,10 @@ export function CriteriaList({ evaluation }: { evaluation: Evaluation }) {
         ))}
       </ol>
       <div className="flex flex-wrap gap-x-5 gap-y-1 border-t border-line bg-paper/60 px-5 py-3 text-xs text-subtle sm:px-6">
-        <span><span className="font-semibold text-emerald-700">Scored</span>: inputs backed by documents</span>
-        <span><span className="font-semibold text-amber-700">Provisional</span>: applicant&apos;s word, hatched</span>
-        <span><span className="font-semibold text-slate-600">Not scored</span>: evidence missing</span>
-        <span><span className="font-semibold text-rose-600">Held</span>: contradictory evidence</span>
+        <span><span className="font-semibold text-established">Scored</span>: inputs backed by documents</span>
+        <span><span className="font-semibold text-unverified">Provisional</span>: applicant&apos;s word, hatched</span>
+        <span><span className="font-semibold text-missing">Not scored</span>: evidence missing</span>
+        <span><span className="font-semibold text-contradictory">Held</span>: contradictory evidence</span>
       </div>
     </Card>
   );
@@ -232,12 +232,12 @@ export function ContradictionList({ contradictions }: { contradictions: Contradi
   return (
     <div className="space-y-3">
       {contradictions.map((c) => (
-        <div key={c.id} className="rounded-2xl bg-rose-50 p-5 ring-1 ring-rose-200">
-          <p className="flex items-center gap-2 font-semibold text-rose-800">
+        <div key={c.id} className="rounded-sheet bg-contradictory/8 p-5 ring-1 ring-contradictory/30">
+          <p className="flex items-center gap-2 font-semibold text-contradictory">
             <TriangleAlert className="size-4" aria-hidden /> {c.title}
           </p>
-          <p className="mt-1.5 text-sm text-rose-900/80">{c.detail}</p>
-          <p className="mt-2 text-sm text-rose-900">
+          <p className="mt-1.5 text-sm text-ink">{c.detail}</p>
+          <p className="mt-2 text-sm text-ink">
             <span className="font-semibold">Ask:</span> {c.question}
           </p>
         </div>

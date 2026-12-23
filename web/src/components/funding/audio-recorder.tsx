@@ -120,14 +120,14 @@ export function AudioRecorder({
   return (
     <div className="space-y-3">
       {recording ? (
-        <div className="flex items-center gap-4 rounded-2xl bg-rose-50 p-4 ring-1 ring-rose-200">
+        <div className="rounded-sheet flex items-center gap-4 bg-stamp/8 p-4 ring-1 ring-stamp/30">
           <span className="relative grid size-12 place-items-center">
-            <span className="absolute inset-0 animate-ping rounded-full bg-rose-400/40" aria-hidden />
-            <span className="relative grid size-12 place-items-center rounded-full bg-rose-500 text-white">
+            <span className="absolute inset-0 animate-ping rounded-full bg-stamp/30" aria-hidden />
+            <span className="relative grid size-12 place-items-center rounded-full bg-stamp text-on-stamp">
               <Mic className="size-5" aria-hidden />
             </span>
           </span>
-          <p className="font-semibold text-rose-800 tabular-nums" aria-live="polite">
+          <p className="font-semibold text-stamp tabular-nums" aria-live="polite">
             {time}
           </p>
           <Button onClick={stop} variant="secondary" className="ml-auto">
@@ -135,7 +135,7 @@ export function AudioRecorder({
           </Button>
         </div>
       ) : value ? (
-        <div className="flex flex-col gap-3 rounded-2xl bg-paper p-4 ring-1 ring-line sm:flex-row sm:items-center">
+        <div className="rounded-sheet flex flex-col gap-3 bg-paper p-4 ring-1 ring-line sm:flex-row sm:items-center">
           <audio controls src={value.url} className="h-10 w-full min-w-0 flex-1" />
           <Button onClick={() => replace(null)} variant="ghost" size="sm" disabled={disabled}>
             <RotateCcw className="size-4" aria-hidden /> {labels.retake}
@@ -147,10 +147,10 @@ export function AudioRecorder({
           onClick={start}
           disabled={disabled}
           className={cn(
-            "flex w-full items-center justify-center gap-3 rounded-2xl bg-brand-500 px-6 py-5 text-lg font-semibold text-white shadow-[0_14px_30px_-14px_rgb(0_178_169/0.9)] transition-colors hover:bg-brand-600 disabled:opacity-50",
+            "rounded-sheet flex w-full items-center justify-center gap-3 bg-stamp px-6 py-5 text-lg font-semibold text-on-stamp transition-colors hover:bg-stamp-strong disabled:opacity-50",
           )}
         >
-          <span className="grid size-10 place-items-center rounded-full bg-white/20">
+          <span className="grid size-10 place-items-center rounded-full bg-on-stamp/15">
             <Mic className="size-5" aria-hidden />
           </span>
           {labels.record}
@@ -158,7 +158,7 @@ export function AudioRecorder({
       )}
 
       {!recording && !value && (
-        <label className="flex cursor-pointer items-center justify-center gap-2 text-sm font-semibold text-brand-700 hover:text-brand-800">
+        <label className="flex cursor-pointer items-center justify-center gap-2 text-sm font-semibold text-stamp hover:text-stamp-strong">
           <Upload className="size-4" aria-hidden />
           {labels.upload}
           <input
@@ -173,7 +173,7 @@ export function AudioRecorder({
           />
         </label>
       )}
-      {error && <p className="text-sm text-rose-700" role="alert">{error}</p>}
+      {error && <p className="text-sm text-contradictory" role="alert">{error}</p>}
     </div>
   );
 }

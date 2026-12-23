@@ -48,8 +48,8 @@ export function GapsView() {
 
       <div className="mb-10 grid grid-cols-3 gap-3">
         {[
-          { label: "Needed before submission", value: count("blocking"), tone: "text-rose-600" },
-          { label: "To verify on site", value: count("verify"), tone: "text-amber-600" },
+          { label: "Needed before submission", value: count("blocking"), tone: "text-contradictory" },
+          { label: "To verify on site", value: count("verify"), tone: "text-unverified" },
           { label: "Optional", value: count("optional"), tone: "text-subtle" },
         ].map((tile) => (
           <Card key={tile.label} className="p-4 sm:p-5">

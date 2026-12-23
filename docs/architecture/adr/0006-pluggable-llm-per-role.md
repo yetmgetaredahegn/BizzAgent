@@ -1,6 +1,6 @@
 # ADR-0006: Pluggable LLM per role: hosted in production, Ollama in development, fake in CI
 
-- **Status:** Accepted
+- **Status:** Accepted. Amended by [ADR-0035](0035-choose-your-ai.md): a workspace may choose its own key, its computer's model or its own agent, and local models are a supported mode, not only for development.
 - **Date:** 2026-10-02
 
 ## Context

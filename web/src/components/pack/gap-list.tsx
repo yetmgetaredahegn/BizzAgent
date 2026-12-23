@@ -103,7 +103,7 @@ export function GapList({ gaps, localized }: { gaps: Gap[]; localized?: boolean 
         {blocking.length ? (
           <ProviderGroups gaps={blocking} localized={localized} />
         ) : (
-          <Card className="p-5 text-sm text-emerald-800">Nothing missing. Every required field has a value.</Card>
+          <Card className="p-5 text-sm text-established">Nothing missing. Every required field has a value.</Card>
         )}
       </section>
 

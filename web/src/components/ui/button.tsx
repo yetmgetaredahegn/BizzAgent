@@ -17,7 +17,7 @@ const variants: Record<Variant, string> = {
   light: "bg-on-stamp/10 text-on-stamp ring-1 ring-on-stamp/30 hover:bg-on-stamp/20",
   white: "bg-surface text-stamp hover:bg-paper",
   highlight: "bg-meskel text-on-meskel hover:brightness-95",
-  danger: "bg-transparent text-contradictory ring-1 ring-contradictory hover:bg-contradictory/10",
+  danger: "bg-transparent text-contradictory ring-1 ring-contradictory hover:bg-contradictory/8",
 };
 
 const sizes: Record<Size, string> = {

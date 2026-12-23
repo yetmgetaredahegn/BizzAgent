@@ -2,7 +2,7 @@
 
 > **What this is:** every endpoint the product needs: paths, request and response shapes, errors, auth and billing. The prototype's `web/src/api/contract.ts` mirrors this, and the backend implements it.
 > **Who reads it:** front-end and back-end engineers.
-> **Last reviewed:** 2026-10-02
+> **Last reviewed:** 2026-12-11
 
 Shapes use TypeScript-like notation; the Pydantic models in `bizzagent` are authoritative once
 they exist. Persistent shapes are in [data-model](data-model.md).
@@ -34,6 +34,9 @@ they exist. Persistent shapes are in [data-model](data-model.md).
   | `approval_required` | 409 |
   | `forbidden_action` | 403, an L3 or signatory violation |
   | `rate_limited` | 429 |
+  | `thresholds_locked` | 409, validation thresholds after evidence (§16) |
+  | `ai_unavailable` | 409, the workspace's own key or device can't run now (§17) |
+  | `device_offline` | 409, the paired computer is offline (§17) |
 
 - **Billing:**
   - Metered endpoints accept `X-Confirm-Estimate: <estimate_id>`.
@@ -304,3 +307,47 @@ type InboxItem = {
 | POST | `/me/connectors` | `{workspace_id, scopes}` → `{token}` (shown once) |
 | DELETE | `/me/connectors/{id}` | Revoke |
 | — | `/mcp` | The MCP server (streamable HTTP); see `connector.md` in C6 |
+
+## 16. Builder slice
+
+Most builder steps use the mission, artifact and inbox endpoints above. These are specific to it
+([slice-builder](../product/slice-builder.md)).
+
+| Method | Path | Body → Response |
+|---|---|---|
+| PUT | `/workspaces/{ws}/validation/{plan}/thresholds` | `{criteria: Criterion[]}` → `ValidationPlan` (409 `thresholds_locked` once evidence is logged, unless `{new_version: true}`) |
+| POST | `/workspaces/{ws}/validation/{plan}/evidence` | `{text}` or audio → `EvidenceItem` (source: the turn) |
+| GET | `/workspaces/{ws}/validation/{plan}/verdict` | → `{verdict: "go"\|"pivot"\|"stop"\|"not_enough_evidence", trace_id, thresholds_version}` |
+| POST | `/workspaces/{ws}/designation/check` | → `DesignationCheck{criteria: {id, status: "met"\|"not_met"\|"unverified"\|"no_source", citation?}[], result: "eligible"\|"likely_eligible"\|"cannot_tell"\|"not_eligible"}` |
+| POST | `/workspaces/{ws}/designation/pack` | → `DesignationPack` artifact (metered as an export) |
+| POST | `/workspaces/{ws}/milestones` | `{kind: "registered"\|"designation_applied"\|"designation_decided", date: DualDate, note?}`: user-reported; never submitted by BizzAgent |
+
+## 17. AI modes and devices
+
+See [ADR-0035](../architecture/adr/0035-choose-your-ai.md) and
+[ADR-0036](../architecture/adr/0036-device-model-runner.md). All need the `manage_ai` capability
+except where noted.
+
+| Method | Path | Body → Response |
+|---|---|---|
+| GET | `/workspaces/{ws}/ai` | → `AiSettings{mode, preset, role_overrides, device?, credential?: {provider, last4, status}, model_check?}` (any member) |
+| PUT | `/workspaces/{ws}/ai` | `{mode, preset?, role_overrides?, device_id?}` → `AiSettings` (runs the model check) |
+| POST | `/workspaces/{ws}/ai/credentials` | `{provider, api_key, base_url?}` → `{provider, last4, status}`. The key is never returned again. 422 `validation_error` for a refused endpoint (HTTPS, private address) |
+| DELETE | `/workspaces/{ws}/ai/credentials/{id}` | → 204 (immediate) |
+| POST | `/workspaces/{ws}/ai/check` | → `ModelCheck{json, tools, lang: {en, am, om}, vision?, recommended: boolean}` |
+| POST | `/me/devices/pairing-codes` | → `{code, qr, expires_at}` (any user, for their own devices) |
+| POST 🌐 | `/devices/pair` | `{code, name, endpoint, models}` → `{device_id, token}` (called by the desktop app; the token is shown once) |
+| GET | `/me/devices` | → `Device{id, name, last_seen_at, workspaces, models}[]` |
+| DELETE | `/me/devices/{id}` | Revoke → 204 |
+| WS | `/devices/runner` | Device token. Server → device: `{id, request: OpenAIChatRequest}`; device → server: `{id, chunk}` … `{id, done}` or `{id, error}` |
+
+```ts
+type ModelCheck = {
+  json: "pass" | "fail"; tools: "pass" | "fail";
+  lang: Record<Lang, "strong" | "weak" | "fail">;
+  vision?: "pass" | "fail" | "not_assigned"; recommended: boolean; checked_at: string;
+};
+```
+
+`ai_unavailable` and `device_offline` responses carry the id of the inbox card that explains what
+to do next.

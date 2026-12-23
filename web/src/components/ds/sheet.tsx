@@ -41,7 +41,7 @@ export function Sheet({
       onClick={(event) => event.target === ref.current && onClose()}
       aria-label={title}
       className={cn(
-        "m-0 mt-auto w-full max-w-none rounded-t-[1rem] bg-surface p-0 text-ink backdrop:bg-ink/40",
+        "m-0 mt-auto w-full max-w-none rounded-t-[1rem] bg-surface p-0 text-ink backdrop:bg-scrim",
         "tablet:m-auto tablet:w-[34rem] tablet:max-w-[calc(100vw-2rem)] tablet:rounded-sheet",
         className,
       )}

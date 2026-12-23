@@ -25,6 +25,9 @@
   --color-on-stamp: var(--on-stamp);
   --color-meskel: var(--meskel);
   --color-on-meskel: var(--on-meskel);
+  /* Decoration fill only (2.75:1 on white): never text, an icon on its own or a focus ring. */
+  --color-sky: var(--sky);
+  --color-scrim: var(--scrim);
   --color-copy-pink: var(--copy-pink);
   --color-copy-yellow: var(--copy-yellow);
   --color-established: var(--established);
@@ -65,7 +68,7 @@
   --color-saffron-600: color-mix(in oklab, var(--meskel) 60%, var(--ink));
   --color-saffron-700: color-mix(in oklab, var(--meskel) 40%, var(--ink));
 
-  --shadow-card: 0 1px 2px rgb(22 23 34 / 0.06);
+  --shadow-card: 0 1px 2px rgb(21 38 58 / 0.06);
   --shadow-lift: var(--shadow-active-sheet);
   --shadow-sheet: var(--shadow-active-sheet);
 

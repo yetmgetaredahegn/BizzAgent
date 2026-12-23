@@ -3,7 +3,7 @@
 > **What this is:** voice-first end-to-end journeys per persona. Each step names the screen
 > ([ux-spec](../design/ux-spec.md)) and the skill ([agents](../architecture/agents.md)) involved.
 > **Who reads it:** design, product, QA (these are the walkthrough scripts for the prototype).
-> **Last reviewed:** 2026-10-02
+> **Last reviewed:** 2026-12-11
 
 ## J1. Almaz: first contact to a submitted proposal (Afaan Oromo, helper mode)
 
@@ -88,3 +88,42 @@
 1. A consented hand-off arrives from a client's mission.
 2. Tigist reviews the LegalSetupPlan and adds an **expert stamp**, which becomes provenance
    `expert_review`.
+
+## J8. Kidus and Mahlet: from a side project to a designated startup (English + Amharic)
+
+The [first vertical slice](slice-builder.md). The story numbers B1–B11 are defined there.
+
+1. **Onboarding** (`/start`). Kidus picks English and **"We're a team building something"**.
+   The interview asks about skills, hours per week, savings and the goal. He pastes the side
+   project's README and imports a ChatGPT history. Each imported fact is read back. (B1)
+2. **Team.** Kidus invites Mahlet as `co_founder`. She picks Amharic.
+3. **Settings → AI.** Kidus picks **"Your computer's model"**, pairs the desktop app, and sees
+   the model check card (English strong, Amharic weak). Mahlet's Amharic replies use reviewed
+   templates, or BizzAgent AI if she approves it. ([ADR-0035](../architecture/adr/0035-choose-your-ai.md))
+4. **Plan** (`/w/[ws]/journey`). The "Start my business" mission is shown with dates (EC and GC),
+   owners and a CostTicket. They approve. Home shows three next actions. (B2)
+5. **Validate** (`/w/[ws]/validate`):
+   1. The idea clarifier produces an IdeaCanvas, which they edit. (B3)
+   2. They set the thresholds ("5 of 10 would pay ≥ Br 500/month") **before** any interview.
+   3. Outreach drafts for two Telegram groups wait in the Inbox. Kidus approves them and sends
+      them himself.
+   4. Mahlet logs interviews by voice in Amharic. The EvidenceBoard fills up. (B4)
+   5. The verdict, "pivot: 3 of 10", comes from `rules` with a trace. They change the customer
+      segment and run a second round. The verdict is now "go: 6 of 10". (B5)
+6. **Numbers** (Talk). Price from cost, break-even and runway, each with a ReceiptTape trace. (B6)
+7. **Launch** (`/w/[ws]/setup`). The launch checklist shows cited items and "no verified answer"
+   items. Landing copy is drafted for approval. (B7)
+8. **Register** (`/w/[ws]/setup`). A legal-form recommendation with citations, an equity split
+   with vesting (explained only, with an advisor offered), and the e-Trade checklist. Kidus
+   submits on the official portal himself and records the date. (B8)
+9. **Designation** (`/w/[ws]/setup`). An eligibility check shows "likely eligible" with the
+   unverified criteria listed. The DesignationPack is assembled from their file. They apply on
+   the official platform, and a watcher tracks the decision. (B9)
+10. **Programme** (Opportunities). A hackathon and an incubator, each with a source and a date.
+    The Common Application fills both. After a mock interview, the submission approval card
+    arrives and Kidus approves. (B10)
+11. **Weekly** (Home). The check-in, deadlines, and tasks assigned to Mahlet. The Passport shows
+    which facts are established. (B11)
+12. **Activity log.** Every step, source, approval and credit. With their own model, the token
+    lines read "0 credits (your model)".
+

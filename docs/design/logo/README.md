@@ -2,7 +2,7 @@
 
 > **What this is:** the logo concepts as standalone SVG (outlined, no font needed), and the script that generates them.
 > **Who reads it:** designers and front-end engineers. Rationale: [BRAND.md](../BRAND.md#3-logo-and-name).
-> **Last reviewed:** 2026-10-02
+> **Last reviewed:** 2026-12-10
 
 | File | Use |
 |---|---|
@@ -10,7 +10,7 @@
 | `concept-{A,B,C,D}-small.svg` | Simplified mark for 16–32 px |
 | `wordmark.svg`, `wordmark-am.svg` | "BizzAgent" and "ቢዝኤጀንት" outlined |
 
-The SVGs here use concrete colours (stamp `#4A2FBF`, knock-out `#F3F4F8`). In the web app the
+The SVGs here use concrete colours (stamp `#0A6FA8`, knock-out `#F5F9FC`). In the web app the
 marks use `currentColor` and a `--logo-knock` variable instead.
 
 `gen.py` regenerates them from the letterform outlines of Noto Sans Ethiopic 700 and Familjen

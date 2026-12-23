@@ -52,16 +52,25 @@ ${scalar("layout", "layout")}
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-${colors("dark")}
-    color-scheme: dark;
-  }
-}
-
+/* Dark is a choice (lib/theme.ts sets data-theme), never forced by the device. */
 :root[data-theme="dark"] {
 ${colors("dark")}
   color-scheme: dark;
+}
+
+/*
+ * Public pages are always light (BRAND.md §4). The class covers its own subtree; the :has()
+ * rule also turns the page behind it and the browser bar light. They are separate rules
+ * because a browser without :has() drops a whole selector list.
+ */
+.always-light {
+${colors("light")}
+  color-scheme: light;
+}
+
+:root:has(.always-light) {
+${colors("light")}
+  color-scheme: light;
 }
 `.replace(/\n\n\n+/g, "\n\n");
 }

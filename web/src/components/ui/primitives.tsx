@@ -3,26 +3,27 @@ import type { HTMLAttributes, ReactNode } from "react";
 
 import { cn } from "@/lib/format";
 
+/** A sheet, like the design system's Panel: no shadow, which is kept for the active sheet. */
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div
-      className={cn("rounded-2xl bg-surface shadow-card ring-1 ring-line", className)}
-      {...props}
-    />
-  );
+  return <div className={cn("rounded-sheet bg-surface ring-1 ring-line", className)} {...props} />;
 }
 
 type Tone = "neutral" | "brand" | "navy" | "saffron" | "green" | "amber" | "rose" | "slate";
 
+/*
+ * Tones are brand tokens (BRAND.md §4): green, amber, rose and slate are the established,
+ * unverified, contradictory and missing colours, and saffron is the Meskel highlight. A tint
+ * behind text of its own colour stays at 8%.
+ */
 const tones: Record<Tone, string> = {
   neutral: "bg-paper text-muted ring-line",
-  brand: "bg-brand-50 text-brand-800 ring-brand-200",
-  navy: "bg-ink-50 text-ink-700 ring-ink-200",
-  saffron: "bg-saffron-50 text-saffron-700 ring-saffron-200",
-  green: "bg-emerald-50 text-emerald-800 ring-emerald-200",
-  amber: "bg-amber-50 text-amber-800 ring-amber-200",
-  rose: "bg-rose-50 text-rose-700 ring-rose-200",
-  slate: "bg-slate-100 text-slate-600 ring-slate-200",
+  brand: "bg-stamp/8 text-stamp ring-stamp/30",
+  navy: "bg-ink/5 text-ink ring-ink/20",
+  saffron: "bg-meskel text-on-meskel ring-meskel",
+  green: "bg-established/8 text-established ring-established/30",
+  amber: "bg-unverified/8 text-unverified ring-unverified/30",
+  rose: "bg-contradictory/8 text-contradictory ring-contradictory/30",
+  slate: "bg-missing/8 text-missing ring-missing/30",
 };
 
 export function Badge({
@@ -46,7 +47,7 @@ export function Eyebrow({ className, ...props }: HTMLAttributes<HTMLParagraphEle
   return (
     <p
       className={cn(
-        "text-xs font-bold tracking-[0.14em] text-brand-700 uppercase",
+        "text-xs font-bold tracking-[0.14em] text-stamp uppercase",
         className,
       )}
       {...props}
@@ -54,11 +55,12 @@ export function Eyebrow({ className, ...props }: HTMLAttributes<HTMLParagraphEle
   );
 }
 
+/* The icon and title carry the tone; the text stays ink. */
 const calloutTones = {
-  info: { className: "bg-ink-50 text-ink-800 ring-ink-200", Icon: Info },
-  success: { className: "bg-emerald-50 text-emerald-900 ring-emerald-200", Icon: CircleCheck },
-  warn: { className: "bg-amber-50 text-amber-900 ring-amber-200", Icon: TriangleAlert },
-  error: { className: "bg-rose-50 text-rose-900 ring-rose-200", Icon: CircleAlert },
+  info: { box: "bg-ink/5 ring-ink/15", accent: "text-ink", Icon: Info },
+  success: { box: "bg-established/8 ring-established/30", accent: "text-established", Icon: CircleCheck },
+  warn: { box: "bg-unverified/8 ring-unverified/30", accent: "text-unverified", Icon: TriangleAlert },
+  error: { box: "bg-contradictory/8 ring-contradictory/30", accent: "text-contradictory", Icon: CircleAlert },
 };
 
 export function Callout({
@@ -72,16 +74,16 @@ export function Callout({
   children?: ReactNode;
   className?: string;
 }) {
-  const { className: toneClass, Icon } = calloutTones[tone];
+  const { box, accent, Icon } = calloutTones[tone];
   return (
     <div
       role={tone === "error" ? "alert" : undefined}
-      className={cn("flex gap-3 rounded-xl p-4 text-sm ring-1 ring-inset", toneClass, className)}
+      className={cn("rounded-sheet flex gap-3 p-4 text-sm text-ink ring-1 ring-inset", box, className)}
     >
-      <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
+      <Icon className={cn("mt-0.5 size-4 shrink-0", accent)} aria-hidden />
       <div className="min-w-0 space-y-1">
-        {title && <p className="font-semibold">{title}</p>}
-        {children && <div className="leading-relaxed opacity-90">{children}</div>}
+        {title && <p className={cn("font-semibold", accent)}>{title}</p>}
+        {children && <div className="leading-relaxed">{children}</div>}
       </div>
     </div>
   );

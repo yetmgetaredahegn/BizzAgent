@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
 
+import { SdgSwatch } from "@/components/ui/sdg-swatch";
 import type { FieldKind } from "@/lib/form-schema";
 import { cn, formatDate, formatETB, formatNumber } from "@/lib/format";
 import { parseSdg } from "@/lib/sdg";
@@ -92,7 +93,7 @@ export function FieldValue({ kind, value }: { kind: FieldKind; value: unknown })
             <span className="font-semibold">Women {o.women_percentage}%</span>
             <span className="text-subtle"> · </span>
             <span className="font-semibold">Men {o.men_percentage}%</span>
-            <span className={cn("ml-2 text-xs", Math.abs(total - 100) > 0.5 ? "font-semibold text-rose-600" : "text-subtle")}>
+            <span className={cn("ml-2 text-xs", Math.abs(total - 100) > 0.5 ? "font-semibold text-contradictory" : "text-subtle")}>
               total {total}%
             </span>
           </p>
@@ -155,7 +156,7 @@ export function FieldValue({ kind, value }: { kind: FieldKind; value: unknown })
       return (
         <ul className="grid gap-2 sm:grid-cols-2">
           {(value as ProductService[]).map((p, i) => (
-            <li key={i} className="rounded-xl bg-paper p-3 ring-1 ring-line">
+            <li key={i} className="rounded-stamp bg-paper p-3 ring-1 ring-line">
               <p className="text-sm font-semibold text-ink">{p.product_service ?? "—"}</p>
               <p className="mt-1 text-xs text-muted">{p.market_served ?? "Market not given"}</p>
               <p className="text-xs text-subtle">{p.distribution_channels ?? "Channel not given"}</p>
@@ -168,7 +169,7 @@ export function FieldValue({ kind, value }: { kind: FieldKind; value: unknown })
       return (
         <ul className="space-y-2">
           {(value as RequestedConsultant[]).map((c, i) => (
-            <li key={i} className="rounded-xl bg-paper p-3 text-sm ring-1 ring-line">
+            <li key={i} className="rounded-stamp bg-paper p-3 text-sm ring-1 ring-line">
               <p className="font-semibold text-ink">{c.technical_expertise_request ?? "—"}</p>
               <p className="mt-1 text-muted">Challenge: {c.problem_challenge_description ?? "—"}</p>
             </li>
@@ -187,7 +188,7 @@ export function FieldValue({ kind, value }: { kind: FieldKind; value: unknown })
                 <span
                   className={cn(
                     "grid size-4 shrink-0 place-items-center rounded border",
-                    on ? "border-ink-600 bg-ink-600 text-white" : "border-line-strong bg-surface",
+                    on ? "border-stamp bg-stamp text-on-stamp" : "border-line-strong bg-surface",
                   )}
                   aria-hidden
                 >
@@ -217,13 +218,8 @@ export function FieldValue({ kind, value }: { kind: FieldKind; value: unknown })
           {(value as string[]).map((label) => {
             const sdg = parseSdg(label);
             return (
-              <li key={label} className="inline-flex items-center gap-2 rounded-lg bg-paper py-1 pr-3 pl-1 text-sm ring-1 ring-line">
-                <span
-                  className="grid size-7 place-items-center rounded-md text-xs font-bold text-white"
-                  style={{ background: sdg?.color ?? "#64748b" }}
-                >
-                  {sdg?.number ?? "?"}
-                </span>
+              <li key={label} className="rounded-stamp inline-flex items-center gap-2 bg-paper py-1 pr-3 pl-1 text-sm ring-1 ring-line">
+                <SdgSwatch sdg={sdg} className="size-7 text-xs" />
                 {sdg?.name ?? label}
               </li>
             );

@@ -2,7 +2,7 @@
 
 > **What this is:** the architecture, following arc42 with C4 diagrams: context, containers, components, runtime sequences, deployment, cross-cutting concerns, quality, risks.
 > **Who reads it:** engineers and reviewers. Read the [LangGraph primer](../onboarding/LANGGRAPH_PRIMER.md) alongside it.
-> **Last reviewed:** 2026-10-02
+> **Last reviewed:** 2026-12-11
 
 Decisions are in [`adr/`](adr/). The skills are detailed in [agents.md](agents.md); the agentic
 runtime is in [agent-operating-model.md](agent-operating-model.md).
@@ -21,7 +21,8 @@ runtime is in [agent-operating-model.md](agent-operating-model.md).
 
 - Python 3.13 with FastAPI and LangGraph 1.2.x; Next.js 16 for the web.
 - SQLite now, PostgreSQL before any external organisation is onboarded.
-- Hosted model APIs in production, Ollama in development, fakes in CI.
+- Managed hosted models by default; per workspace, the user's own key, their computer's model or
+  their own agent ([ADR-0035](adr/0035-choose-your-ai.md)). Ollama in development, fakes in CI.
 - No secrets in the repo.
 
 ## 2. Context (C4 level 1)
@@ -31,7 +32,9 @@ flowchart LR
   V[Venture users<br/>explorer · team · business · collective] -->|web, voice| BA((BizzAgent))
   P[Partner users<br/>funder · program · support_org] -->|partner portal| BA
   AI[ChatGPT / Claude / other MCP clients] -->|MCP connector| BA
-  BA --> LLM[Hosted LLM APIs<br/>per role]
+  BA --> LLM[Hosted LLM APIs<br/>per role · managed or user's key]
+  D[Desktop app<br/>model runner] <-->|outbound WebSocket| BA
+  D --> LM[User's local model<br/>Ollama · LM Studio]
   BA --> SP[Speech APIs / local Whisper, MMS, Kokoro]
   BA --> SR[Search provider]
   BA --> PAY[Payment gateways]
@@ -217,6 +220,9 @@ flowchart TD
 | CI | `fake` per role | fake | SQLite in a temp directory | No network; fake search |
 | Local dev | Ollama models per role | local Whisper / Kokoro (extras) | SQLite in `backend/var/` | `langgraph dev` for Studio |
 | Production | Hosted APIs per role, with fallbacks | Hosted speech where it supports am/om (verified per provider), else local | PostgreSQL + object storage | Keys from a secret manager; RLS before external organisations |
+| Production, user's AI | Per workspace: the user's provider key, or their computer's model through the desktop runner ([ADR-0036](adr/0036-device-model-runner.md)) | As production | As production | Key vault master key from the secret manager; device socket `/v1/devices/runner` |
+| Desktop app | None in the app; it relays to the user's local model | — | None; it loads the hosted web app | Tauri 2 shell + Rust runner, signed builds |
+| Self-hosted (later) | Ollama or vLLM per role | Local (extras) | SQLite or PostgreSQL on the organisation's server | `docker compose --profile local`; for organisations that need data residency |
 
 ## 8. Cross-cutting concepts
 
@@ -225,7 +231,9 @@ flowchart TD
 - **Configuration.**
   - Process settings come from `Settings`.
   - Run settings come from `context_schema=RuntimeContext`: org, country pack, enabled
-    languages, the call configuration in the funding skill, and the autonomy policy.
+    languages, the call configuration in the funding skill, the autonomy policy, and the **AI
+    mode with the resolved model per role**. Decrypted keys exist only in this context, never in
+    state, so they are never checkpointed ([ADR-0035](adr/0035-choose-your-ai.md)).
 - **Retries and fallbacks.** Every LLM node has a `RetryPolicy` and a deterministic fallback
   (template or ask the user). Each model role has `with_fallbacks`.
 - **Streaming.** `stream_mode=["updates","custom"]`. Stage events come from `get_stream_writer()`
@@ -264,6 +272,9 @@ The ADR list is in [adr/README.md](adr/README.md).
 | Cross-tenant leak | Scoped repositories, tests, RLS before external organisations |
 | Over-autonomous agent | Conservative defaults, approvals, hard L3 exclusions, budgets, activity log |
 | Docs drift | Docs are authoritative and updated in the same PR |
+| Weak user-chosen models, especially in am/om | Model check per capability, template fallback, beta label, evals per model set |
+| A user's key leaks | Context-only keys, envelope encryption, redaction, tests that scan checkpoints |
+| Device-mode missions stall when the computer is off | Durable pause and resume, a clear "waiting for your computer" state, warning before choosing the mode |
 
 **Known debt:**
 

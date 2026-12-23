@@ -8,11 +8,11 @@ import { useI18n, type MessageId } from "@/i18n";
 import { cn } from "@/lib/format";
 
 import { SECTIONS, type Section } from "./sections-list";
-import { AutonomySection, ConnectorsSection, InstructionsSection, LanguageSection, MemorySection, NotificationsSection } from "./sections";
-
+import { AppearanceSection, AutonomySection, ConnectorsSection, InstructionsSection, LanguageSection, MemorySection, NotificationsSection } from "./sections";
 
 const VIEW: Record<Section, () => React.ReactNode> = {
   language: () => <LanguageSection />,
+  appearance: () => <AppearanceSection />,
   memory: () => <MemorySection />,
   autonomy: () => <AutonomySection />,
   instructions: () => <InstructionsSection />,

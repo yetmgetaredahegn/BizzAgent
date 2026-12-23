@@ -67,24 +67,25 @@ export function FileDrop({
           pick(event.dataTransfer.files[0]);
         }}
         className={cn(
-          "group relative flex min-h-44 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed p-5 text-center transition-colors",
-          dragging ? "border-brand-500 bg-brand-50" : value ? "border-transparent bg-ink" : "border-line-strong bg-surface hover:border-brand-400 hover:bg-brand-50/40",
+          "group rounded-sheet relative flex min-h-44 cursor-pointer flex-col items-center justify-center overflow-hidden border-2 border-dashed p-5 text-center transition-colors",
+          dragging ? "border-stamp bg-stamp/8" : value ? "border-transparent bg-paper" : "border-line-strong bg-surface hover:border-stamp hover:bg-stamp/8",
         )}
       >
         {value ? (
           <>
-            <Image src={value.url} alt="" fill unoptimized className="object-cover opacity-80" />
-            <span className="relative mt-auto inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-ink shadow">
+            <Image src={value.url} alt="" fill unoptimized className="object-cover" />
+            {/* Labels sit on solid pills, so they read over any photo. */}
+            <span className="relative mt-auto inline-flex items-center gap-1.5 rounded-full bg-surface/90 px-3 py-1.5 text-xs font-semibold text-ink ring-1 ring-line">
               <RefreshCw className="size-3.5" aria-hidden /> {replaceLabel}
             </span>
-            <span className="relative mt-2 max-w-full truncate text-xs text-white/90">{value.file.name}</span>
+            <span className="relative mt-2 max-w-full truncate rounded-full bg-surface/90 px-2.5 py-0.5 text-xs text-ink">{value.file.name}</span>
           </>
         ) : (
           <>
-            <span className="grid size-12 place-items-center rounded-2xl bg-brand-50 text-brand-600 transition-transform group-hover:scale-105">
+            <span className="rounded-sheet grid size-12 place-items-center bg-stamp/8 text-stamp transition-transform group-hover:scale-105">
               <Camera className="size-5" aria-hidden />
             </span>
-            <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700">
+            <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-stamp">
               <ImageUp className="size-4" aria-hidden /> {pickLabel}
             </span>
             <span className="mt-1 text-xs text-subtle">{hint}</span>

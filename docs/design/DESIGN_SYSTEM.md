@@ -2,14 +2,16 @@
 
 > **What this is:** the component library: foundations, signature components (anatomy, states, accessibility, do/don't), core components and the PR checklist.
 > **Who reads it:** front-end engineers and designers. The brand rationale is in [BRAND.md](BRAND.md); screens are in [ux-spec.md](ux-spec.md).
-> **Last reviewed:** 2026-10-02
+> **Last reviewed:** 2026-12-10
 
 ## 1. Foundations
 
 - **Tokens.** [tokens.json](tokens.json) is the only source of colours, type, space, radius,
   shadow and motion. Components never use raw hex values.
-- **Themes.** Light and dark come from the same token names. The theme follows the system
-  setting, with a manual override.
+- **Themes.** Light and dark come from the same token names. Light is the default; dark is a
+  choice in Settings › Appearance (light, dark, or the same as this device). A script in the
+  root layout applies the saved choice before the first paint. Public pages are always light
+  (`.always-light` on the `(marketing)` layout).
 - **Type.** Display: Familjen Grotesk. Body: Atkinson Hyperlegible Next. Figures: Atkinson
   Hyperlegible Mono. Ge'ez: Noto Sans/Serif Ethiopic. Use `font-variant-numeric: tabular-nums`
   for all money.
@@ -52,6 +54,8 @@ Shows a field's provenance status.
 - **A11y:** `role="img"` with an `aria-label` such as "Established: from licence photo".
 - **Do:** place it next to the value.
 - **Don't:** use colour alone, or use it decoratively.
+- **StatusBadge** (funding, pack and review screens) shows the same ring and colour. Its label
+  is English for reviewers, or the applicant's language with `localized`.
 
 ### ReceiptTape
 
@@ -128,6 +132,9 @@ Push-to-talk.
   has a draft and a file copy. At most 2 layers. Text remains on the top sheet.
 - **LedgerRule.** Faint 1 px horizontal rules between rows (`line` token), no vertical rules and
   no boxed cells. Use for any list of label/value facts.
+- **SdgSwatch.** A goal number on its official SDG colour, in white or black, whichever
+  contrasts more (at least 4.58:1 on every colour). The goal's name sits beside it in `ink`, so
+  the page stays neutral.
 
 Delight budget and rules: [ux-principles §4](ux-principles.md#4-balanced-creativity).
 
