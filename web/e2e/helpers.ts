@@ -21,11 +21,13 @@ export async function expectSound(page: Page) {
 }
 
 export async function fillSignUp(page: Page, name: string, project: string) {
+  const email = `${name.toLowerCase()}-${Date.now()}@example.com`;
   await page.getByLabel("Your name").fill(name);
-  await page.getByLabel("Email").fill(`${name.toLowerCase()}-${Date.now()}@example.com`);
+  await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill("a long enough password");
   await page.getByLabel("Name of the project").fill(project);
   await page.getByRole("button", { name: "Create my account" }).click();
+  return email;
 }
 
 export const workspaceIn = (page: Page) => new URL(page.url()).pathname.split("/")[2];

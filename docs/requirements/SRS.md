@@ -47,6 +47,7 @@
 | FR-ACC-006 | The system shall support invitations with a suggested role and plain-language role descriptions in 3 languages. |
 | FR-ACC-007 | Converting a workspace type or legal form shall be a guided flow that writes an audit event. |
 | FR-ACC-008 | Partner reviewers shall see only applications submitted to their own organisation. |
+| FR-ACC-009 | A user shall be able to replace a forgotten password through a one-time link that expires after 60 minutes. The answer to a request shall not reveal whether an account exists. Replacing a password shall end every other session. |
 
 ### 3.2 Concierge — `FR-CON` [C2]
 

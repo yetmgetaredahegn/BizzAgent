@@ -47,6 +47,17 @@ class AuthSession(Base):
     expires_at: Mapped[datetime]
 
 
+class PasswordReset(Base):
+    """A one-time link to choose a new password. At most one per user."""
+
+    __tablename__ = "password_resets"
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    expires_at: Mapped[datetime]
+
+
 class PersonalNumbers(Base):
     """Private to the user. Never joined to a workspace query."""
 

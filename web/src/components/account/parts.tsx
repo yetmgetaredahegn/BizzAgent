@@ -9,7 +9,7 @@ import { LanguageMenu } from "@/components/shell/switchers";
 import { useI18n, type MessageId } from "@/i18n";
 import { cn } from "@/lib/format";
 
-const KNOWN = ["bad_credentials", "email_taken", "rate_limited", "validation_error", "invite_invalid", "network", "owner_stays", "forbidden_action"];
+const KNOWN = ["bad_credentials", "email_taken", "rate_limited", "validation_error", "invite_invalid", "reset_invalid", "network", "owner_stays", "forbidden_action"];
 
 export function accountError(error: unknown): MessageId {
   const code = error instanceof Error ? error.message : "";

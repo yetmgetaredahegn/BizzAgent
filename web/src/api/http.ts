@@ -167,6 +167,10 @@ export const live = {
   markSent: (ws: string, id: string, message: string) => change<CustomerBoard>("POST", lead(ws, id, "/sent"), { message }),
   signUp: (input: SignUpInput) => change<void>("POST", "/auth/signup", input),
   signIn: (email: string, password: string) => change<void>("POST", "/auth/login", { email, password }),
+  /** `mail` is false when this server cannot send mail. It never says whether the account exists. */
+  forgotPassword: (email: string) => request<{ mail: boolean }>("POST", "/auth/forgot", { email }),
+  resetPassword: (code: string, password: string) => change<void>("POST", "/auth/reset", { code, password }),
+  changePassword: (current: string, password: string) => change<void>("POST", "/me/password", { current, password }),
   signOut: () => change<void>("POST", "/auth/logout"),
   deleteAccount: (password: string) => change<void>("POST", "/me/delete", { password }),
   exportUrl: "/v1/me/export",

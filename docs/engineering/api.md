@@ -318,6 +318,9 @@ writes from an origin that is not configured are refused with `origin_refused`.
 |---|---|---|
 | POST 🌐 | `/auth/signup` | `{email, password, name, language, workspace, kind, idea?}` → sets the cookie (409 `email_taken`) |
 | POST 🌐 | `/auth/login` | `{email, password}` → sets the cookie (401 `bad_credentials`, 429 `rate_limited`) |
+| POST 🌐 | `/auth/forgot` | `{email}` → `{mail}`: whether this server can send mail, never whether the account exists |
+| POST 🌐 | `/auth/reset` | `{code, password}` → sets the cookie and ends every other session (404 `reset_invalid`) |
+| POST | `/me/password` | `{current, password}` → the same (401 `bad_credentials`) |
 | POST | `/auth/logout` | → 204; the session ends on the server |
 | GET / PATCH | `/me` | Profile and workspaces / `{language}` |
 | GET / PUT | `/me/runway` | The caller's private numbers and runway / `{savings, monthlySpend}` |

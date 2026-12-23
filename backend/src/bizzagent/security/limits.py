@@ -44,5 +44,7 @@ class SlidingWindow:
 
 
 login_attempts = SlidingWindow(limit=10, seconds=15 * 60)
+#: Password links per address, so nobody's inbox can be flooded.
+reset_requests = SlidingWindow(limit=3, seconds=60 * 60)
 #: Model calls per user, so a stuck page cannot run up someone's bill.
 model_calls = SlidingWindow(limit=40, seconds=60 * 60)
