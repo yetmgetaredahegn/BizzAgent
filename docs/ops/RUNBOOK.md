@@ -38,7 +38,8 @@ docker compose up -d --build
 - To try it on your own machine, set `BIZZAGENT_HOST=localhost`. The browser will warn about the
   certificate, because Caddy signs its own there.
 - `scripts/smoke_deploy.sh` starts everything under a throwaway name, checks sign-up, restarts and
-  backups, then removes it. CI runs it on every pull request.
+  backups, then removes it. Docker picks free ports for it, so 80 and 443 may be in use. CI runs it
+  on every pull request.
 - To let people reset a password themselves, add the mail settings from `.env.example`.
 - Not built yet: checking that a new account's email address belongs to the person.
 
