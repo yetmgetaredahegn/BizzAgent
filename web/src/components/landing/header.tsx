@@ -3,6 +3,7 @@
 import { Menu } from "lucide-react";
 import Link from "next/link";
 
+import { START_HREF } from "@/api/mode";
 import { Logo } from "@/components/ds/logo";
 import { Popover } from "@/components/ds/popover";
 import { LanguageSwitch } from "@/components/language";
@@ -40,7 +41,7 @@ export function LandingHeader() {
         </nav>
         <div className="flex items-center gap-1 tablet:gap-2">
           <LanguageSwitch />
-          <ButtonLink href="/start" size="sm" className="hidden tablet:inline-flex">
+          <ButtonLink href={START_HREF} size="sm" className="hidden tablet:inline-flex">
             {t("landing.cta.start")}
           </ButtonLink>
           {/* Below laptop the section links live in a menu; below tablet it also holds the CTA. */}
@@ -57,7 +58,7 @@ export function LandingHeader() {
                     {t(link.label)}
                   </a>
                 ))}
-                <ButtonLink href="/start" onClick={close} className="mt-2 tablet:hidden">
+                <ButtonLink href={START_HREF} onClick={close} className="mt-2 tablet:hidden">
                   {t("landing.cta.start")}
                 </ButtonLink>
               </nav>

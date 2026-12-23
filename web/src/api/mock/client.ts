@@ -1081,6 +1081,7 @@ export const mockClient: BizzAgentApi = {
       const b = builderOf(state, workspaceId);
       const r = b.rounds[b.rounds.length - 1];
       b.maxRounds = maxRounds;
+      if (input.segment !== undefined) r.segment = input.segment.trim();
       r.criteria = input.criteria.map((c, i) => ({ id: `c${i + 1}`, signal: c.signal, minCount: c.minCount, of: c.of, ...(c.signal === "pay" ? { minBirr: c.minBirr } : {}) }));
       r.confirmedAt = null;
     });

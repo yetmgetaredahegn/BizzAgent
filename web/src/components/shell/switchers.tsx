@@ -4,6 +4,7 @@ import { Check, ChevronDown, FlaskConical, Languages, Lock } from "lucide-react"
 import { useRouter } from "next/navigation";
 
 import { api, type Persona, type WorkspaceSummary } from "@/api";
+import { LIVE, workspaceHome } from "@/api/mode";
 import { useQuery } from "@/api/use-query";
 import { Popover } from "@/components/ds/popover";
 import { Tag } from "@/components/ds/tag";
@@ -13,16 +14,11 @@ import { cn } from "@/lib/format";
 import { setLang } from "@/components/language";
 import type { Lang } from "@/lib/types";
 
-function homeFor(ws: WorkspaceSummary): string {
-  return ws.type === "partner" ? `/p/${ws.id}` : `/w/${ws.id}`;
-}
-
 export function WorkspaceSwitcher({ current, all }: { current: WorkspaceSummary; all: WorkspaceSummary[] }) {
   const { t } = useI18n();
   const router = useRouter();
   return (
     <Popover
-      label={t("ws.switch")}
       align="left"
       className="min-w-0"
       trigger={
@@ -31,13 +27,14 @@ export function WorkspaceSwitcher({ current, all }: { current: WorkspaceSummary;
             <span className="block truncate font-display text-[15px] leading-tight font-semibold">{current.name}</span>
             <span className="num block text-[11px] leading-tight text-muted">{t(`ws.type.${current.type}`)}</span>
           </span>
+          <span className="sr-only">{t("ws.switch")}</span>
           <ChevronDown className="size-4 shrink-0 text-muted" aria-hidden />
         </>
       }
     >
       {(close) => (
         <div className="flex flex-col gap-1">
-          <button
+          {!LIVE && <button
             type="button"
             onClick={() => {
               close();
@@ -46,14 +43,14 @@ export function WorkspaceSwitcher({ current, all }: { current: WorkspaceSummary;
             className="min-touch rounded-sheet flex items-center gap-2 bg-copy-yellow px-3 py-2 text-left text-sm font-semibold hover:brightness-95"
           >
             <Lock className="size-4" aria-hidden /> {t("ws.personal")}
-          </button>
+          </button>}
           {all.map((ws) => (
             <button
               key={ws.id}
               type="button"
               onClick={() => {
                 close();
-                router.push(homeFor(ws));
+                router.push(workspaceHome(ws));
               }}
               className="min-touch rounded-sheet flex items-center justify-between gap-2 px-3 py-2 text-left hover:bg-ink/5"
             >
@@ -72,11 +69,11 @@ export function WorkspaceSwitcher({ current, all }: { current: WorkspaceSummary;
 
 /** Compact language menu for the shell header (the segmented switch is used on the landing page). */
 export function LanguageMenu() {
-  const { lang, t } = useI18n();
+  const { lang } = useI18n();
   const short: Record<Lang, string> = { en: "EN", am: "አማ", om: "OM" };
   return (
     <Popover
-      label={`${t("action.open")}: ${LANGUAGES.find((l) => l.id === lang)?.native}`}
+      label={`${short[lang]}: ${LANGUAGES.find((l) => l.id === lang)?.native}`}
       trigger={
         <>
           <Languages className="size-4 text-muted" aria-hidden />
@@ -97,7 +94,8 @@ export function LanguageMenu() {
                 aria-checked={lang === option.id}
                 lang={option.id}
                 onClick={() => {
-                  void api.updateLanguage(option.id);
+                  // Signed-out visitors have no profile to update; the choice is kept on this device either way.
+                  void api.updateLanguage(option.id).catch(() => undefined);
                   setLang(option.id);
                   close();
                 }}
@@ -137,7 +135,7 @@ export function PersonaSwitcher({ currentId }: { currentId: string }) {
               onClick={async () => {
                 await api.setPersona(p.id);
                 close();
-                router.push(homeFor(p.workspaces[0]));
+                router.push(workspaceHome(p.workspaces[0]));
               }}
               className="min-touch rounded-sheet flex items-start justify-between gap-2 px-3 py-2 text-left hover:bg-ink/5"
             >

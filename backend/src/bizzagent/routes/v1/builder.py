@@ -27,6 +27,8 @@ class CriterionIn(Body):
 class ThresholdsIn(Body):
     criteria: list[CriterionIn] = Field(max_length=6)
     max_rounds: int | None = None
+    #: Who this round talks to. Left as it was when missing.
+    segment: str | None = Field(default=None, max_length=120)
 
 
 class EvidenceIn(Body):
@@ -89,7 +91,7 @@ def validation(ws: str, user: UserId) -> dict[str, Any]:
 @router.put("/validation/thresholds")
 def set_thresholds(ws: str, body: ThresholdsIn, user: UserId) -> dict[str, Any]:
     criteria = [c.model_dump(by_alias=True) for c in body.criteria]
-    return builder.set_thresholds(user, ws, criteria, body.max_rounds)
+    return builder.set_thresholds(user, ws, criteria, body.max_rounds, body.segment)
 
 
 @router.post("/validation/confirm")

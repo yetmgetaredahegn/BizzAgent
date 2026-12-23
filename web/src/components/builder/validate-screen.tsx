@@ -14,6 +14,7 @@ import { useI18n, type MessageId } from "@/i18n";
 import { cn } from "@/lib/format";
 import { MAX_INTERVIEWS, MAX_ROUNDS, validateCriteria } from "@/lib/validation";
 
+import { IdeaPanel } from "./idea-panel";
 import { BLD_ERRORS, errorId, field } from "./parts";
 
 const VERDICT_STYLE: Record<Verdict, string> = {
@@ -68,6 +69,7 @@ function ThresholdsEditor({ round, maxRounds, showRounds }: { round: ValidationR
   const { workspace } = useWorkspace();
   const [rows, setRows] = useState<Row[]>(() => rowsOf(round));
   const [rounds, setRounds] = useState(String(maxRounds));
+  const [segment, setSegment] = useState(round.segment);
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<MessageId | null>(null);
@@ -86,7 +88,7 @@ function ThresholdsEditor({ round, maxRounds, showRounds }: { round: ValidationR
     setBusy(true);
     setFailed(null);
     try {
-      await api.setThresholds(workspace.id, { criteria, maxRounds: Number(rounds) });
+      await api.setThresholds(workspace.id, { criteria, maxRounds: Number(rounds), segment });
       await api.confirmThresholds(workspace.id);
     } catch (error) {
       setFailed(errorId(error, BLD_ERRORS, "bld.err"));
@@ -97,6 +99,10 @@ function ThresholdsEditor({ round, maxRounds, showRounds }: { round: ValidationR
 
   return (
     <div className="flex flex-col gap-4">
+      <label className="flex flex-col gap-1 text-sm">
+        <span className="text-muted">{t("bld.round.new.segment")}</span>
+        <input value={segment} onChange={(event) => setSegment(event.target.value)} maxLength={120} className={field} />
+      </label>
       <p className="text-sm text-muted">{t("bld.th.hint")}</p>
       <ul className="flex flex-col gap-3">
         {rows.map((row, i) => (
@@ -429,9 +435,7 @@ export function ValidateScreen() {
   return (
     <Page eyebrow={workspace.name} title={t("bld.val.title")}>
       <p className="max-w-2xl text-muted">{t("bld.val.sub")}</p>
-      <Panel title={t("bld.val.idea")}>
-        {data.idea ? <blockquote className="font-display text-lg leading-snug">{data.idea}</blockquote> : <p className="text-muted">{t("bld.val.empty")}</p>}
-      </Panel>
+      <IdeaPanel idea={data.idea} canManage={data.canManage} />
       {!data.canManage && <p className="text-sm text-muted">{t("bld.readonly")}</p>}
       <section aria-labelledby="round-h" className="flex flex-col gap-5">
         <div>

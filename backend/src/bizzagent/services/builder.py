@@ -133,7 +133,11 @@ def set_idea(user_id: str, workspace_id: str, idea: str) -> dict[str, Any]:
 
 
 def set_thresholds(
-    user_id: str, workspace_id: str, criteria: list[dict[str, Any]], max_rounds: int | None
+    user_id: str,
+    workspace_id: str,
+    criteria: list[dict[str, Any]],
+    max_rounds: int | None,
+    segment: str | None = None,
 ) -> dict[str, Any]:
     with write_session() as session:
         scope = scope_for(session, user_id, workspace_id)
@@ -160,6 +164,8 @@ def set_thresholds(
             raise DomainError("invalid_thresholds")
         scope.workspace.max_rounds = limit
         round_.criteria = rows
+        if segment is not None:
+            round_.segment = segment
         round_.confirmed_at = None
         return _validation_view(session, scope)
 

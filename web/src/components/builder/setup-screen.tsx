@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { api, type ArtifactDetail, type EquityView, type Founder, type Milestone, type MilestoneKind, type SetupView } from "@/api";
+import { LIVE } from "@/api/mode";
 import { useQuery } from "@/api/use-query";
 import { CalcResultRow } from "@/components/ds/calc-tape";
 import { CostTicket } from "@/components/ds/cost-ticket";
@@ -13,12 +14,13 @@ import { EmptyState } from "@/components/ds/states";
 import { Tag } from "@/components/ds/tag";
 import { LaunchView, LegalView } from "@/components/file/views/checklists";
 import { useWorkspace } from "@/components/shell/workspace-context";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { Button, buttonClass, ButtonLink } from "@/components/ui/button";
 import { useI18n, type MessageId } from "@/i18n";
 import { equitySplit } from "@/lib/calc";
 import { cn } from "@/lib/format";
 import { formatCalcValue } from "@/lib/format-calc";
 
+import { DesignationLive } from "./designation-live";
 import { BLD_ERRORS, errorId, field } from "./parts";
 
 function ErrorLine({ id }: { id: MessageId | null }) {
@@ -64,7 +66,9 @@ function EquityTape({ equity }: { equity: EquityView }) {
 function EquityForm({ equity, canManage }: { equity: EquityView; canManage: boolean }) {
   const { t } = useI18n();
   const { workspace } = useWorkspace();
-  const [founders, setFounders] = useState<{ name: string; pct: string }[]>(() => equity.plan.founders.map((f) => ({ name: f.name, pct: String(f.pct) })));
+  const [founders, setFounders] = useState<{ name: string; pct: string }[]>(() =>
+    equity.plan.founders.length > 0 ? equity.plan.founders.map((f) => ({ name: f.name, pct: String(f.pct) })) : [{ name: "", pct: "" }],
+  );
   const [vest, setVest] = useState(String(equity.plan.vestMonths));
   const [cliff, setCliff] = useState(String(equity.plan.cliffMonths));
   const [start, setStart] = useState(equity.plan.startedAt);
@@ -72,6 +76,7 @@ function EquityForm({ equity, canManage }: { equity: EquityView; canManage: bool
   const [failed, setFailed] = useState<MessageId | null>(null);
 
   const parsed: Founder[] = founders.map((f) => ({ name: f.name.trim(), pct: Number(f.pct) }));
+  const started = founders.some((f) => f.pct.trim() !== "");
   let total: number | null = null;
   try {
     total = parsed.length > 0 && parsed.every((f) => Number.isFinite(f.pct) && f.pct >= 0 && f.pct <= 100) ? equitySplit(parsed).value : null;
@@ -149,7 +154,7 @@ function EquityForm({ equity, canManage }: { equity: EquityView; canManage: bool
           <input type="date" value={start} onChange={(event) => setStart(event.target.value)} disabled={!canManage} className={cn(field, "num")} />
         </label>
       </div>
-      {total !== null && (
+      {started && total !== null && (
         <p role="status" className={cn("text-sm", total === 100 ? "text-muted" : "font-semibold text-contradictory")}>
           {t("bld.eq.draftTotal", { total })}
         </p>
@@ -171,13 +176,15 @@ function EquityPanel({ setup, wsId }: { setup: SetupView; wsId: string }) {
       <div className="flex flex-col gap-5">
         <p className="max-w-2xl text-sm text-muted">{t("bld.eq.sub")}</p>
         <EquityForm key={JSON.stringify(setup.equity.plan)} equity={setup.equity} canManage={setup.canManage} />
-        <EquityTape equity={setup.equity} />
-        <div className="flex flex-wrap items-center gap-3">
-          <p className="text-sm">{t("bld.eq.advisor")}</p>
-          <ButtonLink href={`/w/${wsId}/talk?topic=setup`} variant="secondary" size="sm">
-            {t("bld.eq.advisor.cta")}
-          </ButtonLink>
-        </div>
+        {setup.equity.plan.founders.length > 0 && <EquityTape equity={setup.equity} />}
+        {!LIVE && (
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-sm">{t("bld.eq.advisor")}</p>
+            <ButtonLink href={`/w/${wsId}/talk?topic=setup`} variant="secondary" size="sm">
+              {t("bld.eq.advisor.cta")}
+            </ButtonLink>
+          </div>
+        )}
       </div>
     </Panel>
   );
@@ -236,14 +243,14 @@ function MilestoneForm({ kind, milestone, label, canManage }: { kind: MilestoneK
   );
 }
 
-function DesignationPanel({ setup }: { setup: SetupView }) {
+/** The prototype's check: no sourced rule, so it never claims a result, and a priced export on demo credits. */
+function DesignationDemo({ setup }: { setup: SetupView }) {
   const { t } = useI18n();
   const { workspace } = useWorkspace();
   const { data: estimate } = useQuery("estimate:pdf", () => api.estimateExport("pdf"));
   const [confirming, setConfirming] = useState(false);
   const [failed, setFailed] = useState<MessageId | null>(null);
   const { designation, pack } = setup;
-  const at = (kind: MilestoneKind) => setup.milestones.find((m) => m.kind === kind);
 
   async function build() {
     setFailed(null);
@@ -256,42 +263,54 @@ function DesignationPanel({ setup }: { setup: SetupView }) {
   }
 
   return (
+    <>
+      <p className="max-w-2xl text-sm text-muted">{t("bld.dz.sub")}</p>
+      <div role="status" className="rounded-sheet flex flex-col gap-1 bg-surface p-4 ring-1 ring-line-strong">
+        <strong className="font-display text-xl">{t(`bld.dz.result.${designation.result}` as MessageId)}</strong>
+        {designation.result === "cannot_tell" && <span className="text-sm">{t("bld.dz.cannot_tell.d", { n: designation.unsourced, total: designation.criteria.length })}</span>}
+      </div>
+      <ul className="ledger-rule">
+        {designation.criteria.map((criterion) => (
+          <li key={criterion.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 first:pt-0 last:pb-0">
+            <span>{t(`bld.dz.topic.${criterion.id}` as MessageId)}</span>
+            <Tag highlight={criterion.status === "not_met"}>{t(`bld.dz.status.${criterion.status}` as MessageId)}</Tag>
+          </li>
+        ))}
+      </ul>
+      <div className="flex flex-col gap-3">
+        <h3 className="font-display text-lg font-semibold">{t("bld.dz.pack.title")}</h3>
+        <p className="max-w-2xl text-sm text-muted">{t("bld.dz.pack.d")}</p>
+        {pack ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <Tag>{t("bld.dz.pack.done")}</Tag>
+            <ButtonLink href={`/w/${workspace.id}/documents`} variant="secondary" size="sm">
+              {t("bld.dz.pack.open")}
+            </ButtonLink>
+          </div>
+        ) : confirming && estimate ? (
+          <CostTicket estimate={{ ...estimate, action: t("bld.dz.pack.cost") }} onConfirm={() => void build()} onCancel={() => setConfirming(false)} confirmLabel={t("bld.dz.pack.make")} />
+        ) : (
+          setup.canManage && (
+            <Button variant="secondary" size="sm" className="w-fit" onClick={() => setConfirming(true)}>
+              {t("bld.dz.pack.make")}
+            </Button>
+          )
+        )}
+        <ErrorLine id={failed} />
+      </div>
+    </>
+  );
+}
+
+function DesignationPanel({ setup }: { setup: SetupView }) {
+  const { t } = useI18n();
+  const { designation } = setup;
+  const at = (kind: MilestoneKind) => setup.milestones.find((m) => m.kind === kind);
+
+  return (
     <Panel title={t("bld.setup.designation")}>
       <div id="designation" className="flex scroll-mt-20 flex-col gap-5">
-        <p className="max-w-2xl text-sm text-muted">{t("bld.dz.sub")}</p>
-        <div role="status" className="rounded-sheet flex flex-col gap-1 bg-surface p-4 ring-1 ring-line-strong">
-          <strong className="font-display text-xl">{t(`bld.dz.result.${designation.result}` as MessageId)}</strong>
-          {designation.result === "cannot_tell" && <span className="text-sm">{t("bld.dz.cannot_tell.d", { n: designation.unsourced, total: designation.criteria.length })}</span>}
-        </div>
-        <ul className="ledger-rule">
-          {designation.criteria.map((criterion) => (
-            <li key={criterion.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 first:pt-0 last:pb-0">
-              <span>{t(`bld.dz.topic.${criterion.id}` as MessageId)}</span>
-              <Tag highlight={criterion.status === "not_met"}>{t(`bld.dz.status.${criterion.status}` as MessageId)}</Tag>
-            </li>
-          ))}
-        </ul>
-        <div className="flex flex-col gap-3">
-          <h3 className="font-display text-lg font-semibold">{t("bld.dz.pack.title")}</h3>
-          <p className="max-w-2xl text-sm text-muted">{t("bld.dz.pack.d")}</p>
-          {pack ? (
-            <div className="flex flex-wrap items-center gap-3">
-              <Tag>{t("bld.dz.pack.done")}</Tag>
-              <ButtonLink href={`/w/${workspace.id}/documents`} variant="secondary" size="sm">
-                {t("bld.dz.pack.open")}
-              </ButtonLink>
-            </div>
-          ) : confirming && estimate ? (
-            <CostTicket estimate={{ ...estimate, action: t("bld.dz.pack.cost") }} onConfirm={() => void build()} onCancel={() => setConfirming(false)} confirmLabel={t("bld.dz.pack.make")} />
-          ) : (
-            setup.canManage && (
-              <Button variant="secondary" size="sm" className="w-fit" onClick={() => setConfirming(true)}>
-                {t("bld.dz.pack.make")}
-              </Button>
-            )
-          )}
-          <ErrorLine id={failed} />
-        </div>
+        {LIVE ? <DesignationLive designation={designation} canManage={setup.canManage} /> : <DesignationDemo setup={setup} />}
         <div className="flex flex-col gap-3">
           <MilestoneForm kind="designation_applied" milestone={at("designation_applied")} label={t("bld.dz.applied")} canManage={setup.canManage} />
           <MilestoneForm kind="designation_decided" milestone={at("designation_decided")} label={t("bld.dz.decided")} canManage={setup.canManage} />
@@ -338,9 +357,17 @@ export function SetupScreen() {
           <Panel>
             <EmptyState
               art="clip"
-              title={t("bld.setup.nolegal.title")}
-              body={t("bld.setup.nolegal.body")}
-              action={<ButtonLink href={`/w/${workspace.id}/talk?topic=setup`}>{t("bld.setup.nolegal.cta")}</ButtonLink>}
+              title={t(LIVE ? "reg.none.title" : "bld.setup.nolegal.title")}
+              body={t(LIVE ? "reg.none.d" : "bld.setup.nolegal.body")}
+              action={
+                LIVE ? (
+                  <a href="http://etrade.gov.et" target="_blank" rel="noreferrer" className={buttonClass("secondary")}>
+                    {t("reg.portal")}
+                  </a>
+                ) : (
+                  <ButtonLink href={`/w/${workspace.id}/talk?topic=setup`}>{t("bld.setup.nolegal.cta")}</ButtonLink>
+                )
+              }
             />
           </Panel>
         )}

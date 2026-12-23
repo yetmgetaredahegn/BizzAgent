@@ -80,4 +80,16 @@ export function partnerNavFor(kind: "funder" | "program" | "support_org" | undef
   return PARTNER_NAV.filter((item) => !hidden.includes(item.id));
 }
 
+/** The product's menu on the real backend: only areas the backend serves. */
+export const LIVE_NAV: NavItem[] = [
+  ...BUILDER_NAV.map((item) => ({ ...item, primary: true })),
+  { id: "team", label: "nav.team", href: (ws) => `/w/${ws}/team`, icon: Users, primary: true, match: start("/w/{ws}/team") },
+  { id: "settings", label: "nav.settings", href: () => `/me/settings`, icon: Settings, primary: true, match: (p) => p.startsWith("/me/settings") },
+];
+
+/** Prototype screens stay out of reach in the product: they would show fictional data as if it were real. */
+export function isLivePath(path: string, ws: string): boolean {
+  return path === "/me" || LIVE_NAV.some((item) => item.match?.(path, ws));
+}
+
 export const MORE_ICON = CircleEllipsis;

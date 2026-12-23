@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { START_HREF } from "@/api/mode";
 import { Wordmark } from "@/components/ds/logo";
 import { useI18n } from "@/i18n";
 
@@ -22,10 +23,10 @@ export function LandingFooter() {
           <Link href="/v/demo" className="hover:text-ink hover:underline">
             {t("landing.footer.verify")}
           </Link>
-          <Link href="/start" className="hover:text-ink hover:underline">
+          <Link href={START_HREF} className="hover:text-ink hover:underline">
             {t("landing.footer.privacy")}
           </Link>
-          <Link href="/start" className="hover:text-ink hover:underline">
+          <Link href={START_HREF} className="hover:text-ink hover:underline">
             {t("landing.footer.terms")}
           </Link>
         </nav>
