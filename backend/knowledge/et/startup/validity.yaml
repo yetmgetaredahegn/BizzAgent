@@ -1,0 +1,26 @@
+id: et.startup.validity
+country: et
+topic: startup
+title:
+  en: "How long designation lasts"
+body:
+  en: "Designation is valid for two years from the date it is issued. Apply to renew thirty working days before it ends. In total it cannot last more than eight years."
+sources:
+  - url: "https://justice.gov.et/en/?jet_download=65740b7974a8996ae040f207888439c0b35d36a2"
+    title: "Startup Proclamation No. 1396/2025, Federal Negarit Gazette No. 65, Article 13(1)"
+    retrieved_at: "2026-12-23"
+    excerpt: "A Startup Designation shall be valid for Two years from the date of issue."
+  - url: "https://justice.gov.et/en/?jet_download=65740b7974a8996ae040f207888439c0b35d36a2"
+    title: "Startup Proclamation No. 1396/2025, Federal Negarit Gazette No. 65, Article 13(2)"
+    retrieved_at: "2026-12-23"
+    excerpt: "An application for renewal of a Startup Designation shall be submitted Thirty working days prior to the end of the Two years for which the Designation was valid."
+  - url: "https://justice.gov.et/en/?jet_download=65740b7974a8996ae040f207888439c0b35d36a2"
+    title: "Startup Proclamation No. 1396/2025, Federal Negarit Gazette No. 65, Article 13(4)"
+    retrieved_at: "2026-12-23"
+    excerpt: "A Startup Designation given under this Proclamation shall not in any way stay valid for more than Eight years."
+verified: false
+verified_by: null
+valid_from: "2025-09-02"
+review_due: "2027-06-23"
+params:
+  years: 2

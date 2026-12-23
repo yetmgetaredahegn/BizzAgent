@@ -1,0 +1,16 @@
+id: et.startup.owner
+country: et
+topic: startup
+title:
+  en: "You own the product"
+body:
+  en: "You own the product, process or service you provide or plan to provide, or you show it in your application with a signed affidavit."
+sources:
+  - url: "https://justice.gov.et/en/?jet_download=65740b7974a8996ae040f207888439c0b35d36a2"
+    title: "Startup Proclamation No. 1396/2025, Federal Negarit Gazette No. 65, Article 7(2)(a)"
+    retrieved_at: "2026-12-23"
+    excerpt: "Be the owner of the product, process, or service it provides or intends to provide to the market or be able to demonstrate in its application that it is the owner by a signed affidavit;"
+verified: false
+verified_by: null
+valid_from: "2025-09-02"
+review_due: "2027-06-23"

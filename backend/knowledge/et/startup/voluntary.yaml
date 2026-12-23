@@ -1,0 +1,20 @@
+id: et.startup.voluntary
+country: et
+topic: startup
+title:
+  en: "Designation is optional"
+body:
+  en: "You can run a startup without designation. You need designation to receive the incentives and privileges in the Startup Proclamation."
+sources:
+  - url: "https://justice.gov.et/en/?jet_download=65740b7974a8996ae040f207888439c0b35d36a2"
+    title: "Startup Proclamation No. 1396/2025, Federal Negarit Gazette No. 65, Article 6(1)"
+    retrieved_at: "2026-12-23"
+    excerpt: "Designation for Startup or startup Ecosystem Builders shall not be mandatory to operate as a Startup or startup Ecosystem Builder."
+  - url: "https://justice.gov.et/en/?jet_download=65740b7974a8996ae040f207888439c0b35d36a2"
+    title: "Startup Proclamation No. 1396/2025, Federal Negarit Gazette No. 65, Article 6(2)"
+    retrieved_at: "2026-12-23"
+    excerpt: "being designated as a Startup or startup Ecosystem Builder is a prerequisite to be entitled for the incentives and privileges provided under this Proclamation."
+verified: false
+verified_by: null
+valid_from: "2025-09-02"
+review_due: "2027-06-23"

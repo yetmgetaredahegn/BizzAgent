@@ -1,0 +1,46 @@
+"""A small in-process sliding-window limiter for sign-in attempts.
+
+It is per process: behind several workers the effective limit multiplies. Put a
+shared limiter at the proxy before running more than one worker.
+"""
+
+import time
+from collections import defaultdict, deque
+from threading import Lock
+
+
+class SlidingWindow:
+    def __init__(self, limit: int, seconds: float, max_keys: int = 10_000) -> None:
+        self.limit = limit
+        self.seconds = seconds
+        self.max_keys = max_keys
+        self._hits: dict[str, deque[float]] = defaultdict(deque)
+        self._lock = Lock()
+
+    def allow(self, key: str) -> bool:
+        """Record an attempt; False once the key has used up its window."""
+        moment = time.monotonic()
+        with self._lock:
+            if len(self._hits) > self.max_keys:
+                self._drop_stale(moment)
+            hits = self._hits[key]
+            while hits and moment - hits[0] > self.seconds:
+                hits.popleft()
+            if len(hits) >= self.limit:
+                return False
+            hits.append(moment)
+            return True
+
+    def _drop_stale(self, moment: float) -> None:
+        for key in [k for k, h in self._hits.items() if not h or moment - h[-1] > self.seconds]:
+            del self._hits[key]
+
+    def clear(self, key: str | None = None) -> None:
+        with self._lock:
+            if key is None:
+                self._hits.clear()
+            else:
+                self._hits.pop(key, None)
+
+
+login_attempts = SlidingWindow(limit=10, seconds=15 * 60)

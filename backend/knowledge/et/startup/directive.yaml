@@ -1,0 +1,16 @@
+id: et.startup.directive
+country: et
+topic: startup
+title:
+  en: "A directive adds more requirements"
+body:
+  en: "The proclamation leaves the growth levels and further eligibility requirements to a directive. BizzAgent has not read the official text of that directive yet, so check it on the official portal before you apply."
+sources:
+  - url: "https://justice.gov.et/en/?jet_download=65740b7974a8996ae040f207888439c0b35d36a2"
+    title: "Startup Proclamation No. 1396/2025, Federal Negarit Gazette No. 65, Article 8(3)"
+    retrieved_at: "2026-12-23"
+    excerpt: "The level of development, eligibility requirements, and details that the certificate should contain will be determined by Directives."
+verified: false
+verified_by: null
+valid_from: "2025-09-02"
+review_due: "2027-06-23"

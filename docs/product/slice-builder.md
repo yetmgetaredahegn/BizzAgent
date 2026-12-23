@@ -64,7 +64,8 @@ flowchart LR
   C -->|pivot| C
   D --> E[Launch my MVP<br/>B7]
   E --> F[Register my business<br/>B8]
-  F --> G[Get startup designation<br/>B9]
+  D --> G[Get startup designation<br/>B9]
+  F --> H
   G --> H[Get into a programme<br/>B10]
   H --> I[Weekly loop<br/>B11]
 ```
@@ -170,13 +171,16 @@ myself and BizzAgent can't flatter me.*
 
 *As a builder, I find out whether I can be a designated startup and get the application ready.*
 
-- Eligibility comes from `rules.designation` over cited pack entries. Every criterion that has no
+- **Registering first is not required.** Article 7(2) of Proclamation 1396/2025 lets an individual
+  who is not registered be designated, so the journey offers designation as soon as the verdict is
+  `go`, next to registration and not after it.
+- Eligibility comes from `rules.designation` over cited pack entries and the builder's own answers. Every criterion that has no
   verified entry is shown as `TODO(source needed)` and the result says "likely eligible" or
   "can't tell yet". It never says "eligible" on unverified criteria.
 - A `DesignationPack` artifact is assembled from the Business File: the profile, the
   `LegalSetupPlan`, the `EvidenceBoard` and the `FinancialSheet`, with each field's provenance.
 - The builder applies on the official platform. A watcher tracks the decision window
-  (`TODO(source needed)` for its length) and reminds in EC and GC.
+  (thirty working days, Article 9(4)) and reminds in EC and GC.
 
 ### B10. Get into a programme (N, R)
 

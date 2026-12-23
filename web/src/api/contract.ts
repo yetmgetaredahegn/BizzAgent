@@ -1042,7 +1042,7 @@ export interface EquityView {
   vested: { name: string; pct: number; vestedPct: CalcResultDto }[];
 }
 
-export type DesignationStatus = "met" | "not_met" | "unverified" | "no_source";
+export type DesignationStatus = "met" | "not_met" | "unverified" | "no_source" | "needs_answer";
 
 export type DesignationResultId = "eligible" | "likely_eligible" | "cannot_tell" | "not_eligible";
 

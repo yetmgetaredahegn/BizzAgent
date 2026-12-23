@@ -6,7 +6,7 @@
  * ground (docs/product/slice-builder.md, B9; SRS FR-BLD-004).
  */
 
-export type CriterionStatus = "met" | "not_met" | "unverified" | "no_source";
+export type CriterionStatus = "met" | "not_met" | "unverified" | "no_source" | "needs_answer";
 
 export type DesignationResult = "eligible" | "likely_eligible" | "cannot_tell" | "not_eligible";
 
@@ -14,7 +14,7 @@ export type DesignationResult = "eligible" | "likely_eligible" | "cannot_tell" |
 export interface PackedCriterion {
   id: string;
   /** The pack entry that states the rule; `null` when the pack has none. */
-  entry: { id: string; verified: boolean; passes: boolean } | null;
+  entry: { id: string; verified: boolean; /** null until the builder gives the fact the rule needs. */ passes: boolean | null } | null;
 }
 
 export interface CriterionOutcome {
@@ -33,6 +33,7 @@ export interface DesignationCheck {
 export function statusOf(criterion: PackedCriterion): CriterionStatus {
   const entry = criterion.entry;
   if (!entry) return "no_source";
+  if (entry.passes === null) return "needs_answer";
   if (!entry.verified) return "unverified";
   return entry.passes ? "met" : "not_met";
 }
