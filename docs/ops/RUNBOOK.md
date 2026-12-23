@@ -47,3 +47,19 @@ Each run is recorded in `audit_events`. Running a job twice is a no-op.
 | Missions stuck "running" | Checkpointer health; pending interrupts in the inbox; job scheduler |
 | Credits charged on failure | `usage_events` with `status=failed`; run the refund job; file a bug (this breaks an invariant) |
 | Cross-tenant data reported | Treat as a security incident: revoke tokens, audit `audit_events`, notify |
+
+## Run the product locally (real backend)
+
+```bash
+# terminal 1
+cd backend && uv sync --group dev && uv run uvicorn bizzagent.main:app --port 8000
+# terminal 2
+cd web && npm ci && NEXT_PUBLIC_API_MODE=http npm run dev
+```
+
+Open http://localhost:3000 and create an account. The browser talks only to the web server, which
+forwards `/v1` to `BIZZAGENT_API_URL`. `NEXT_PUBLIC_API_MODE` is fixed at build time. Without it
+the web is the prototype on fictional data; in `http` mode prototype screens cannot be reached.
+
+If the web runs on another origin, add it to `BIZZAGENT_FRONTEND_ORIGINS`, or writes are refused
+with `origin_refused`.

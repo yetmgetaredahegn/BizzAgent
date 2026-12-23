@@ -4,6 +4,7 @@ import { Check, ChevronDown, FlaskConical, Languages, Lock } from "lucide-react"
 import { useRouter } from "next/navigation";
 
 import { api, type Persona, type WorkspaceSummary } from "@/api";
+import { LIVE, workspaceHome } from "@/api/mode";
 import { useQuery } from "@/api/use-query";
 import { Popover } from "@/components/ds/popover";
 import { Tag } from "@/components/ds/tag";
@@ -12,10 +13,6 @@ import { useI18n } from "@/i18n";
 import { cn } from "@/lib/format";
 import { setLang } from "@/components/language";
 import type { Lang } from "@/lib/types";
-
-function homeFor(ws: WorkspaceSummary): string {
-  return ws.type === "partner" ? `/p/${ws.id}` : `/w/${ws.id}`;
-}
 
 export function WorkspaceSwitcher({ current, all }: { current: WorkspaceSummary; all: WorkspaceSummary[] }) {
   const { t } = useI18n();
@@ -37,7 +34,7 @@ export function WorkspaceSwitcher({ current, all }: { current: WorkspaceSummary;
     >
       {(close) => (
         <div className="flex flex-col gap-1">
-          <button
+          {!LIVE && <button
             type="button"
             onClick={() => {
               close();
@@ -46,14 +43,14 @@ export function WorkspaceSwitcher({ current, all }: { current: WorkspaceSummary;
             className="min-touch rounded-sheet flex items-center gap-2 bg-copy-yellow px-3 py-2 text-left text-sm font-semibold hover:brightness-95"
           >
             <Lock className="size-4" aria-hidden /> {t("ws.personal")}
-          </button>
+          </button>}
           {all.map((ws) => (
             <button
               key={ws.id}
               type="button"
               onClick={() => {
                 close();
-                router.push(homeFor(ws));
+                router.push(workspaceHome(ws));
               }}
               className="min-touch rounded-sheet flex items-center justify-between gap-2 px-3 py-2 text-left hover:bg-ink/5"
             >
@@ -97,7 +94,8 @@ export function LanguageMenu() {
                 aria-checked={lang === option.id}
                 lang={option.id}
                 onClick={() => {
-                  void api.updateLanguage(option.id);
+                  // Signed-out visitors have no profile to update; the choice is kept on this device either way.
+                  void api.updateLanguage(option.id).catch(() => undefined);
                   setLang(option.id);
                   close();
                 }}
@@ -137,7 +135,7 @@ export function PersonaSwitcher({ currentId }: { currentId: string }) {
               onClick={async () => {
                 await api.setPersona(p.id);
                 close();
-                router.push(homeFor(p.workspaces[0]));
+                router.push(workspaceHome(p.workspaces[0]));
               }}
               className="min-touch rounded-sheet flex items-start justify-between gap-2 px-3 py-2 text-left hover:bg-ink/5"
             >

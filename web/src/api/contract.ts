@@ -376,6 +376,9 @@ export interface Citation {
   /** Domain or pack entry id. */
   origin: string;
   retrieved?: string;
+  url?: string;
+  /** The sentence of the source the statement relies on. */
+  excerpt?: string;
   /** Prototype data is fictional and marked as such. */
   demo: boolean;
   verified: boolean;
@@ -1046,10 +1049,26 @@ export type DesignationStatus = "met" | "not_met" | "unverified" | "no_source" |
 
 export type DesignationResultId = "eligible" | "likely_eligible" | "cannot_tell" | "not_eligible";
 
+/** What the builder says about their startup. A missing answer stays unanswered. */
+export interface DesignationAnswers {
+  fitsDefinition?: boolean;
+  ownsProduct?: boolean;
+  founderPct?: number;
+  publicCompany?: boolean;
+  status?: "unregistered" | "licensed";
+  establishedOn?: string;
+}
+
 export interface DesignationView {
   result: DesignationResultId;
-  criteria: { id: string; status: DesignationStatus; citation: Citation | null }[];
+  /** `title` and `body` are pack text (English until a reviewer signs off a translation). */
+  criteria: { id: string; status: DesignationStatus; citation: Citation | null; title?: string; body?: string; passes?: boolean | null }[];
   unsourced: number;
+  /** Product only: the builder's own answers and the cited facts around designation. */
+  answers?: DesignationAnswers;
+  facts?: { id: string; title: string; body: string; citation: Citation }[];
+  /** Thirty working days after applying, Monday to Friday; public holidays are not counted. */
+  answerExpectedBy?: string | null;
 }
 
 export interface SetupView {
@@ -1068,7 +1087,7 @@ export interface BuilderApi {
   getJourney(workspaceId: string): Promise<JourneyView>;
   getValidation(workspaceId: string): Promise<ValidationView>;
   /** Only while the current round has no interview logged (`thresholds_locked` otherwise). */
-  setThresholds(workspaceId: string, input: { criteria: ThresholdCriterion[]; maxRounds?: number }): Promise<ValidationView>;
+  setThresholds(workspaceId: string, input: { criteria: ThresholdCriterion[]; maxRounds?: number; /** Who this round talks to. */ segment?: string }): Promise<ValidationView>;
   confirmThresholds(workspaceId: string): Promise<ValidationView>;
   logEvidence(workspaceId: string, input: { who: string; problem: boolean; payBirr: number | null; note: string }): Promise<ValidationView>;
   /** Allowed only after a pivot verdict while rounds remain (`round_not_pivot`). The new round starts with unconfirmed thresholds. */

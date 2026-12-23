@@ -1,5 +1,6 @@
 "use client";
 
+import { START_HREF } from "@/api/mode";
 import { ButtonLink } from "@/components/ui/button";
 import { LogoMark, PaperClip } from "@/components/ds/logo";
 import { EvidenceStamp } from "@/components/ds/evidence-stamp";
@@ -95,7 +96,7 @@ export function Hero() {
           </h1>
           <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-muted laptop:text-xl">{t("landing.sub")}</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink href="/start" size="lg">
+            <ButtonLink href={START_HREF} size="lg">
               {t("landing.cta.start")}
             </ButtonLink>
             <ButtonLink href="/p/highland" size="lg" variant="secondary" className="bg-surface">

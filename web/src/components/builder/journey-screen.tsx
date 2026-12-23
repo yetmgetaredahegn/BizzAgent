@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { api, type JourneyStep, type Milestone, type MilestoneKind } from "@/api";
+import { LIVE } from "@/api/mode";
 import { useQuery } from "@/api/use-query";
 import { CalcResultRow } from "@/components/ds/calc-tape";
 import { DualDate } from "@/components/ds/format-parts";
@@ -18,6 +19,8 @@ import { useWorkspace } from "@/components/shell/workspace-context";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { useI18n, useMsg, type MessageId } from "@/i18n";
 import { cn } from "@/lib/format";
+
+import { RunwayForm } from "./runway-form";
 
 const MILESTONES: MilestoneKind[] = ["registered", "designation_applied", "designation_decided"];
 
@@ -106,7 +109,7 @@ export function JourneyScreen() {
                 <NextActionList actions={data.nextActions} />
               </section>
               <Steps steps={data.steps} />
-              <Panel
+              {!LIVE && <Panel
                 title={t("bld.plan.title")}
                 aside={mission && <StatusTag status={mission.status} />}
               >
@@ -149,7 +152,7 @@ export function JourneyScreen() {
                     }
                   />
                 )}
-              </Panel>
+              </Panel>}
             </>
           )}
         </div>
@@ -157,6 +160,7 @@ export function JourneyScreen() {
           {data && (
             <>
               <Panel title={t("bld.runway.title")}>
+                <span id="runway" className="scroll-mt-20" />
                 {data.runway ? (
                   <div className="flex flex-col gap-3">
                     <CalcResultRow label={t("bld.runway.label")} calc={data.runway} />
@@ -167,10 +171,17 @@ export function JourneyScreen() {
                   </div>
                 ) : (
                   <div className="flex flex-col gap-2">
-                    <p className="text-sm text-muted">{t("bld.runway.none")}</p>
-                    <Link href="/me/money" className="text-sm font-semibold text-stamp hover:underline">
-                      {t("nav.money")}
-                    </Link>
+                    <p className="text-sm text-muted">{t(LIVE ? "rw.none" : "bld.runway.none")}</p>
+                    {!LIVE && (
+                      <Link href="/me/money" className="text-sm font-semibold text-stamp hover:underline">
+                        {t("nav.money")}
+                      </Link>
+                    )}
+                  </div>
+                )}
+                {LIVE && (
+                  <div className="mt-3">
+                    <RunwayForm />
                   </div>
                 )}
               </Panel>
