@@ -27,3 +27,32 @@ export function errorId(error: unknown, known: readonly string[], prefix: "bld.e
   const code = error instanceof Error ? error.message : "";
   return (known.includes(code) ? `${prefix}.${code}` : `${prefix}.generic`) as MessageId;
 }
+
+const LIVE_AI_ERRORS = [
+  "key_rejected",
+  "ai_quota",
+  "model_not_found",
+  "ai_unreachable",
+  "ai_bad_output",
+  "ai_request_refused",
+  "ai_declined",
+  "ai_unsupported",
+  "ai_not_set",
+  "endpoint_refused",
+  "vault_unavailable",
+  "idea_missing",
+  "rate_limited",
+  "validation_error",
+  "forbidden_action",
+  "too_many_leads",
+  "lead_closed",
+];
+
+/** Errors of the AI key, the drafts and the customer list. */
+export function agentError(error: unknown): MessageId {
+  const code = error instanceof Error ? error.message : "";
+  return `aix.err.${LIVE_AI_ERRORS.includes(code) ? code : "generic"}` as MessageId;
+}
+
+/** The multi-line version of `field`. */
+export const area = "rounded-stamp bg-surface p-3 text-base ring-1 ring-line-strong focus-visible:ring-2 focus-visible:ring-stamp";

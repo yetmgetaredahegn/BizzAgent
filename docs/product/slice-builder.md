@@ -111,6 +111,10 @@ I have, and what I want, so that BizzAgent has a starting point.*
 - It lists the riskiest assumptions, scored by a rubric and labelled as assumptions until they
   are tested.
 - Any market fact is cited (pack entry or URL) or marked unknown. Competitors are never invented.
+- **Built:** with an own key, `agents/drafts.py` drafts who to talk to first, the riskiest beliefs with what
+  you would hear if they were wrong, and interview questions. A number that is not in the idea sends the
+  draft back once and then discards it. Without a key the screen shows five fixed questions. The full
+  `IdeaCanvas` is not built.
 
 ### B4. Evidence before building (D, L)
 
@@ -121,6 +125,9 @@ I have, and what I want, so that BizzAgent has a starting point.*
 - Sending outreach is an L2 action: nothing is sent without an approval card.
 - Interviews are logged by voice or text. Each logged result is evidence with a source (the
   transcript turn) and appears on the `EvidenceBoard`.
+- **Built:** the builder pastes rough notes and the model fills the interview form. Each answer must quote
+  words that are in the notes, and an amount must appear in its quote; otherwise the field stays empty. The
+  builder checks and logs. The notes are not stored. Voice is not built.
 
 ### B5. Go, pivot or stop, against rules I set first (D)
 
@@ -199,6 +206,22 @@ myself and BizzAgent can't flatter me.*
 - A weekly check-in respects snooze, opt-out and quiet hours (`FR-JRN-003`).
 - Deadline and opportunity watchers add inbox cards.
 - Tasks can be assigned to co-founders, and the Passport grows as facts become `established`.
+
+### B12. First customers (D, L)
+
+*As a builder, I know who to contact, what to say and when to try again, because finding the first
+customers is where I get stuck.*
+
+- **Why:** builders name finding first customers as their hardest step in founder forums. That is
+  anecdotal, so we measure it ourselves (people contacted, replies, customers) and claim nothing.
+- The builder lists people by a short description, where to reach them and why them.
+- The message fits the stage: until the verdict is `go` it asks for a conversation and does not sell.
+  After `go` it asks them to be a first customer. A fixed template works without AI; the builder's own
+  model can draft a personal one.
+- BizzAgent never sends anything. The builder copies the message, sends it and says so.
+- Reminder days come from `rules.outreach`: four days after the first message, seven after the first
+  reminder, then never again. These are product conventions, not researched numbers.
+- Not built yet: reminders in the journey's next actions, and finding people for the builder.
 
 ## 5. What the agent never does
 

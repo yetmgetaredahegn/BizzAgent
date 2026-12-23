@@ -5,6 +5,7 @@ import {
   FileText,
   FolderOpen,
   Gauge,
+  Handshake,
   Home,
   Inbox,
   ListChecks,
@@ -82,9 +83,11 @@ export function partnerNavFor(kind: "funder" | "program" | "support_org" | undef
 
 /** The product's menu on the real backend: only areas the backend serves. */
 export const LIVE_NAV: NavItem[] = [
-  ...BUILDER_NAV.map((item) => ({ ...item, primary: true })),
+  ...BUILDER_NAV.slice(0, 2).map((item) => ({ ...item, primary: true })),
+  { id: "customers", label: "nav.customers", href: (ws) => `/w/${ws}/customers`, icon: Handshake, primary: true, match: start("/w/{ws}/customers") },
+  ...BUILDER_NAV.slice(2).map((item) => ({ ...item, primary: true })),
   { id: "team", label: "nav.team", href: (ws) => `/w/${ws}/team`, icon: Users, primary: true, match: start("/w/{ws}/team") },
-  { id: "settings", label: "nav.settings", href: () => `/me/settings`, icon: Settings, primary: true, match: (p) => p.startsWith("/me/settings") },
+  { id: "settings", label: "nav.settings", href: () => `/me/settings`, icon: Settings, match: (p) => p.startsWith("/me/settings") },
 ];
 
 /** Prototype screens stay out of reach in the product: they would show fictional data as if it were real. */

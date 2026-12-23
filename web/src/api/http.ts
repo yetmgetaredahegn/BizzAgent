@@ -5,7 +5,7 @@
  * `live` holds the calls that exist only in the product.
  */
 
-import type { BizzAgentApi, CalcResultDto, DesignationAnswers, Lang, Me, Role, SetupView, ValidationView, WorkspaceSummary } from "./contract";
+import type { AiProvider, BizzAgentApi, CalcResultDto, DesignationAnswers, Lang, Me, Role, SetupView, ValidationView, WorkspaceSummary } from "./contract";
 
 let version = 0;
 const listeners = new Set<() => void>();
@@ -76,7 +76,95 @@ export interface SignUpInput {
   idea: string;
 }
 
+export interface LiveAi {
+  credential: {
+    provider: AiProvider;
+    baseUrl: string | null;
+    model: string;
+    last4: string;
+    status: "active" | "rejected";
+    savedAt: string;
+    /** Whether the model answered simple questions correctly in each language. */
+    understands: Record<Lang, "pass" | "fail">;
+  } | null;
+  canManage: boolean;
+}
+
+export interface KeyInput {
+  provider: AiProvider;
+  apiKey: string;
+  baseUrl?: string;
+}
+
+export interface GuideView {
+  ready: boolean;
+  guide: { customer: string; problem: string; assumptions: { belief: string; wrongIf: string }[]; questions: string[]; model: string; at: string; outdated: boolean } | null;
+}
+
+/** What the notes say. A null means the notes do not show it. */
+export interface NotesReading {
+  who: string;
+  problem: boolean | null;
+  problemQuote: string | null;
+  payBirr: number | null;
+  payQuote: string | null;
+  note: string;
+}
+
+export const LEAD_STATUSES = ["new", "contacted", "replied", "customer", "no"] as const;
+export type LeadStatus = (typeof LEAD_STATUSES)[number];
+
+export interface Lead {
+  id: string;
+  who: string;
+  place: string;
+  why: string;
+  status: LeadStatus;
+  message: string;
+  sentCount: number;
+  lastSentOn: string | null;
+  followUpOn: string | null;
+  followUpDue: boolean;
+}
+
+export interface CustomerBoard {
+  leads: Lead[];
+  /** Learn until the interviews say go, then sell. */
+  goal: "learn" | "sell";
+  aiReady: boolean;
+  canEdit: boolean;
+}
+
+/** A model call. It changes nothing on screen, except when it finds out that the key stopped working. */
+async function ask<T>(path: string, body: unknown): Promise<T> {
+  try {
+    return await request<T>("POST", path, body);
+  } catch (error) {
+    if (error instanceof Error && error.message === "key_rejected") refreshLive();
+    throw error;
+  }
+}
+
+const lead = (ws: string, id: string, path = "") => at(ws, `customers/${encodeURIComponent(id)}${path}`);
+
 export const live = {
+  getAi: (ws: string) => request<LiveAi>("GET", at(ws, "ai")),
+  listModels: (ws: string, input: KeyInput) => request<{ models: string[]; suggested: string | null }>("POST", at(ws, "ai/models"), input),
+  saveAi: (ws: string, input: KeyInput & { model: string }) => change<LiveAi>("PUT", at(ws, "ai/credential"), input),
+  removeAi: (ws: string) => change<LiveAi>("DELETE", at(ws, "ai/credential")),
+  getIdea: async (ws: string) => (await request<ValidationView>("GET", at(ws, "validation"))).idea,
+  getGuide: (ws: string) => request<GuideView>("GET", at(ws, "guide")),
+  async writeGuide(ws: string, language: Lang): Promise<void> {
+    await ask(at(ws, "guide"), { language });
+    refreshLive();
+  },
+  readNotes: (ws: string, notes: string, language: Lang) => ask<NotesReading>(at(ws, "validation/read-notes"), { notes, language }),
+  getCustomers: (ws: string) => request<CustomerBoard>("GET", at(ws, "customers")),
+  addLead: (ws: string, input: Pick<Lead, "who" | "place" | "why">) => change<CustomerBoard>("POST", at(ws, "customers"), input),
+  setLeadStatus: (ws: string, id: string, status: LeadStatus) => change<CustomerBoard>("PATCH", lead(ws, id), { status }),
+  removeLead: (ws: string, id: string) => change<CustomerBoard>("DELETE", lead(ws, id)),
+  draftMessage: (ws: string, id: string, language: Lang) => ask<{ message: string }>(lead(ws, id, "/draft"), { language }),
+  markSent: (ws: string, id: string, message: string) => change<CustomerBoard>("POST", lead(ws, id, "/sent"), { message }),
   signUp: (input: SignUpInput) => change<void>("POST", "/auth/signup", input),
   signIn: (email: string, password: string) => change<void>("POST", "/auth/login", { email, password }),
   signOut: () => change<void>("POST", "/auth/logout"),

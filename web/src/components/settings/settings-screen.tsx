@@ -9,6 +9,9 @@ import { cn } from "@/lib/format";
 
 import { AccountSection } from "@/components/account/account-section";
 
+import { LIVE } from "@/api/mode";
+
+import { AiLive } from "./ai-live";
 import { AiSection } from "./ai-section";
 import { SECTIONS, type Section } from "./sections-list";
 import { AppearanceSection, AutonomySection, ConnectorsSection, InstructionsSection, LanguageSection, MemorySection, NotificationsSection } from "./sections";
@@ -19,7 +22,7 @@ const VIEW: Record<Section, () => React.ReactNode> = {
   appearance: () => <AppearanceSection />,
   memory: () => <MemorySection />,
   autonomy: () => <AutonomySection />,
-  ai: () => <AiSection />,
+  ai: () => (LIVE ? <AiLive /> : <AiSection />),
   instructions: () => <InstructionsSection />,
   connectors: () => <ConnectorsSection />,
   notifications: () => <NotificationsSection />,
@@ -31,7 +34,7 @@ export function SettingsScreen() {
   const section = SECTIONS.includes(params.section) ? params.section : SECTIONS[0];
   return (
     <Page title={t("st.title")}>
-      <nav aria-label={t("st.title")} className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 tablet:mx-0 tablet:flex-wrap tablet:px-0">
+      <nav aria-label={t("st.title")} className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 py-1 tablet:mx-0 tablet:flex-wrap tablet:px-1">
         {SECTIONS.map((id) => (
           <Link
             key={id}

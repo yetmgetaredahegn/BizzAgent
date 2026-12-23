@@ -13,6 +13,7 @@ import { home } from "./messages/home";
 import { inbox } from "./messages/inbox";
 import { missions } from "./messages/missions";
 import { money } from "./messages/money";
+import { agents } from "./messages/agents";
 import { live } from "./messages/live";
 import { landing } from "./messages/landing";
 import { onboarding } from "./messages/onboarding";
@@ -22,7 +23,7 @@ import { shell } from "./messages/shell";
 import { talk } from "./messages/talk";
 import { trust } from "./messages/trust";
 
-const AREAS = [common, landing, shell, home, onboarding, talk, inbox, missions, artifacts, opps, trust, money, account, partner, builder, live];
+const AREAS = [common, landing, shell, home, onboarding, talk, inbox, missions, artifacts, opps, trust, money, account, partner, builder, live, agents];
 
 type UnionToIntersection<U> = (U extends unknown ? (k: U) => void : never) extends (k: infer I) => void
   ? I

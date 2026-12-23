@@ -64,6 +64,16 @@ the web is the prototype on fictional data; in `http` mode prototype screens can
 If the web runs on another origin, add it to `BIZZAGENT_FRONTEND_ORIGINS`, or writes are refused
 with `origin_refused`.
 
+### Keys for AI models
+
+- **Production** needs `BIZZAGENT_VAULT_MASTER_KEY` (see `backend/.env.example`). Without it people cannot
+  save a key. Back it up: if it is lost, everyone has to enter their key again.
+- **On your own machine** a master key is created in `backend/var/master.key`.
+- **A model on your own machine** (Ollama, LM Studio): start the backend with
+  `BIZZAGENT_ALLOW_PRIVATE_ENDPOINTS=true`, then in Settings → AI choose "Another OpenAI-compatible
+  service", for example `http://localhost:11434/v1` with any text of eight characters or more as the key.
+  Never set this on a service other people use: it lets them reach your network.
+
 ### Browser tests
 
 `web/e2e` drives the product in a real browser against its own backend and an empty temporary
