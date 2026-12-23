@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
@@ -15,6 +16,13 @@ class Settings(BaseSettings):
     var_dir: Path = BACKEND_DIR / "var"
     media_dir: Path = BACKEND_DIR / "var" / "media"
     database_url: str = f"sqlite:///{BACKEND_DIR / 'var' / 'bizzagent.db'}"
+
+    #: Base64 of 32 random bytes; wraps the keys people save. Required in prod. Elsewhere a file
+    #: under ``var_dir`` is created on first use.
+    vault_master_key: SecretStr | None = None
+    #: Self-hosted only: lets a "compatible" model address be http or on a private network,
+    #: for example Ollama on the same machine. Never turn it on for a shared service.
+    allow_private_endpoints: bool = False
 
     @property
     def secure_cookies(self) -> bool:

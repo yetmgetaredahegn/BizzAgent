@@ -136,3 +136,49 @@ class ActivityRow(Base):
     actor: Mapped[str] = mapped_column(String(80))
     action: Mapped[str] = mapped_column(String(64))
     details: Mapped[dict[str, Any]] = mapped_column(default=dict)
+
+
+class ModelCredential(Base):
+    """The model a workspace runs on with its own key. The key is only ever stored sealed."""
+
+    __tablename__ = "model_credentials"
+    workspace_id: Mapped[str] = mapped_column(
+        ForeignKey("workspaces.id", ondelete="CASCADE"), primary_key=True
+    )
+    provider: Mapped[str] = mapped_column(String(16))
+    base_url: Mapped[str | None] = mapped_column(String(300))
+    model: Mapped[str] = mapped_column(String(200))
+    sealed_key: Mapped[str] = mapped_column(Text)
+    last4: Mapped[str] = mapped_column(String(4))
+    status: Mapped[str] = mapped_column(String(16), default="active")
+    check: Mapped[dict[str, Any]] = mapped_column(default=dict)
+    saved_at: Mapped[datetime] = mapped_column(default=now)
+
+
+class GuideRow(Base):
+    """The latest interview guide drafted by the model, with the idea it was written for."""
+
+    __tablename__ = "interview_guides"
+    workspace_id: Mapped[str] = mapped_column(
+        ForeignKey("workspaces.id", ondelete="CASCADE"), primary_key=True
+    )
+    idea: Mapped[str] = mapped_column(Text)
+    content: Mapped[dict[str, Any]] = mapped_column(default=dict)
+    model: Mapped[str] = mapped_column(String(200))
+    at: Mapped[datetime] = mapped_column(default=now)
+
+
+class LeadRow(Base):
+    """Someone the builder wants to talk or sell to. The builder contacts them, never BizzAgent."""
+
+    __tablename__ = "leads"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    workspace_id: Mapped[str] = _ws()
+    who: Mapped[str] = mapped_column(String(80))
+    place: Mapped[str] = mapped_column(String(80), default="")
+    why: Mapped[str] = mapped_column(String(300), default="")
+    status: Mapped[str] = mapped_column(String(16), default="new")
+    message: Mapped[str] = mapped_column(Text, default="")
+    sent_count: Mapped[int] = mapped_column(Integer, default=0)
+    last_sent_on: Mapped[date | None] = mapped_column(Date)
+    created_at: Mapped[datetime] = mapped_column(default=now)

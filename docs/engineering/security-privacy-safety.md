@@ -16,6 +16,8 @@
 | Candidate CVs and voice applications | `MediaFile` + `Candidate` | Org-scoped; protected attributes not extracted |
 | Imported AI history | Transient | Deleted after extraction |
 | Model provider keys (`own_key` mode) | `ModelCredential` | Envelope-encrypted (AES-256-GCM, per-workspace data key); only `last4` is shown; never logged or checkpointed |
+| People to contact (first customers) | `leads` | Workspace-scoped; the form asks to leave out phone numbers; deleted with the workspace |
+| Interview notes pasted for reading | Transient | Sent to the workspace's own provider, never stored |
 | Device tokens (desktop runner) | `Device` | Stored hashed; revocable; scoped to one user and chosen workspaces |
 
 ## 2. Consent and retention

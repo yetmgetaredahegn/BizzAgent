@@ -350,6 +350,8 @@ See [slice-builder](../product/slice-builder.md).
 | FR-BLD-006 | The `DesignationPack` shall be assembled from Business File artifacts with per-field provenance and exported with a provenance legend and a QR verify link. |
 | FR-BLD-007 | The system shall never submit to a government portal on the user's behalf; registration and designation steps end with the user's own submission and a user-reported date. |
 | FR-BLD-008 | Personal runway shall be computed from personal-space inputs and shown only to their owner. |
+| FR-BLD-009 | An interview answer read from notes by a model shall be offered only if it quotes words found in the notes, and shall be logged only by the user. |
+| FR-BLD-010 | The system shall never contact a possible customer. The user sends each message and records it; reminder days shall come from `rules.outreach`. |
 
 ### 3.33 Choose your AI — `FR-AI` [V2, V5]
 
