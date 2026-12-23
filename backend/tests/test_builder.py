@@ -93,6 +93,15 @@ def test_bad_thresholds_are_refused(kuri: tuple[TestClient, str]) -> None:
     assert error(client.post(f"{base}/validation/confirm")) == (422, "invalid_thresholds")
 
 
+def test_first_round_says_who_it_talks_to(kuri: tuple[TestClient, str]) -> None:
+    client, base = kuri
+    body = {"criteria": CRITERIA, "segment": "Office workers"}
+    client.put(f"{base}/validation/thresholds", json=body)
+    # Leaving it out later keeps what was there.
+    view = client.put(f"{base}/validation/thresholds", json={"criteria": CRITERIA}).json()
+    assert view["rounds"][0]["segment"] == "Office workers"
+
+
 def test_journey_follows_the_evidence(sign_up: SignUp) -> None:
     client, ws = sign_up()
     base = f"/v1/workspaces/{ws}"
@@ -109,7 +118,7 @@ def test_journey_follows_the_evidence(sign_up: SignUp) -> None:
     log(client, base, True, 300)
     assert ids() == ["runway", "designationOpen", "legalForm"]
     states = [s["state"] for s in client.get(f"{base}/journey").json()["steps"]]
-    assert states == ["done", "done", "now", "later"]
+    assert states == ["done", "done", "now", "now"]
 
 
 def test_equity(kuri: tuple[TestClient, str]) -> None:

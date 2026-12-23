@@ -91,8 +91,10 @@ def steps(f: Facts) -> list[Step]:
         ),
     ]
     current = next((step_id for step_id, done, _, _ in rows if not done), None)
+    # Designation does not wait for registration: an unregistered person may apply.
+    open_now = {current} | ({"designate"} if f.verdict == "go" else set())
     return [
-        Step(i, "done" if done else "now" if i == current else "later", detail, path)
+        Step(i, "done" if done else "now" if i in open_now else "later", detail, path)
         for i, done, detail, path in rows
     ]
 
