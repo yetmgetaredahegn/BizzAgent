@@ -2,7 +2,7 @@
 
 > **What this is:** operating BizzAgent: configuration, jobs, providers, incidents.
 > **Who reads it:** whoever runs an environment.
-> **Last reviewed:** 2026-10-02
+> **Last reviewed:** 2026-12-23
 
 ## Configuration
 
@@ -16,6 +16,65 @@
 ```bash
 cd backend && uv run uvicorn bizzagent.main:app --host 0.0.0.0 --port 8000
 ```
+
+## Deploy on one server
+
+[deploy/compose.yaml](../../deploy/compose.yaml) runs the web app, the backend and Caddy, which gets
+and renews the HTTPS certificate. HTTPS is required: in `prod` the session cookie is sent over HTTPS
+only. You need Docker with Compose, a domain name that points to the server, and ports 80 and 443
+open.
+
+```bash
+cd deploy
+cp .env.example .env      # set BIZZAGENT_HOST and BIZZAGENT_VAULT_MASTER_KEY
+docker compose up -d --build
+```
+
+- To update, back up first, then pull the new code and run the last command again. The database is
+  upgraded when the backend starts.
+- Run one backend only. Sign-in and model-call limits are counted in its memory, and SQLite lives on
+  its disk (the `data` volume). `docker compose down -v` **deletes that volume**.
+- `NEXT_PUBLIC_API_MODE` and `BIZZAGENT_API_URL` are fixed when the web image is built.
+- To try it on your own machine, set `BIZZAGENT_HOST=localhost`. The browser will warn about the
+  certificate, because Caddy signs its own there.
+- `scripts/smoke_deploy.sh` starts everything under a throwaway name, checks sign-up, restarts and
+  backups, then removes it. CI runs it on every pull request.
+- Not built yet: password reset by email and email verification.
+
+### Backups
+
+Do not copy the database file of a running server: recent changes can be missing. Use:
+
+```bash
+docker compose exec backend .venv/bin/python -m bizzagent.db.backup /data/backup.db
+docker compose cp backend:/data/backup.db ./bizzagent-$(date +%F).db
+docker compose exec backend rm /data/backup.db
+```
+
+Copy the file to another machine. It holds personal data. Keep `BIZZAGENT_VAULT_MASTER_KEY` somewhere
+else: saved AI keys cannot be opened without it, and can be opened by anyone who has both.
+
+To restore, from `deploy/`:
+
+```bash
+docker compose stop backend
+docker compose run --rm --no-deps -T backend sh -c \
+  'rm -f /data/bizzagent.db-wal /data/bizzagent.db-shm && cat > /data/bizzagent.db' < bizzagent-2026-12-23.db
+docker compose up -d backend
+```
+
+## Changing the database
+
+The schema is versioned with Alembic in `backend/src/bizzagent/db/migrations/versions`. The backend
+applies missing versions when it starts.
+
+1. Change `db/models.py`.
+2. `cd backend && uv run python -m bizzagent.db.new_migration "what changed"`
+3. Read the generated file and correct it. A renamed column shows up as a drop and an add, which
+   would lose its data.
+4. Run the tests: one fails when the models and the versions differ.
+
+Never edit a version that has been released. To go back, restore a backup.
 
 ## Jobs (from C4)
 

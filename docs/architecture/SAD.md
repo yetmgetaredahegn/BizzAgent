@@ -221,6 +221,7 @@ flowchart TD
 | Local dev | Ollama models per role | local Whisper / Kokoro (extras) | SQLite in `backend/var/` | `langgraph dev` for Studio |
 | Production | Hosted APIs per role, with fallbacks | Hosted speech where it supports am/om (verified per provider), else local | PostgreSQL + object storage | Keys from a secret manager; RLS before external organisations |
 | Production, user's AI | Per workspace: the user's provider key, or their computer's model through the desktop runner ([ADR-0036](adr/0036-device-model-runner.md)) | As production | As production | Key vault master key from the secret manager; device socket `/v1/devices/runner` |
+| Production today, one server | The user's own key | — | SQLite in a Docker volume | `deploy/compose.yaml`: Caddy, web and one backend ([runbook](../ops/RUNBOOK.md#deploy-on-one-server)) |
 | Desktop app | None in the app; it relays to the user's local model | — | None; it loads the hosted web app | Tauri 2 shell + Rust runner, signed builds |
 | Self-hosted (later) | Ollama or vLLM per role | Local (extras) | SQLite or PostgreSQL on the organisation's server | `docker compose --profile local`; for organisations that need data residency |
 

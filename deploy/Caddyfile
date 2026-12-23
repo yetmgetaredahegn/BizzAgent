@@ -1,0 +1,12 @@
+# HTTPS is automatic for a real domain. For localhost Caddy signs its own certificate.
+{$BIZZAGENT_HOST} {
+	encode gzip
+	@public not host localhost
+	header @public Strict-Transport-Security "max-age=31536000"
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+	reverse_proxy web:3000
+}

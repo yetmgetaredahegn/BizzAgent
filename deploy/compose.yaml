@@ -1,0 +1,33 @@
+# The product on one server: web, backend and HTTPS (docs/ops/RUNBOOK.md, "Deploy").
+name: bizzagent
+services:
+  backend:
+    build: ../backend
+    restart: unless-stopped
+    environment:
+      BIZZAGENT_FRONTEND_ORIGINS: https://${BIZZAGENT_HOST:?set BIZZAGENT_HOST in deploy/.env}
+      BIZZAGENT_VAULT_MASTER_KEY: ${BIZZAGENT_VAULT_MASTER_KEY:?set BIZZAGENT_VAULT_MASTER_KEY in deploy/.env}
+    volumes:
+      - data:/data
+  web:
+    build: ../web
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      BIZZAGENT_HOST: ${BIZZAGENT_HOST}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    depends_on:
+      - web
+volumes:
+  data:
+  caddy:
