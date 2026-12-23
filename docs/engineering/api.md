@@ -310,18 +310,35 @@ type InboxItem = {
 
 ## 16. Builder slice
 
-Most builder steps use the mission, artifact and inbox endpoints above. These are specific to it
-([slice-builder](../product/slice-builder.md)).
+**Built** (`backend/src/bizzagent/routes/v1`). Bodies and responses use the camelCase shapes in
+`web/src/api/contract.ts`. The session is an HttpOnly, `SameSite=Lax` cookie (or a bearer token);
+writes from an origin that is not configured are refused with `origin_refused`.
 
 | Method | Path | Body → Response |
 |---|---|---|
-| PUT | `/workspaces/{ws}/validation/{plan}/thresholds` | `{criteria: Criterion[]}` → `ValidationPlan` (409 `thresholds_locked` once evidence is logged in the round) |
-| POST | `/workspaces/{ws}/validation/{plan}/rounds` | `{segment}` → `ValidationPlan` with a new round and unconfirmed thresholds copied from the last (409 `round_not_pivot` unless the last verdict is `pivot` and rounds remain). Logging evidence before the thresholds are confirmed returns 409 `thresholds_not_confirmed`; a round that already has its verdict returns 409 `round_full` |
-| POST | `/workspaces/{ws}/validation/{plan}/evidence` | `{text}` or audio → `EvidenceItem` (source: the turn) |
-| GET | `/workspaces/{ws}/validation/{plan}/verdict` | → `{verdict: "go"\|"pivot"\|"stop"\|"not_enough_evidence", trace_id, thresholds_version}` |
-| POST | `/workspaces/{ws}/designation/check` | → `DesignationCheck{criteria: {id, status: "met"\|"not_met"\|"unverified"\|"no_source", citation?}[], result: "eligible"\|"likely_eligible"\|"cannot_tell"\|"not_eligible"}` |
-| POST | `/workspaces/{ws}/designation/pack` | → `DesignationPack` artifact (metered as an export) |
-| POST | `/workspaces/{ws}/milestones` | `{kind: "registered"\|"designation_applied"\|"designation_decided", date: DualDate, note?}`: user-reported; never submitted by BizzAgent |
+| POST 🌐 | `/auth/signup` | `{email, password, name, language, workspace, kind, idea?}` → sets the cookie (409 `email_taken`) |
+| POST 🌐 | `/auth/login` | `{email, password}` → sets the cookie (401 `bad_credentials`, 429 `rate_limited`) |
+| POST | `/auth/logout` | → 204; the session ends on the server |
+| GET / PATCH | `/me` | Profile and workspaces / `{language}` |
+| GET / PUT | `/me/runway` | The caller's private numbers and runway / `{savings, monthlySpend}` |
+| GET | `/me/export` | Everything the user can see, as JSON |
+| POST | `/me/delete` | `{password}` → 204. A co-founder inherits shared workspaces |
+| POST | `/workspaces/{ws}/invitations` | `{role}` → `{code, expiresAt}`, a one-time code the builder shares themselves |
+| POST | `/invitations/accept` | `{code}` → `{id}` |
+| GET / DELETE | `/workspaces/{ws}/members[/{user}]` | List / remove |
+| GET | `/workspaces/{ws}/journey` | → `JourneyView` |
+| PUT | `/workspaces/{ws}/idea` | `{idea}` → `ValidationView` |
+| GET | `/workspaces/{ws}/validation` | → `ValidationView` |
+| PUT | `/workspaces/{ws}/validation/thresholds` | `{criteria, maxRounds?}` (409 `thresholds_locked` once evidence is logged) |
+| POST | `/workspaces/{ws}/validation/confirm` | Confirms the pass marks |
+| POST | `/workspaces/{ws}/validation/evidence` | `{who, problem, payBirr, note}` (409 `thresholds_not_confirmed`, `round_full`) |
+| POST | `/workspaces/{ws}/validation/rounds` | `{segment}` (409 `round_not_pivot`) |
+| GET | `/workspaces/{ws}/setup` | → `SetupView` |
+| PUT | `/workspaces/{ws}/equity` | `EquityPlan` → `SetupView` |
+| PUT | `/workspaces/{ws}/designation/answers` | The builder's own answers → `SetupView` |
+| GET | `/workspaces/{ws}/designation/pack` | A Markdown file to attach or copy |
+| POST | `/workspaces/{ws}/milestones` | `{kind, date}`: user-reported; never submitted by BizzAgent (409 `milestone_order`) |
+| GET | `/workspaces/{ws}/activity` | The workspace's log |
 
 ## 17. AI modes and devices
 

@@ -1,0 +1,252 @@
+"""Accounts, sign-in sessions, workspaces and invitations."""
+
+from datetime import timedelta
+from typing import Any
+
+from sqlalchemy import delete, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from bizzagent import calc
+from bizzagent.db import models as m
+from bizzagent.db.session import read_session, write_session
+from bizzagent.errors import DomainError, not_found
+from bizzagent.security.limits import login_attempts
+from bizzagent.security.passwords import hash_password, verify_password
+from bizzagent.security.tokens import new_token, token_hash
+from bizzagent.services.scope import record, scope_for
+
+SESSION_DAYS = 30
+INVITE_DAYS = 7
+
+
+def _open_session(session: Session, user_id: str) -> str:
+    token = new_token()
+    session.execute(delete(m.AuthSession).where(m.AuthSession.expires_at < m.now()))
+    session.add(
+        m.AuthSession(
+            token_hash=token_hash(token),
+            user_id=user_id,
+            expires_at=m.now() + timedelta(days=SESSION_DAYS),
+        )
+    )
+    return token
+
+
+def _add_workspace(session: Session, user_id: str, name: str, kind: str, idea: str) -> m.Workspace:
+    workspace = m.Workspace(name=name, type=kind, idea=idea)
+    session.add(workspace)
+    session.flush()
+    session.add(m.Membership(workspace_id=workspace.id, user_id=user_id, role="owner"))
+    session.add(m.Round(workspace_id=workspace.id, n=1))
+    return workspace
+
+
+def sign_up(
+    *, email: str, password: str, name: str, language: str, workspace: str, kind: str, idea: str
+) -> str:
+    """Create a user with their first workspace and return a session token."""
+    hashed = hash_password(password)
+    try:
+        with write_session() as session:
+            user = m.User(email=email.lower(), password_hash=hashed, name=name, language=language)
+            session.add(user)
+            session.flush()
+            _add_workspace(session, user.id, workspace, kind, idea)
+            return _open_session(session, user.id)
+    except IntegrityError as error:
+        raise DomainError("email_taken", 409) from error
+
+
+def sign_in(email: str, password: str) -> str:
+    key = email.lower()
+    if not login_attempts.allow(key):
+        raise DomainError("rate_limited", 429)
+    with read_session() as session:
+        user = session.scalar(select(m.User).where(m.User.email == key))
+    if not verify_password(user.password_hash if user else None, password) or user is None:
+        raise DomainError("bad_credentials", 401)
+    login_attempts.clear(key)
+    with write_session() as session:
+        return _open_session(session, user.id)
+
+
+def sign_out(token: str) -> None:
+    with write_session() as session:
+        session.execute(delete(m.AuthSession).where(m.AuthSession.token_hash == token_hash(token)))
+
+
+def user_for(token: str) -> str | None:
+    with read_session() as session:
+        found = session.get(m.AuthSession, token_hash(token))
+        return found.user_id if found and found.expires_at > m.now() else None
+
+
+def workspaces_of(session: Session, user_id: str) -> list[dict[str, Any]]:
+    rows = session.execute(
+        select(m.Workspace, m.Membership.role)
+        .join(m.Membership, m.Membership.workspace_id == m.Workspace.id)
+        .where(m.Membership.user_id == user_id)
+        .order_by(m.Workspace.created_at)
+    )
+    return [
+        {"id": w.id, "name": w.name, "type": w.type, "role": role, "signatory": role == "owner"}
+        for w, role in rows
+    ]
+
+
+def me(user_id: str) -> dict[str, Any]:
+    with read_session() as session:
+        user = session.get(m.User, user_id)
+        if user is None:
+            raise not_found()
+        return {
+            "name": user.name,
+            "email": user.email,
+            "language": user.language,
+            "workspaces": workspaces_of(session, user_id),
+        }
+
+
+def set_language(user_id: str, language: str) -> None:
+    with write_session() as session:
+        user = session.get(m.User, user_id)
+        if user is None:
+            raise not_found()
+        user.language = language
+
+
+def delete_account(user_id: str, password: str) -> None:
+    """Delete the user, their personal numbers, and every workspace they alone own."""
+    with read_session() as session:
+        user = session.get(m.User, user_id)
+    if user is None:
+        raise not_found()
+    if not login_attempts.allow(f"delete:{user_id}"):
+        raise DomainError("rate_limited", 429)
+    if not verify_password(user.password_hash, password):
+        raise DomainError("bad_credentials", 401)
+    with write_session() as session:
+        owned = session.scalars(
+            select(m.Membership.workspace_id).where(
+                m.Membership.user_id == user_id, m.Membership.role == "owner"
+            )
+        ).all()
+        for workspace_id in owned:
+            others = session.scalars(
+                select(m.Membership).where(
+                    m.Membership.workspace_id == workspace_id, m.Membership.user_id != user_id
+                )
+            ).all()
+            heir = next((o for o in others if o.role == "co_founder"), None)
+            if heir is not None:
+                heir.role = "owner"
+            else:
+                session.execute(delete(m.Workspace).where(m.Workspace.id == workspace_id))
+        session.execute(delete(m.User).where(m.User.id == user_id))
+
+
+def get_runway(user_id: str) -> dict[str, Any] | None:
+    """The caller's own numbers and runway. No other user can read these."""
+    with read_session() as session:
+        row = session.get(m.PersonalNumbers, user_id)
+    if row is None:
+        return None
+    return {
+        "savings": row.savings,
+        "monthlySpend": row.monthly_spend,
+        "result": calc.runway(row.savings, row.monthly_spend),
+    }
+
+
+def set_runway(user_id: str, savings: float, monthly_spend: float) -> None:
+    with write_session() as session:
+        session.merge(
+            m.PersonalNumbers(user_id=user_id, savings=savings, monthly_spend=monthly_spend)
+        )
+
+
+def add_workspace(user_id: str, name: str, kind: str, idea: str) -> str:
+    with write_session() as session:
+        return _add_workspace(session, user_id, name, kind, idea).id
+
+
+def invite(user_id: str, workspace_id: str, role: str) -> dict[str, Any]:
+    """A one-time code. The builder shares it themselves; BizzAgent sends nothing."""
+    code = new_token()
+    with write_session() as session:
+        scope = scope_for(session, user_id, workspace_id)
+        scope.require_manage()
+        expires = m.now() + timedelta(days=INVITE_DAYS)
+        session.add(
+            m.Invitation(
+                token_hash=token_hash(code),
+                workspace_id=workspace_id,
+                role=role,
+                expires_at=expires,
+            )
+        )
+        record(session, scope, "member_invited", role=role)
+    return {"code": code, "role": role, "expiresAt": expires}
+
+
+def accept_invite(user_id: str, code: str) -> str:
+    with write_session() as session:
+        invitation = session.get(m.Invitation, token_hash(code))
+        if invitation is None or invitation.expires_at < m.now():
+            raise DomainError("invite_invalid", 404)
+        workspace_id = invitation.workspace_id
+        if session.get(m.Membership, (workspace_id, user_id)) is None:
+            session.add(
+                m.Membership(workspace_id=workspace_id, user_id=user_id, role=invitation.role)
+            )
+            session.flush()
+            record(session, scope_for(session, user_id, workspace_id), "member_joined")
+        session.delete(invitation)
+        return workspace_id
+
+
+def members(user_id: str, workspace_id: str) -> list[dict[str, Any]]:
+    with read_session() as session:
+        scope_for(session, user_id, workspace_id)
+        rows = session.execute(
+            select(m.User.id, m.User.name, m.Membership.role)
+            .join(m.Membership, m.Membership.user_id == m.User.id)
+            .where(m.Membership.workspace_id == workspace_id)
+            .order_by(m.User.name)
+        )
+        return [{"id": i, "name": n, "role": r} for i, n, r in rows]
+
+
+def remove_member(user_id: str, workspace_id: str, member_id: str) -> None:
+    with write_session() as session:
+        scope = scope_for(session, user_id, workspace_id)
+        if member_id != user_id:
+            scope.require_manage()
+        target = session.get(m.Membership, (workspace_id, member_id))
+        if target is None:
+            raise not_found()
+        if target.role == "owner":
+            raise DomainError("owner_stays", 409)
+        session.delete(target)
+        record(session, scope, "member_removed")
+
+
+def export_data(user_id: str) -> dict[str, Any]:
+    """Everything the user can see, for the free data export."""
+    from bizzagent.services import builder
+
+    profile = me(user_id)
+    return {
+        **profile,
+        "runway": get_runway(user_id),
+        "workspaces": [
+            {
+                **w,
+                "validation": builder.validation(user_id, w["id"]),
+                "setup": builder.setup(user_id, w["id"]),
+                "activity": builder.activity(user_id, w["id"], limit=None),
+            }
+            for w in profile["workspaces"]
+        ],
+    }
