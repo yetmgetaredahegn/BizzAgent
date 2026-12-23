@@ -19,7 +19,6 @@ export function WorkspaceSwitcher({ current, all }: { current: WorkspaceSummary;
   const router = useRouter();
   return (
     <Popover
-      label={t("ws.switch")}
       align="left"
       className="min-w-0"
       trigger={
@@ -28,6 +27,7 @@ export function WorkspaceSwitcher({ current, all }: { current: WorkspaceSummary;
             <span className="block truncate font-display text-[15px] leading-tight font-semibold">{current.name}</span>
             <span className="num block text-[11px] leading-tight text-muted">{t(`ws.type.${current.type}`)}</span>
           </span>
+          <span className="sr-only">{t("ws.switch")}</span>
           <ChevronDown className="size-4 shrink-0 text-muted" aria-hidden />
         </>
       }
@@ -69,11 +69,11 @@ export function WorkspaceSwitcher({ current, all }: { current: WorkspaceSummary;
 
 /** Compact language menu for the shell header (the segmented switch is used on the landing page). */
 export function LanguageMenu() {
-  const { lang, t } = useI18n();
+  const { lang } = useI18n();
   const short: Record<Lang, string> = { en: "EN", am: "አማ", om: "OM" };
   return (
     <Popover
-      label={`${t("action.open")}: ${LANGUAGES.find((l) => l.id === lang)?.native}`}
+      label={`${short[lang]}: ${LANGUAGES.find((l) => l.id === lang)?.native}`}
       trigger={
         <>
           <Languages className="size-4 text-muted" aria-hidden />

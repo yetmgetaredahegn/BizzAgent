@@ -93,6 +93,7 @@ reviewed ([workflow](../i18n/translation-workflow.md)).
 
 - [ ] Backend: `uv run ruff check && uv run ruff format --check && uv run mypy src && uv run pytest`
 - [ ] Web: `npm run lint && npm test && npm run build`
+- [ ] Browser flow: `npm run test:e2e` ([runbook](../ops/RUNBOOK.md#browser-tests))
 - [ ] Tests for new behaviour; the honesty invariants still pass
 - [ ] Docs updated in the same PR: SRS IDs, [traceability](../requirements/traceability.md),
       SAD, ADRs, [api.md](api.md), [ux-spec](../design/ux-spec.md)

@@ -63,3 +63,16 @@ the web is the prototype on fictional data; in `http` mode prototype screens can
 
 If the web runs on another origin, add it to `BIZZAGENT_FRONTEND_ORIGINS`, or writes are refused
 with `origin_refused`.
+
+### Browser tests
+
+`web/e2e` drives the product in a real browser against its own backend and an empty temporary
+database. It checks the whole Builder flow, accessibility (axe) and sideways scrolling. CI runs it
+on every pull request.
+
+```bash
+cd web
+npx playwright install --only-shell chromium   # once
+NEXT_PUBLIC_API_MODE=http BIZZAGENT_API_URL=http://127.0.0.1:8100 npm run build
+npm run test:e2e
+```

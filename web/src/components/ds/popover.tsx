@@ -17,8 +17,8 @@ export function Popover({
   className,
   panelClassName,
 }: {
-  /** Accessible name of the trigger button. */
-  label: string;
+  /** Accessible name of the trigger button. Needed when it shows only an icon; otherwise its own text names it. */
+  label?: string;
   trigger: ReactNode;
   children: (close: () => void) => ReactNode;
   align?: "left" | "right";
