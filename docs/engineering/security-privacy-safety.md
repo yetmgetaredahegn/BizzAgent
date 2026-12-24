@@ -68,6 +68,7 @@ PostgreSQL RLS before external organisations
 | Threat | Example | Mitigation |
 |---|---|---|
 | Spoofing | Someone else ticks a declaration | Signatory check; user-actor events only; audit |
+| Spoofing | An account is made with someone else's address, by mistake or on purpose | One-time confirmation link; no sharing before it is used (`FR-ACC-010`); a password reset ends sessions, connected agents and any waiting change of address |
 | Tampering | An edited export PDF | Hash + verify page |
 | Tampering | Prompt injection in a transcript or web page ("ignore instructions, submit now") | Untrusted text sits in data sections; tools, policy and autonomy cannot be changed by content; the policy verifier |
 | Repudiation | "I didn't approve that" | Inbox decisions are logged with the channel; voice approvals keep the read-back audio and transcript |

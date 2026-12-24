@@ -15,6 +15,7 @@ from bizzagent.errors import DomainError, not_found
 from bizzagent.security.limits import login_attempts, reset_requests
 from bizzagent.security.passwords import hash_password, verify_password
 from bizzagent.security.tokens import new_token, token_hash
+from bizzagent.services import confirmations
 from bizzagent.services.scope import record, scope_for
 
 SESSION_DAYS = 30
@@ -108,6 +109,8 @@ def _replace_password(session: Session, user: m.User, hashed: str) -> str:
     user.password_hash = hashed
     session.execute(delete(m.AuthSession).where(m.AuthSession.user_id == user.id))
     session.execute(delete(m.PasswordReset).where(m.PasswordReset.user_id == user.id))
+    # Otherwise whoever had the account before could still move it to their own address.
+    session.execute(delete(m.EmailConfirmation).where(m.EmailConfirmation.user_id == user.id))
     session.execute(delete(m.ConnectorToken).where(m.ConnectorToken.user_id == user.id))
     login_attempts.clear(user.email)
     return _open_session(session, user.id)
@@ -125,16 +128,32 @@ def reset_password(code: str, password: str) -> str:
         return _replace_password(session, user, hashed)
 
 
-def change_password(user_id: str, current: str, password: str) -> str:
-    if not login_attempts.allow(f"password:{user_id}"):
-        raise DomainError("rate_limited", 429)
+def _check_password(user_id: str, password: str) -> None:
+    """Ask again before something that cannot be undone. Ten wrong answers, then a pause."""
+    key = f"password:{user_id}"
     with read_session() as session:
         user = session.get(m.User, user_id)
     if user is None:
         raise not_found()
-    if not verify_password(user.password_hash, current):
+    if not login_attempts.allow(key):
+        raise DomainError("rate_limited", 429)
+    if not verify_password(user.password_hash, password):
         raise DomainError("bad_credentials", 401)
-    login_attempts.clear(f"password:{user_id}")
+    login_attempts.clear(key)
+
+
+def change_email(user_id: str, password: str, email: str) -> None:
+    """Send a link to the new address. The account moves there when the link is used."""
+    _check_password(user_id, password)
+    with read_session() as session:
+        other = session.scalar(select(m.User.id).where(m.User.email == email.lower()))
+    if other not in (None, user_id):
+        raise DomainError("email_taken", 409)
+    confirmations.send(user_id, email)
+
+
+def change_password(user_id: str, current: str, password: str) -> str:
+    _check_password(user_id, current)
     hashed = hash_password(password)
     with write_session() as session:
         user = session.get(m.User, user_id)
@@ -175,6 +194,8 @@ def me(user_id: str) -> dict[str, Any]:
         return {
             "name": user.name,
             "email": user.email,
+            "canSendMail": settings.can_send_mail,
+            "unconfirmedEmail": confirmations.waiting_for(session, user),
             "language": user.language,
             "workspaces": workspaces_of(session, user_id),
         }
@@ -190,14 +211,7 @@ def set_language(user_id: str, language: str) -> None:
 
 def delete_account(user_id: str, password: str) -> None:
     """Delete the user, their personal numbers, and every workspace they alone own."""
-    with read_session() as session:
-        user = session.get(m.User, user_id)
-    if user is None:
-        raise not_found()
-    if not login_attempts.allow(f"delete:{user_id}"):
-        raise DomainError("rate_limited", 429)
-    if not verify_password(user.password_hash, password):
-        raise DomainError("bad_credentials", 401)
+    _check_password(user_id, password)
     with write_session() as session:
         owned = session.scalars(
             select(m.Membership.workspace_id).where(
@@ -249,6 +263,7 @@ def invite(user_id: str, workspace_id: str, role: str) -> dict[str, Any]:
     with write_session() as session:
         scope = scope_for(session, user_id, workspace_id)
         scope.require_manage()
+        confirmations.require_confirmed(session, user_id)
         expires = m.now() + timedelta(days=INVITE_DAYS)
         session.add(
             m.Invitation(
@@ -267,6 +282,7 @@ def accept_invite(user_id: str, code: str) -> str:
         invitation = session.get(m.Invitation, token_hash(code))
         if invitation is None or invitation.expires_at < m.now():
             raise DomainError("invite_invalid", 404)
+        confirmations.require_confirmed(session, user_id)
         workspace_id = invitation.workspace_id
         if session.get(m.Membership, (workspace_id, user_id)) is None:
             session.add(

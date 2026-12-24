@@ -52,6 +52,7 @@ const LIVE_AI_ERRORS = [
 /** Errors of the AI key, the drafts and the customer list. */
 export function agentError(error: unknown): MessageId {
   const code = error instanceof Error ? error.message : "";
+  if (code === "email_unconfirmed") return "acc.err.email_unconfirmed";
   return `aix.err.${LIVE_AI_ERRORS.includes(code) ? code : "generic"}` as MessageId;
 }
 

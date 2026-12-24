@@ -40,8 +40,10 @@ docker compose up -d --build
 - `scripts/smoke_deploy.sh` starts everything under a throwaway name, checks sign-up, restarts and
   backups, then removes it. Docker picks free ports for it, so 80 and 443 may be in use. CI runs it
   on every pull request.
-- To let people reset a password themselves, add the mail settings from `.env.example`.
-- Not built yet: checking that a new account's email address belongs to the person.
+- To let people reset a password themselves, add the mail settings from `.env.example`. This also
+  turns on [email confirmation](#email-confirmation).
+- Sign-ups are not limited per visitor, and each one sends a mail. Before opening the service to
+  everyone, add a limit at the proxy or your provider.
 
 ### Backups
 
@@ -76,6 +78,19 @@ docker compose exec backend .venv/bin/python -m bizzagent.services.reset_link pe
 ```
 
 Send them the link privately: whoever opens it first gets the account. Using it signs out every device.
+
+## Email confirmation
+
+Whoever reads the mail of an address can reset the password of its account, so a mistyped address
+gives the account to a stranger. With mail set up, a new account gets a link that works once, for 24
+hours. Until it is used, the person cannot invite, join a team or connect an agent. Accounts made
+before mail was set up, or before this version, are asked too. What they already share keeps working.
+
+People correct a wrong address in Settings → Account and data. A confirmed address gets a message
+when it is replaced, which asks its owner to answer if it was not them: read the inbox of
+`BIZZAGENT_MAIL_FROM`.
+
+If nothing arrives, look for `mail confirm was not sent` in `docker compose logs backend`.
 
 ## Changing the database
 

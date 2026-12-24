@@ -37,15 +37,6 @@ def reset(code: str, password: str = NEW) -> Any:
     return TestClient(app).post("/v1/auth/reset", json={"code": code, "password": password})
 
 
-@pytest.fixture
-def outbox(monkeypatch: pytest.MonkeyPatch) -> list[tuple[Any, ...]]:
-    sent: list[tuple[Any, ...]] = []
-    monkeypatch.setattr(settings, "smtp_host", "mail.example.com")
-    monkeypatch.setattr(settings, "mail_from", "BizzAgent <hello@example.com>")
-    monkeypatch.setattr(mail, "send", lambda *a, **k: sent.append((*a, k)))
-    return sent
-
-
 def test_a_link_works_once_and_ends_every_session(sign_up: SignUp) -> None:
     client, _ = sign_up()
     code = code_for(KIDUS)
@@ -77,8 +68,8 @@ def test_asking_never_tells_who_has_an_account(
     known = client.post("/v1/auth/forgot", json={"email": KIDUS.upper()})
     unknown = client.post("/v1/auth/forgot", json={"email": "nobody@example.com"})
     assert known.json() == unknown.json() == {"mail": True}
-    assert len(outbox) == 1
-    _, name, language, values = outbox[0]
+    assert [name for _, name, *_ in outbox] == ["confirm", "reset"]
+    _, name, language, values = outbox[1]
     assert (name, language) == ("reset", "am")
     assert reset(values["link"].split("#")[1]).status_code == 200
 
@@ -87,7 +78,7 @@ def test_an_inbox_cannot_be_flooded(sign_up: SignUp, outbox: list[tuple[Any, ...
     client, _ = sign_up()
     for _ in range(6):
         assert client.post("/v1/auth/forgot", json={"email": KIDUS}).json() == {"mail": True}
-    assert len(outbox) == 3
+    assert [name for _, name, *_ in outbox].count("reset") == 3
 
 
 def test_without_a_mail_server_the_page_is_told_so(sign_up: SignUp) -> None:
@@ -140,6 +131,8 @@ def test_mail_is_encrypted_before_signing_in(
     monkeypatch.setattr(settings, "smtp_password", SecretStr("secret"))
     monkeypatch.setattr(settings, "mail_from", "hello@example.com")
     assert mail.send(KIDUS, "reset", language, link="https://x.example/reset#abc", minutes=60)
+    for name in ("confirm", "moved"):
+        assert mail.send(KIDUS, name, language, link="x", hours=24)
     assert steps[:3] == [("mail.example.com", 587), ("tls", True), ("hello", "secret")]
     assert steps[3]["To"] == KIDUS
     assert "https://x.example/reset#abc" in steps[3].get_content()

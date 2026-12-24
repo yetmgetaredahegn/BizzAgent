@@ -23,7 +23,7 @@ are now delivered slice by slice, and each V-PR names the C-items it delivers.
 | V5 | `feat/choose-your-ai` | Key vault, `own_key` mode, model check, eval gating per model set, BYO billing rule, MCP connector (`own_agent` mode) | C6 (part) | partly: own key and the connector. No managed mode or billing |
 | V6 | `feat/apps` | Tauri desktop app with the device model runner and pairing; `/v1/devices/runner`; mobile wrapper | new | |
 
-Deployment on one server, database versions and password recovery were added outside this table.
+Deployment on one server, database versions, password recovery and email confirmation were added outside this table.
 
 ## Full scope (C-PRs)
 

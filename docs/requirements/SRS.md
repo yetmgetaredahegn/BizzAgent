@@ -48,6 +48,7 @@
 | FR-ACC-007 | Converting a workspace type or legal form shall be a guided flow that writes an audit event. |
 | FR-ACC-008 | Partner reviewers shall see only applications submitted to their own organisation. |
 | FR-ACC-009 | A user shall be able to replace a forgotten password through a one-time link that expires after 60 minutes. The answer to a request shall not reveal whether an account exists. Replacing a password shall end every other session. |
+| FR-ACC-010 | Where the server can send mail, it shall send a new account a one-time link that expires after 24 hours to confirm its email. Until then the account shall not create or accept invitations or connect an agent; everything else shall work. A user shall be able to correct the address with their password, and the account shall move only when the new address is confirmed. |
 
 ### 3.2 Concierge — `FR-CON` [C2]
 

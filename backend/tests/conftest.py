@@ -5,10 +5,12 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
+from bizzagent import mail
 from bizzagent.config import settings
 from bizzagent.db.session import reset_engine
 from bizzagent.main import app
 from bizzagent.security.limits import (
+    confirmation_mails,
     connector_calls,
     login_attempts,
     model_calls,
@@ -25,6 +27,7 @@ def fresh_database(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[
     model_calls.clear()
     reset_requests.clear()
     connector_calls.clear()
+    confirmation_mails.clear()
     yield
     reset_engine()
 
@@ -50,3 +53,18 @@ def sign_up() -> Callable[..., tuple[TestClient, str]]:
         return client, client.get("/v1/me").json()["workspaces"][0]["id"]
 
     return make
+
+
+@pytest.fixture
+def outbox(monkeypatch: pytest.MonkeyPatch) -> list[tuple[Any, ...]]:
+    """A server that sends mail. Each entry is (to, template, language, values)."""
+    sent: list[tuple[Any, ...]] = []
+
+    def send(*args: Any, **values: Any) -> bool:
+        sent.append((*args, values))
+        return True
+
+    monkeypatch.setattr(settings, "smtp_host", "mail.example.com")
+    monkeypatch.setattr(settings, "mail_from", "BizzAgent <hello@example.com>")
+    monkeypatch.setattr(mail, "send", send)
+    return sent
