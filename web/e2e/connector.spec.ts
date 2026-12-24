@@ -1,15 +1,16 @@
 import { expect, test } from "@playwright/test";
 
-import { expectSound, fillSignUp, watchErrors, workspaceIn } from "./helpers";
+import { confirmEmail, expectSound, fillSignUp, watchErrors, workspaceIn } from "./helpers";
 
 /* A builder lets their own agent in; it reads and suggests, and stops when disconnected (slice-builder B13). */
 test("an agent connects with a token, reads the business and is disconnected", async ({ page, playwright }) => {
   const errors = watchErrors(page);
   await page.goto("/signup");
   await page.getByLabel("Your idea").fill("Tutoring by phone in Hawassa");
-  await fillSignUp(page, "Hana", "Tutoring");
+  const email = await fillSignUp(page, "Hana", "Tutoring");
   await page.waitForURL("**/journey");
   const ws = workspaceIn(page);
+  await confirmEmail(page, email);
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/me/settings/ai");

@@ -7,7 +7,7 @@ services:
     environment:
       BIZZAGENT_FRONTEND_ORIGINS: https://${BIZZAGENT_HOST:?set BIZZAGENT_HOST in deploy/.env}
       BIZZAGENT_VAULT_MASTER_KEY: ${BIZZAGENT_VAULT_MASTER_KEY:?set BIZZAGENT_VAULT_MASTER_KEY in deploy/.env}
-      # Optional: mail for "Forgot your password?".
+      # Optional: mail for "Forgot your password?" and to confirm addresses.
       BIZZAGENT_SMTP_HOST: ${BIZZAGENT_SMTP_HOST:-}
       BIZZAGENT_SMTP_PORT: ${BIZZAGENT_SMTP_PORT:-587}
       BIZZAGENT_SMTP_USER: ${BIZZAGENT_SMTP_USER:-}

@@ -24,8 +24,8 @@ class Settings(BaseSettings):
     #: for example Ollama on the same machine. Never turn it on for a shared service.
     allow_private_endpoints: bool = False
 
-    #: Outgoing mail, used only for password links. Without a host, people are told to ask
-    #: whoever runs the service (docs/ops/RUNBOOK.md, "Forgotten passwords").
+    #: Outgoing mail, for password links and to confirm addresses. Without a host, people are
+    #: told to ask whoever runs the service (docs/ops/RUNBOOK.md, "Forgotten passwords").
     smtp_host: str = ""
     smtp_port: int = 587
     smtp_user: str = ""

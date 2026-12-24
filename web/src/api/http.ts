@@ -185,6 +185,10 @@ export const live = {
   forgotPassword: (email: string) => request<{ mail: boolean }>("POST", "/auth/forgot", { email }),
   resetPassword: (code: string, password: string) => change<void>("POST", "/auth/reset", { code, password }),
   changePassword: (current: string, password: string) => change<void>("POST", "/me/password", { current, password }),
+  /** The link from the mail. It does not sign anyone in. */
+  confirmEmail: (code: string) => request<{ ok: boolean }>("POST", "/auth/confirm", { code }),
+  resendConfirmation: () => request<void>("POST", "/me/email/resend"),
+  changeEmail: (email: string, password: string) => change<void>("POST", "/me/email", { email, password }),
   signOut: () => change<void>("POST", "/auth/logout"),
   deleteAccount: (password: string) => change<void>("POST", "/me/delete", { password }),
   exportUrl: "/v1/me/export",
@@ -200,7 +204,7 @@ export const live = {
   acceptInvite: (code: string) => change<{ id: string }>("POST", "/invitations/accept", { code }),
 };
 
-type LiveMe = { name: string; email: string; language: Lang; workspaces: WorkspaceSummary[] };
+type LiveMe = { name: string; email: string; language: Lang; workspaces: WorkspaceSummary[]; canSendMail: boolean; unconfirmedEmail: string | null };
 
 const served: Partial<BizzAgentApi> = {
   async me(): Promise<Me> {

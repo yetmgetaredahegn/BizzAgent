@@ -317,9 +317,12 @@ writes from an origin that is not configured are refused with `origin_refused`.
 | POST 🌐 | `/auth/login` | `{email, password}` → sets the cookie (401 `bad_credentials`, 429 `rate_limited`) |
 | POST 🌐 | `/auth/forgot` | `{email}` → `{mail}`: whether this server can send mail, never whether the account exists |
 | POST 🌐 | `/auth/reset` | `{code, password}` → sets the cookie and ends every other session (404 `reset_invalid`) |
+| POST 🌐 | `/auth/confirm` | `{code}` → confirms the address the link was sent to; does not sign in (404 `confirm_invalid`, 409 `email_taken`) |
+| POST | `/me/email` | `{email, password}` → 204; mails a link, and the account moves when it is used (401 `bad_credentials`, 409 `email_taken`, `no_mail`, 429 `mail_limit`, 502 `mail_failed`) |
+| POST | `/me/email/resend` | → 204; a new link to the address that is waiting (the same mail errors) |
 | POST | `/me/password` | `{current, password}` → the same (401 `bad_credentials`) |
 | POST | `/auth/logout` | → 204; the session ends on the server |
-| GET / PATCH | `/me` | Profile and workspaces / `{language}` |
+| GET / PATCH | `/me` | Profile, workspaces, `canSendMail` and `unconfirmedEmail` / `{language}` |
 | GET / POST / DELETE | `/me/connectors[/{id}]` | List / `{workspace, name, canWrite?}` → `{…, token}` (shown once; 409 `too_many_connectors`) / disconnect |
 | POST | `/mcp` | The MCP server (streamable HTTP, stateless), with `Authorization: Bearer <connector token>`. A session cookie does not open it, and a connector token opens nothing else |
 | GET / PUT | `/me/runway` | The caller's private numbers and runway / `{savings, monthlySpend}` |
@@ -351,6 +354,9 @@ writes from an origin that is not configured are refused with `origin_refused`.
 | PATCH / DELETE | `/workspaces/{ws}/customers/{id}` | `{status}` / remove |
 | POST | `/workspaces/{ws}/customers/{id}/draft` | `{language}` → `{message}`. Nothing is stored |
 | POST | `/workspaces/{ws}/customers/{id}/sent` | `{message}`: the builder sent it themselves (409 `lead_closed`) |
+
+Where the server can send mail, creating or accepting an invitation and connecting an agent need a confirmed
+address: 403 `email_unconfirmed`.
 
 Model errors: 409 `ai_not_set`, `key_rejected`, `model_not_found`, `idea_missing`; 422 `endpoint_refused`; 429
 `ai_quota` (the provider's limit), `rate_limited` (ours, 40 model calls an hour per user); 502

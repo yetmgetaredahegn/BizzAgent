@@ -97,6 +97,11 @@ export interface Me {
   language: Lang;
   workspaces: WorkspaceSummary[];
   credits: number;
+  /** Real accounts only. */
+  email?: string;
+  canSendMail?: boolean;
+  /** An address whose link was not opened yet: the account's own, or the one it moves to. */
+  unconfirmedEmail?: string | null;
 }
 
 export interface CreateAccountInput {

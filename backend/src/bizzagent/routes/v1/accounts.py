@@ -5,9 +5,10 @@ from typing import Any, Literal
 from fastapi import APIRouter, BackgroundTasks, Response
 from pydantic import EmailStr, Field
 
+from bizzagent import mail
 from bizzagent.config import settings
 from bizzagent.routes.v1.deps import COOKIE, Body, Token, UserId
-from bizzagent.services import accounts
+from bizzagent.services import accounts, confirmations
 
 router = APIRouter(tags=["accounts"])
 
@@ -37,6 +38,11 @@ class Email(Body):
 class Reset(Body):
     code: str = Field(min_length=20, max_length=100)
     password: str = Field(min_length=10, max_length=200)
+
+
+class EmailChange(Body):
+    email: EmailStr
+    password: str = Field(max_length=200)
 
 
 class PasswordChange(Body):
@@ -84,8 +90,12 @@ def _set_cookie(response: Response, token: str) -> None:
 
 
 @router.post("/auth/signup", status_code=201)
-def sign_up(body: SignUp, response: Response) -> dict[str, bool]:
-    _set_cookie(response, accounts.sign_up(**body.model_dump()))
+def sign_up(body: SignUp, response: Response, background: BackgroundTasks) -> dict[str, bool]:
+    token = accounts.sign_up(**body.model_dump())
+    _set_cookie(response, token)
+    user = accounts.user_for(token)
+    if user and settings.can_send_mail:
+        background.add_task(confirmations.send_first, user)
     return {"ok": True}
 
 
@@ -120,6 +130,25 @@ def reset(body: Reset, response: Response) -> dict[str, bool]:
 def change_password(body: PasswordChange, user: UserId, response: Response) -> dict[str, bool]:
     _set_cookie(response, accounts.change_password(user, body.current, body.password))
     return {"ok": True}
+
+
+@router.post("/auth/confirm")
+def confirm_email(body: Code, background: BackgroundTasks) -> dict[str, bool]:
+    """Needs no session, because mail is often read on another device. It does not sign in."""
+    moved = confirmations.confirm(body.code)
+    if moved:
+        background.add_task(mail.send, moved[0], "moved", moved[1])
+    return {"ok": True}
+
+
+@router.post("/me/email/resend", status_code=204)
+def resend(user: UserId) -> None:
+    confirmations.send(user)
+
+
+@router.post("/me/email", status_code=204)
+def change_email(body: EmailChange, user: UserId) -> None:
+    accounts.change_email(user, body.password, body.email)
 
 
 @router.get("/me")

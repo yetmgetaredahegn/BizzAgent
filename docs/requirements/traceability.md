@@ -23,6 +23,7 @@ Honesty invariants also have named tests; see [testing §3](../engineering/testi
 | FR-ACC-007 | C1 | `backend/tests/tenancy/test_permissions.py` | planned |
 | FR-ACC-008 | C1 | `backend/tests/tenancy/test_permissions.py` | planned |
 | FR-ACC-009 | V5 | `backend/tests/test_passwords.py` | done |
+| FR-ACC-010 | V5 | `backend/tests/test_confirmations.py` | done |
 | FR-CON-001 | C2 | `backend/tests/agents/test_concierge.py` | planned |
 | FR-CON-002 | C2 | `backend/tests/agents/test_concierge.py` | planned |
 | FR-CON-003 | C2 | `backend/tests/agents/test_concierge.py` | planned |

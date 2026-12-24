@@ -1,13 +1,13 @@
 import { expect, test } from "@playwright/test";
 
-import { expectSound, fillSignUp, readDownload, watchErrors, workspaceIn } from "./helpers";
+import { confirmEmail, expectSound, fillSignUp, readDownload, watchErrors, workspaceIn } from "./helpers";
 
 /* Two fictional founders go from an idea to a designation pack (docs/product/slice-builder.md). */
 test("from an idea to a verdict, a designation pack and a co-founder", async ({ page, browser }) => {
   const errors = watchErrors(page);
   await page.goto("/signup");
   await expectSound(page);
-  await fillSignUp(page, "Kidus", "Kuri");
+  const email = await fillSignUp(page, "Kidus", "Kuri");
   await page.waitForURL("**/journey");
   await expect(page.getByText("Write down your idea")).toBeVisible();
   const ws = workspaceIn(page);
@@ -61,6 +61,7 @@ test("from an idea to a verdict, a designation pack and a co-founder", async ({ 
   expect(pack).toContain("Article 7(2)");
   expect(pack).toContain("at most 45 of 100 points");
 
+  await confirmEmail(page, email);
   await page.goto(`/w/${ws}/team`);
   await page.getByRole("button", { name: "Create a code" }).click();
   const link = await page.getByLabel("Send this link").inputValue();
@@ -71,8 +72,12 @@ test("from an idea to a verdict, a designation pack and a co-founder", async ({ 
   await mahlet.goto(link);
   await mahlet.getByRole("button", { name: "Join" }).click();
   await mahlet.waitForURL("**/signup#*");
-  await fillSignUp(mahlet, "Mahlet", "Other");
+  const herEmail = await fillSignUp(mahlet, "Mahlet", "Other");
   await mahlet.waitForURL("**/join#*");
+  await mahlet.getByRole("button", { name: "Join" }).click();
+  await expect(mahlet.getByText("Confirm your email first")).toBeVisible();
+  await expectSound(mahlet);
+  await confirmEmail(mahlet, herEmail);
   await mahlet.getByRole("button", { name: "Join" }).click();
   await mahlet.waitForURL(`**/w/${ws}/journey`);
   await expect(mahlet.getByText("Work out how long your savings last")).toBeVisible();

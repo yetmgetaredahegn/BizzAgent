@@ -8,6 +8,7 @@ import { Panel } from "@/components/ds/page";
 import { Button, buttonClass } from "@/components/ui/button";
 import { useI18n, type MessageId } from "@/i18n";
 
+import { EmailPanel } from "./email-panel";
 import { accountError, ErrorLine, Field } from "./parts";
 import { PasswordPanel } from "./password-panel";
 
@@ -34,6 +35,7 @@ export function AccountSection() {
 
   return (
     <div className="flex max-w-2xl flex-col gap-5">
+      <EmailPanel />
       <PasswordPanel />
       <Panel title={t("acc.data.title")}>
         <p className="mb-3 text-sm text-muted">{t("acc.data.d")}</p>

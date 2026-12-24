@@ -17,6 +17,7 @@ import { cn } from "@/lib/format";
 import { lastWorkspaceStore, useStore } from "@/lib/store";
 
 import { AccountMenu } from "@/components/account/account-menu";
+import { ConfirmBanner } from "@/components/account/confirm-banner";
 
 import { isLivePath, LIVE_NAV, MORE_ICON, partnerNavFor, ventureNavFor, type NavItem } from "./nav-config";
 import { LanguageMenu, PersonaSwitcher, WorkspaceSwitcher } from "./switchers";
@@ -165,6 +166,7 @@ export function AppShell({ wsId, kind, children }: { wsId: string | null; kind: 
             <OfflineBanner />
           </header>
 
+          {me.unconfirmedEmail && <ConfirmBanner email={me.unconfirmedEmail} />}
           <main id="main" className="min-w-0 flex-1 pb-24 tablet:pb-8">
             {children}
           </main>

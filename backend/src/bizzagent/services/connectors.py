@@ -10,6 +10,7 @@ from bizzagent.db import models as m
 from bizzagent.db.session import read_session, write_session
 from bizzagent.errors import DomainError, not_found
 from bizzagent.security.tokens import new_token, token_hash
+from bizzagent.services.confirmations import require_confirmed
 from bizzagent.services.scope import record, scope_for
 
 DAYS = 90
@@ -55,6 +56,7 @@ def create(user_id: str, workspace_id: str, name: str, can_write: bool) -> dict[
         scope = scope_for(session, user_id, workspace_id)
         if can_write:
             scope.require_log()
+        require_confirmed(session, user_id)
         count = session.scalar(
             select(func.count())
             .select_from(m.ConnectorToken)

@@ -46,6 +46,8 @@ class SlidingWindow:
 login_attempts = SlidingWindow(limit=10, seconds=15 * 60)
 #: Password links per address, so nobody's inbox can be flooded.
 reset_requests = SlidingWindow(limit=3, seconds=60 * 60)
+#: Confirmation links, per account and per address.
+confirmation_mails = SlidingWindow(limit=5, seconds=60 * 60)
 #: Calls from one connected agent, so a loop cannot keep the server busy.
 connector_calls = SlidingWindow(limit=300, seconds=60 * 60)
 #: Model calls per user, so a stuck page cannot run up someone's bill.

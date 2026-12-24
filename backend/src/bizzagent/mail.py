@@ -31,7 +31,47 @@ TEXT = {
             "{link}\n\n"
             "Yoo ati hin gaafanne ta'e ergaa kana dhiisi. Jechi darbii kee hin jijjiiramu.\n",
         ),
-    }
+    },
+    "confirm": {
+        "en": (
+            "Confirm your email for BizzAgent",
+            "Someone used this address for a BizzAgent account. If it was you, open this link to "
+            "confirm it. It works once, for {hours} hours:\n\n"
+            "{link}\n\n"
+            "If it was not you, ignore this message.\n",
+        ),
+        "am": (
+            "ለቢዝኤጀንት ኢሜይልዎን ያረጋግጡ",
+            "ይህ ኢሜይል ለቢዝኤጀንት መለያ ጥቅም ላይ ውሏል። እርስዎ ከሆኑ ለማረጋገጥ ይህን ሊንክ ይክፈቱ። "
+            "የሚሠራው አንድ ጊዜ፣ ለ{hours} ሰዓታት ነው፦\n\n"
+            "{link}\n\n"
+            "እርስዎ ካልሆኑ መልእክቱን ይተዉት።\n",
+        ),
+        "om": (
+            "Imeelii kee BizzAgent'f mirkaneessi",
+            "Imeeliin kun herrega BizzAgent'f fayyadameera. Yoo si ta'e, mirkaneessuuf geessituu "
+            "kana bani. Yeroo tokko qofa, sa'aatii {hours}f hojjeta:\n\n"
+            "{link}\n\n"
+            "Yoo si hin taane ergaa kana dhiisi.\n",
+        ),
+    },
+    "moved": {
+        "en": (
+            "Your BizzAgent account has a new email",
+            "Your BizzAgent account now uses another email address, so this one no longer opens it."
+            "\n\nIf you did not change it, answer this message right away.\n",
+        ),
+        "am": (
+            "የቢዝኤጀንት መለያዎ አዲስ ኢሜይል አለው",
+            "የቢዝኤጀንት መለያዎ አሁን ሌላ ኢሜይል ይጠቀማል። ይህ ኢሜይል ከእንግዲህ መለያውን አይከፍትም።"
+            "\n\nእርስዎ ካልቀየሩት ወዲያውኑ ለዚህ መልእክት ምላሽ ይስጡ።\n",
+        ),
+        "om": (
+            "Herregni BizzAgent kee imeelii haaraa qaba",
+            "Herregni BizzAgent kee amma imeelii biraa fayyadama. Imeeliin kun kana booda hin banu."
+            "\n\nYoo ati hin jijjiirre ta'e, ergaa kanaaf dafii deebii kenni.\n",
+        ),
+    },
 }
 
 
